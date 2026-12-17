@@ -19,7 +19,22 @@ const assert = require("assert");
     await p.click(".access .primary");
     await p.click(".access .primary");
     assert.match(await p.innerText(".access strong"), /850/);
+    assert.equal(await p.locator(".changes details").count(), 9);
+    await p.click(".language");
+    await p.waitForSelector("html[lang=ta]");
+    assert.match(await p.innerText(".changes h3"), /புதிய மாற்றங்கள்/);
+    await p.click(".language");
+    await p.waitForSelector("html[lang=en]");
+    await p.emulateMedia({ media: "print" });
+    assert.equal(await p.locator(".printCopy h4:visible").count(), 9);
+    assert(!(await p.isVisible(".access ol")));
+    await p.pdf({
+      path: require("path").join(require("os").tmpdir(), "changes-test.pdf"),
+      format: "A4",
+    });
+    await p.emulateMedia({ media: "screen" });
     await p.click(".access .exit");
+    assert.equal(await p.locator(".changes").count(), 0);
     await p.waitForSelector(".access form");
     await p.click(".crumb a");
     const download = p.waitForEvent("download");

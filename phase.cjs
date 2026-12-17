@@ -66,7 +66,7 @@ const assert = require("assert");
     assert.equal(await web.locator("dialog").count(), 0);
     await web.click(".language");
     assert.match(await web.innerText(".nextFestival"), /Test festival/);
-    await web.locator(".cards a").nth(2).click();
+    await web.locator(".cards a[href='/gallery/']").click();
     await web.click('[aria-label="Next photo"]');
     assert.match(await web.innerText(".pager"), /2 \/ 2/);
     await web.clock.setFixedTime(new Date("2026-05-02T18:30:00Z"));

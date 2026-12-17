@@ -14,6 +14,7 @@ import {
   Flower2,
   Landmark,
   Phone,
+  ArrowUp,
   ChevronRight,
   ChevronLeft,
   Bell,
@@ -427,24 +428,57 @@ export default function Site({ slug }: { slug?: Slug }) {
         )}
       </main>
       <footer>
-        <h2>
-          <Ornament name="lamp" />
-          {t("கோயில் தகவல்கள்", "Temple information")}
-          <Ornament name="lamp" />
-        </h2>
-        <div className="cards">
-          {[1, 2, 3, 5, 0, 6, 7, 4].map((i) => {
-            const Icon = items[i][3];
-            return (
-              <a key={i} href={link(i)}>
-                <i>
-                  <Icon size={26} />
-                </i>
-                {title(i)}
-                <ChevronRight size={17} />
-              </a>
-            );
-          })}
+        <div className="footerMain">
+          <div className="footerIdentity">
+            <Ornament name="lamp" />
+            <h2>
+              {t("அருள்மிகு ஒச்சாண்டம்மன் கோயில்", "Arulmigu Ochandamman Temple")}
+            </h2>
+            <span>
+              {t(
+                "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
+                "Pappapatti, Madurai District, Tamil Nadu",
+              )}
+            </span>
+          </div>
+          <div
+            className="cards"
+            role="navigation"
+            aria-label={t("கோயில் தகவல்கள்", "Temple information")}
+          >
+            {[
+              [1, 2, 5, 4],
+              [0, 6, 3, 7],
+            ].map((links, n) => (
+              <div key={n}>
+                <h3>
+                  {n
+                    ? t("கோயிலை அறிய", "Explore the temple")
+                    : t("தரிசன வழிகாட்டி", "Plan your visit")}
+                </h3>
+                {links.map((i) => {
+                  const Icon = items[i][3];
+                  return (
+                    <a
+                      key={i}
+                      href={link(i)}
+                      aria-current={index === i ? "page" : undefined}
+                    >
+                      <Icon size={19} aria-hidden />
+                      {title(i)}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <a
+            className="topLink"
+            href="#home"
+            aria-label={t("மேலே செல்ல", "Back to top")}
+          >
+            <ArrowUp size={20} />
+          </a>
         </div>
         <div className="credit">
           <span>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</span>

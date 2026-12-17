@@ -156,8 +156,7 @@ h1 {
   background: linear-gradient(#ffe1a0, #edb858);
   color: #571317;
 }
-.actions a:hover,
-.cards a:hover {
+.actions a:hover {
   transform: translateY(-3px);
   transition: 0.2s;
 }
@@ -208,35 +207,9 @@ h2 {
   margin: 40px 0 24px;
   gap: 18px;
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin: 0 var(--pad) 60px;
-}
-.cards a {
-  background: #ffffff0a;
-  color: #fff8ea;
-  border: 1px solid #f0c98c47;
-  border-radius: 13px;
-  padding: 20px 16px;
-  box-shadow: 0 5px 15px #671a0708;
-}
-.cards a > svg {
-  margin-left: auto;
-  color: #b68037;
-}
-i {
-  background: #fff0d3;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  justify-content: center;
-  flex-shrink: 0;
-}
 footer {
   text-align: center;
-  padding: 36px 0 0;
+  padding: 0;
   background: linear-gradient(#631326, #430916);
   border-top: 4px double #efc678;
   color: #ffd686;
@@ -276,9 +249,6 @@ p {
   }
   .language {
     margin-left: auto;
-  }
-  .cards {
-    grid-template-columns: repeat(2, 1fr);
   }
   h1 {
     font-size: 4.4vw;
@@ -333,17 +303,6 @@ p {
   }
   .news span {
     margin-left: 0;
-  }
-  .cards {
-    gap: 10px;
-  }
-  .cards a {
-    flex-direction: column;
-    padding: 14px 3px;
-    font-size: 13px;
-  }
-  .cards a > svg {
-    display: none;
   }
   h2 {
     font-size: 20px;
@@ -623,25 +582,6 @@ main article {
   position: absolute;
   clip-path: inset(50%);
 }
-footer h2 {
-  margin: 0 0 24px;
-}
-footer i {
-  background: #ffda8b18;
-  color: #ffd586;
-}
-footer .cards {
-  margin-bottom: 36px;
-}
-footer .cards a {
-  transition:
-    transform 0.24s,
-    background 0.24s;
-}
-footer .cards a:hover {
-  background: #ffffff18;
-  color: #ffdc8c;
-}
 .credit {
   background: #330811;
   padding: 22px var(--pad);
@@ -665,14 +605,6 @@ footer .cards a:hover {
   .chapters summary {
     padding: 14px;
     gap: 10px;
-  }
-  footer h2:before,
-  footer h2:after {
-    display: none;
-  }
-  footer h2 {
-    gap: 5px;
-    font-size: 18px;
   }
   footer .ornament img {
     width: 38px;
@@ -1074,4 +1006,192 @@ footer .cards a:hover {
 }
 .access h2 {
   flex-wrap: wrap;
+}
+.footerMain {
+  position: relative;
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  align-items: center;
+  gap: 5%;
+  padding: 46px var(--pad);
+  text-align: left;
+  background: radial-gradient(ellipse at left, #86213966, transparent 64%);
+}
+.footerIdentity h2 {
+  display: block;
+  margin: 12px 0;
+  font-size: clamp(20px, 1.7vw, 32px);
+  line-height: 1.6;
+  color: #fff2d6;
+}
+.footerIdentity h2:before,
+.footerIdentity h2:after {
+  display: none;
+}
+.footerIdentity > span {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #eed4ba;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+}
+.cards > div {
+  padding-left: 3vw;
+  border-left: 1px solid #ffda8438;
+}
+.cards h3 {
+  font:
+    700 clamp(17px, 1.35vw, 24px)/1.6 "Noto Serif Tamil",
+    Georgia;
+  margin: 0 0 12px;
+}
+.cards a {
+  min-height: 44px;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 400;
+  color: #fff4e9;
+  gap: 13px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+.cards svg {
+  color: #eab762;
+  flex: none;
+}
+.cards a:is(:hover, [aria-current="page"], :focus-visible) {
+  color: #ffda83;
+  transform: translateX(4px);
+}
+.cards a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.topLink {
+  position: absolute;
+  right: 3%;
+  top: 38px;
+  border: 1px solid #ddb16b88;
+  border-radius: 50%;
+  padding: 11px;
+}
+.topLink:hover {
+  background: #ffde96;
+  color: #701129;
+}
+.changes {
+  margin: 24px 0;
+  text-align: left;
+  border-block: 1px solid #e8cba3;
+  padding: 20px 0;
+}
+.changesTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.changes h3 {
+  margin: 0;
+  font:
+    700 22px "Noto Serif Tamil",
+    Georgia;
+}
+.changes p {
+  font-size: 16px !important;
+  margin: 10px 0;
+}
+.changes details {
+  border-bottom: 1px solid #efddbf;
+}
+.changes summary {
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.changes details[open] summary {
+  color: #99470c;
+}
+.printGuide {
+  margin-top: 18px;
+  background: #ffebc7;
+  padding: 12px;
+  border-radius: 8px;
+}
+.printCopy {
+  display: none;
+}
+@media (max-width: 900px) {
+  .footerMain {
+    display: block;
+    padding: 30px 5%;
+  }
+  .footerIdentity {
+    margin-bottom: 22px;
+    padding-right: 46px;
+  }
+  .cards {
+    gap: 12px;
+    border-top: 1px solid #ffda8438;
+    padding-top: 20px;
+  }
+  .cards > div {
+    padding: 0;
+    border: 0;
+  }
+  .cards a {
+    gap: 7px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .cards h3 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 420px) {
+  .cards svg {
+    display: none;
+  }
+  .cards h3 {
+    font-size: 14px;
+  }
+}
+@media print {
+  body:has(.changes)
+    :is(
+      header,
+      footer,
+      #home,
+      .crumb,
+      .pageArt,
+      .access > :not(.changes),
+      .changes details,
+      .printGuide
+    ) {
+    display: none !important;
+  }
+  body:has(.changes),
+  main:has(.changes) .pageSpread,
+  .access:has(.changes) {
+    display: block;
+    background: white;
+    margin: 0;
+    padding: 0;
+    animation: none;
+  }
+  .printCopy {
+    display: block;
+  }
+  .printCopy div {
+    break-inside: avoid;
+  }
+  .printCopy h4 {
+    margin: 18px 0 4px;
+  }
+  .changes .printCopy p {
+    font-size: 11pt !important;
+    line-height: 1.5;
+  }
 }

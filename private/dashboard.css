@@ -151,3 +151,27 @@ dialog::backdrop {
     font-size: 11px;
   }
 }
+#historyLog {
+  max-height: 18rem;
+  overflow: auto;
+}
+#categories td:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tools button {
+  padding: 5px;
+  font-size: 13px;
+}
+@media print {
+  .tools,
+  #rows .tools button {
+    display: none;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  td {
+    overflow-wrap: anywhere;
+  }
+}

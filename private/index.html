@@ -7,7 +7,7 @@
     background: #fff9ef;
     color: #67132a;
     font: 16px/1.6 system-ui;
-    max-width: 940px;
+    max-width: 1440px;
     margin: 5vh auto;
     padding: 16px;
   }
@@ -227,6 +227,17 @@
   <div id="review" hidden>
     <h3>Review notebook batch</h3>
     <p id="checks"></p>
+    <p id="projection"></p>
+    <label
+      >Notebook cash closing ₹ <input id="cashCheck" type="number" step=".01"
+    /></label>
+    <label
+      >Bank closing ₹ <input id="bankCheck" type="number" step=".01"
+    /></label>
+    <p>
+      Optional checks apply through the last import date. Keep a backup before
+      approving.
+    </p>
     <section>
       <table>
         <tbody id="batch"></tbody>
@@ -253,7 +264,26 @@
   <div id="metrics"></div>
   <section id="graph"></section>
   <h3 id="total"></h3>
-  <button id="report">Export filtered CSV</button
+  <details>
+    <summary>Activity history • All dates</summary>
+    <ol id="historyLog"></ol>
+  </details>
+  <section>
+    <h3>Category totals • INR</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Income</th>
+          <th>Expenses</th>
+          <th>Net</th>
+        </tr>
+      </thead>
+      <tbody id="categories"></tbody>
+    </table>
+  </section>
+  <button id="excel">Download Excel</button
+  ><button id="report">Export filtered CSV</button
   ><button onclick="print()">Print / PDF</button>
   <section>
     <table>
@@ -266,6 +296,8 @@
           <th>Type</th>
           <th>₹</th>
           <th>Receipt</th>
+          <th>Entry</th>
+          <th class="tools">Actions</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
@@ -281,4 +313,5 @@
 <script src="fflate.min.js"></script>
 <script src="admin.js"></script>
 <script src="dashboard.js"></script>
+<script src="reports.js"></script>
 <script src="photos.js"></script>

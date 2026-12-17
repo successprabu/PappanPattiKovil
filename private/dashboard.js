@@ -1,8 +1,19 @@
+let activity = [],
+  bills = {},
+  offsets = {};
 let donors = [],
   receipts = [],
   editing = null;
 const serializeBook = () =>
-  JSON.stringify({ version: 3, ledger, donors, receipts });
+  JSON.stringify({
+    version: 4,
+    activity,
+    bills,
+    offsets,
+    ledger,
+    donors,
+    receipts,
+  });
 const cents = (row) => Math.round(Number(row[5]) * 100);
 const rupees = (n) =>
   (n / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
@@ -25,7 +36,9 @@ function listPeople() {
     )
       continue;
     const tr = el("people").insertRow();
-    const gifts = receipts.filter((r) => r.id === d.id);
+    const gifts = receipts.filter(
+      (r) => r.id === d.id && !(r.index in offsets),
+    );
     for (const value of [
       d.name,
       d.phone,
@@ -57,6 +70,10 @@ el("person").onsubmit = (e) => {
     donors.some((d) => d !== editing && d.name === name && d.phone === phone)
   )
     return alert("Enter a unique donor name and phone combination");
+  record(
+    (editing ? "Updated donor " + editing.name + " to " : "Added donor ") +
+      name,
+  );
   if (editing) Object.assign(editing, { name, phone });
   else donors.push({ id: crypto.randomUUID(), name, phone });
   dirty = true;
@@ -78,6 +95,7 @@ function printGift(receipt) {
   node("h2", "அருள்மிகு ஒச்சாண்டம்மன் கோயில்", box);
   node("p", "Pappapatti • Usilampatti, Madurai", box);
   node("h3", "நன்கொடை ரசீது • Donation receipt", box);
+  if (receipt.index in offsets) node("h2", "VOID • ரத்து", box);
   node("p", receipt.ref + "  •  " + row[0], box);
   node("p", "Received from / வழங்கியவர்", box);
   node("h3", receipt.name, box);
@@ -110,6 +128,7 @@ function dashboard(values, money) {
     if (!series.has(label)) series.set(label, [0, 0]);
     series.get(label)[row[4] === "Income" ? 0 : 1] += cents(row);
   });
+  financialReport(values);
   const chart = el("graph");
   chart.replaceChildren();
   if (!series.size) return;
@@ -186,7 +205,7 @@ function reviewImport(rows, errors) {
     rupees(expense) +
     " • Net " +
     rupees(income - expense);
-  el("approve").disabled = errors.size > 0 || !rows.length;
+  const reconcile = checkBalances(rows, errors);
   el("cancel").onclick = () => {
     panel.hidden = true;
     el("batch").replaceChildren();
@@ -195,7 +214,8 @@ function reviewImport(rows, errors) {
   el("approve").onclick = () => {
     const issues = validateBatch(rows);
     if (issues.size) return reviewImport(rows, issues);
-    add(rows);
+    if (!reconcile()) return;
+    add(rows, false, null, true);
     el("cancel").click();
   };
   panel.scrollIntoView();

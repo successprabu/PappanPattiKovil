@@ -1,3 +1,4 @@
+import Changes from "./Changes";
 import { Download, LogIn, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -29,6 +30,7 @@ export default function Access({ lang }: { lang: number }) {
       </p>
       {signed ? (
         <>
+          <Changes lang={lang} />
           <strong>
             {t("நன்கொடைகள்", "Donations")} · ₹
             {gifts.reduce((a, b) => a + b, 0).toLocaleString("en-IN")}

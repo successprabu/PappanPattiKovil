@@ -69,7 +69,7 @@ const assert = require("assert");
     assert(!fs.readFileSync(vault, "utf8").includes("New name"));
     await p.reload();
     await open(vault);
-    await p.click("#rows button");
+    await p.getByText("PK-000001", { exact: true }).click();
     assert.match(await p.innerText("#slip"), /PK-000001[\s\S]*மீனா/);
     await p.emulateMedia({ media: "print" });
     assert(!(await p.isVisible("#book")));
@@ -88,12 +88,49 @@ const assert = require("assert");
       ),
     };
     await p.setInputFiles("#csv", file);
+    await p.fill("#cashCheck", "111");
+    assert(await p.isDisabled("#approve"));
+    await p.fill("#cashCheck", "110");
+    await p.fill("#bankCheck", "0");
     await p.click("#approve");
     assert.match(await p.innerText("#summary"), /Closing ₹110.00/);
     await p.setInputFiles("#csv", file);
     await p.waitForSelector("#approve:disabled");
     assert.match(await p.innerText("#batch"), /Duplicate/);
-    console.log("Phase 3 passed");
+    await p.click("#cancel");
+    const chooser = p.waitForEvent("filechooser");
+    await p.getByText("Attach bill", { exact: true }).last().click();
+    await (await chooser).setFiles("public/192.png");
+    await p.getByText("Bill", { exact: true }).waitFor();
+    p.once("dialog", (dialog) => dialog.accept("Test correction"));
+    await p.getByText("Reverse", { exact: true }).first().click();
+    assert.match(await p.innerText("#summary"), /Closing ₹84.50/);
+    const saved = p.waitForEvent("download");
+    await p.click("#save");
+    const updated = await (await saved).path();
+    await p.reload();
+    await open(updated);
+    await p.fill("#period", "2025-04");
+    await p.getByText("Activity history", { exact: false }).click();
+    assert.match(await p.innerText("#historyLog"), /Test correction/);
+    await p.getByText("PK-000001", { exact: true }).click();
+    assert.match(await p.innerText("#slip"), /VOID/);
+    await p.keyboard.press("Escape");
+    const bill = p.waitForEvent("download");
+    await p.getByText("Bill", { exact: true }).click();
+    assert(
+      fs
+        .readFileSync(await (await bill).path())
+        .equals(fs.readFileSync("public/192.png")),
+    );
+    const excel = p.waitForEvent("download");
+    await p.click("#excel");
+    const path = require("path"),
+      tmp = require("os").tmpdir();
+    await (await excel).saveAs(path.join(tmp, "sample-report.xlsx"));
+    await p.emulateMedia({ media: "print" });
+    await p.pdf({ path: path.join(tmp, "sample-report.pdf") });
+    console.log("Ledger, migration and report checks passed");
   } finally {
     await b.close();
   }

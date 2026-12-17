@@ -18,7 +18,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 
 Use a trusted private computer. Choose a unique passphrase of at least 12 characters. Leave the file selector empty for a new book. Record positive opening balances as Income with category Opening. Use Expense for a negative opening balance. Include a unique page and line number in each notebook description. Download the CSV template for UTF-8 spreadsheet import. The importer accepts one exact header and ISO dates, rejects identical entries and asks for batch confirmation. Check every balance manually. Print to PDF or export unencrypted CSV only to private storage.
 
-Entries stay in memory until Save encrypted backup downloads a .vault file. Check the file before closing. Lock reloads the utility. Select the latest file and use the same passphrase to reopen. Keep at least two copies separately. A blank login creates a separate book and never opens a saved file. No recovery, auto-lock, role management or automatic backup is provided. This simple cash book has no independent audit trail. Test on copies and retain original records.
+Entries stay in memory until Save encrypted backup downloads a .vault file. Check the file before closing. Lock reloads the utility. Select the latest file and use the same passphrase to reopen. Keep at least two copies separately. A blank login creates a separate book and never opens a saved file. No recovery, auto-lock, role management or automatic backup is provided. Activity history is editable by anyone with the key and is not an independent audit trail. Test on copies and retain original records.
 
 ## Browser smoke test
 
@@ -36,7 +36,7 @@ Run node phase.cjs alongside the smoke test with both local servers running. It 
 
 ## Phase 3 • local dashboard
 
-After updating, run `npm ci` and restart `npm run admin`. Open http://127.0.0.1:4174. Keep one master ledger. Make an extra copy of the old vault before upgrading. The new editor reads earlier backups and writes version 3 backups containing the ledger, donor directory and receipt history. Earlier software cannot open version 3.
+After updating, run `npm ci` and restart `npm run admin`. Open http://127.0.0.1:4174. Keep one master ledger. Make an extra copy of the old vault before upgrading. The new editor reads earlier backups and writes version 4 backups containing the ledger, donor directory and receipt history. Earlier software cannot open version 4.
 
 1. Unlock the most recent backup. Open Donors to add, search or edit a donor. Use Donate, then enter a date, account, description with a unique reference and amount. Save the new encrypted backup before issuing a receipt.
 2. Click a PK number in the ledger to print the receipt or save a PDF. Numbering starts at PK-000001 per ledger. Restoring an old backup or starting a second ledger can reuse numbers. Receipts retain the original name after edits. They are acknowledgements, not tax certificates. CSV imports and existing entries never generate receipts automatically.
@@ -66,3 +66,16 @@ Run node access.cjs against the static test server to verify login, logout and t
 All public menu links use static directories. Upload the full out/ tree, including subfolders and _next/, at the domain root. Each page has its own index.html and can be bookmarked directly. Special notices appear inline with links instead of interrupting navigation. The Android build loads explicit index.html paths for the bundled pages.
 
 Run node navigation.cjs against the local static server for desktop and mobile navigation checks.
+
+## Version 1.4
+
+Read the [bilingual change guide](CHANGES.md) or open Login and sign in with the demo account. The guide appears above the sample donations. Switch languages to change the document language. Print / Save PDF on the website includes all nine sections and excludes practice records. The notes are public information. Demo login controls their display and provides no access to the local ledger.
+
+## Phases 4–7 • Private tools
+
+Run `npm run admin` on the trusted machine. Use the editor to update both translations together. Empty pairs are allowed. Use the ledger separately with a unique passphrase. Older array and version 3 backups can be opened. Save to a new file and retain the original.
+
+- **Corrections.** Reverse posts an equal opposite transaction on the original date. It changes the historical period, leaves both rows visible, cancels the receipt and reduces the donor total. Gross income and expense include both postings. Consult the treasurer before changing closed periods. Enter the corrected transaction separately.
+- **Bills.** Attach one trusted JPEG, PNG or PDF per entry, up to 2 MiB each and about 10 MiB total. Download via Bill. Save a fresh encrypted backup after changes. Activity history records postings, reversals, imports, donor edits and attachments from this version onward.
+- **Migration.** Back up before each batch. Transcribe one month at a time in the CSV template with notebook page and line references. Compare the row count and totals. Optional cash and bank checks include all entries through the last batch date. A mismatch blocks approval. Leave a field empty only if the balance is unavailable. Review possible near duplicates manually. Obtain treasurer approval, save a new vault and verify it by reopening. Restore the previous vault to discard a batch before further entries.
+- **Reports.** Select the period and account, then choose Print / PDF or Download Excel. The workbook contains Summary, Categories and Ledger sheets. Opening balances are excluded from category activity. Amounts are INR. Keep these unencrypted exports private. Reports omit attachments and activity history.

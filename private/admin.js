@@ -127,6 +127,10 @@ fetch("content.json")
 el("publish").onclick = async () => {
   const data = {};
   for (const k of keys) data[k] = [el(k + 0).value, el(k + 1).value];
+  for (const [field, pair] of Object.entries(data)) {
+    if (!!pair[0].trim() !== !!pair[1].trim())
+      return alert("Complete both languages for " + field);
+  }
   Object.assign(data, images);
   data.events = [];
   for (const box of el("events").children) {
@@ -191,8 +195,15 @@ el("login").onsubmit = async (e) => {
       donors = [];
       receipts = [];
     } else {
-      if (ledger.version !== 3) throw Error("Unknown ledger");
-      ({ donors, receipts, ledger } = ledger);
+      if (![3, 4].includes(ledger.version)) throw Error("Unknown ledger");
+      ({
+        donors,
+        receipts,
+        activity = [],
+        bills = {},
+        offsets = {},
+        ledger,
+      } = ledger);
     }
     render();
     el("login").hidden = true;
@@ -300,9 +311,9 @@ function render() {
     money,
   );
 }
-function add(batch, review = false, donor = null) {
+function add(batch, review = false, donor = null, imported = false) {
   const errors = validateBatch(batch);
-  if (review) return reviewImport(batch, errors);
+  if (review === true) return reviewImport(batch, errors);
   if (errors.size) return alert([...errors.values()][0]);
   if (donor) {
     const ref = "PK-" + String(receipts.length + 1).padStart(6, "0");
@@ -313,6 +324,13 @@ function add(batch, review = false, donor = null) {
       id: donor.id,
     });
   }
+  record(
+    (imported ? "Imported" : "Posted") +
+      " #" +
+      (ledger.length + 1) +
+      " to #" +
+      (ledger.length + batch.length),
+  );
   ledger = ledger.concat(batch);
   dirty = true;
   render();
