@@ -1,0 +1,395 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff9ed;
+  color: #761329;
+  font:
+    15px "Noto Sans Tamil",
+    Arial,
+    sans-serif;
+  --pad: 6vw;
+}
+button,
+a,
+.place,
+.actions,
+header,
+nav,
+aside,
+.prayer,
+h2,
+i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button,
+a {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+}
+button:hover,
+a:hover {
+  color: #b96012;
+}
+header {
+  background: #fffaf0;
+  height: 94px;
+  justify-content: space-between;
+  padding: 0 4%;
+  position: relative;
+  z-index: 2;
+  border-bottom: 3px solid #d5a046;
+}
+.brand {
+  font:
+    700 17px/1.65 "Noto Serif Tamil",
+    Georgia;
+}
+.brand img {
+  width: 62px;
+}
+nav {
+  gap: 2vw;
+  font-size: 14px;
+  color: #462222;
+}
+nav a {
+  color: #941934;
+  border-bottom: 2px solid #bf811a;
+  padding: 10px 0 7px;
+}
+.language {
+  border: 1px solid #be9668;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font: 600 14px Arial;
+}
+.mobile {
+  display: none;
+}
+section {
+  position: relative;
+  isolation: isolate;
+  background: center/cover #300606;
+  min-height: clamp(470px, 36vw, 740px);
+  display: flex;
+  align-items: center;
+  padding: 45px var(--pad);
+  color: #fff7e8;
+}
+section:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #2b0208e6, #33030787 40%, transparent 70%);
+}
+.copy {
+  animation: enter 0.65s both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.prayer,
+.place {
+  color: #ffcf79;
+  font-weight: 600;
+  font-size: 17px;
+}
+.prayer:before,
+.prayer:after,
+h2:before,
+h2:after {
+  content: "";
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d69835);
+}
+.prayer:after,
+h2:after {
+  transform: rotate(180deg);
+}
+h1 {
+  font:
+    700 3.8vw/1.52 "Noto Serif Tamil",
+    Georgia;
+  margin: 15px 0 10px;
+  text-shadow: 0 3px 10px #240606;
+}
+.place {
+  color: #fff1d4;
+}
+.place svg {
+  color: #ffd37c;
+}
+.actions {
+  gap: 18px;
+  margin-top: 32px;
+}
+.actions button {
+  border: 1px solid #edc581;
+  border-radius: 8px;
+  padding: 15px 23px;
+  color: white;
+  background: #31080666;
+}
+.actions button:first-child {
+  background: linear-gradient(#ffe1a0, #edb858);
+  color: #571317;
+}
+.actions button:hover,
+.cards button:hover {
+  transform: translateY(-3px);
+  transition: 0.2s;
+}
+aside {
+  position: absolute;
+  right: 3%;
+  bottom: 12px;
+  font-size: 11px;
+  background: #28070799;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+.news {
+  padding: 16px var(--pad);
+  width: 100%;
+  background: #81152a;
+  color: #fff4d7;
+  border-block: 3px double #e1b559;
+  text-align: left;
+}
+.news:hover {
+  color: #ffdc8e;
+}
+.news b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffda87;
+  border-right: 1px solid #dfa36288;
+  padding-right: 24px;
+}
+.news span {
+  margin: 0 auto 0 14px;
+  font-size: 14px;
+  font-weight: 400;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.news svg {
+  flex-shrink: 0;
+}
+h2 {
+  justify-content: center;
+  font:
+    700 26px "Noto Serif Tamil",
+    Georgia;
+  margin: 40px 0 24px;
+  gap: 18px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 0 var(--pad) 60px;
+}
+.cards button {
+  background: #fffdf8;
+  border: 1px solid #edd7b0;
+  border-radius: 13px;
+  padding: 20px 16px;
+  box-shadow: 0 5px 15px #671a0708;
+}
+.cards button > svg {
+  margin-left: auto;
+  color: #b68037;
+}
+i {
+  background: #fff0d3;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+footer {
+  text-align: center;
+  padding: 30px;
+  background: #50101c;
+  color: #ffd686;
+}
+dialog {
+  padding: 0;
+  width: min(600px, 92vw);
+  border: 1px solid #dfad53;
+  background: #fffaf0;
+  color: inherit;
+  border-radius: 16px;
+}
+article {
+  padding: 32px;
+  text-align: center;
+}
+dialog::backdrop {
+  background: #1d0205aa;
+}
+dialog img {
+  width: 100%;
+  margin: 8px 0;
+}
+p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 2;
+  color: #472922;
+}
+.close {
+  float: right;
+}
+@media (max-width: 1150px) {
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    background: #fffaf0;
+    width: 100%;
+    left: 0;
+    padding: 20px;
+    gap: 20px;
+  }
+  .mobile {
+    display: flex;
+  }
+  .language {
+    margin-left: auto;
+  }
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  h1 {
+    font-size: 4.4vw;
+  }
+}
+@media (max-width: 720px) {
+  header {
+    height: 76px;
+  }
+  .brand {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 39px;
+  }
+  .language {
+    font-size: 12px;
+    padding: 8px;
+    gap: 5px;
+  }
+  section {
+    background-position: 82% center;
+    min-height: 550px;
+    align-items: end;
+    padding-bottom: 58px;
+  }
+  section:before {
+    background: linear-gradient(transparent 15%, #260006af 50%, #31050a 100%);
+  }
+  h1 {
+    font-size: 6.65vw;
+  }
+  .actions {
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .actions button {
+    font-size: 12px;
+    padding: 13px 10px;
+    gap: 5px;
+  }
+  .place,
+  .prayer,
+  .news,
+  .news span {
+    font-size: 13px;
+  }
+  .news b {
+    padding-right: 10px;
+    gap: 5px;
+  }
+  .news span {
+    margin-left: 0;
+  }
+  .cards {
+    gap: 10px;
+  }
+  .cards button {
+    flex-direction: column;
+    padding: 14px 3px;
+    font-size: 13px;
+  }
+  .cards button > svg {
+    display: none;
+  }
+  h2 {
+    font-size: 20px;
+    gap: 7px;
+  }
+  h2:before,
+  h2:after {
+    width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 1151px) {
+  header {
+    white-space: nowrap;
+    padding: 0 3%;
+  }
+  .brand {
+    font-size: 1.21vw;
+  }
+  nav {
+    font-size: 1vw;
+    gap: 1.45vw;
+  }
+  .language {
+    padding: 10px 13px;
+  }
+}
+@media (max-width: 720px) {
+  h1 {
+    font-size: 6vw;
+  }
+  .brand {
+    font-size: clamp(9px, 2.75vw, 13px);
+  }
+}
+@media (max-width: 360px) {
+  .actions button {
+    font-size: 10px;
+    padding: 12px 8px;
+  }
+}

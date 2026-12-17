@@ -1,0 +1,157 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width, initial-scale=1"
+/><title>Kovil • Local administration</title>
+<style>
+  body {
+    background: #fff9ef;
+    color: #67132a;
+    font: 16px/1.6 system-ui;
+    max-width: 940px;
+    margin: 5vh auto;
+    padding: 16px;
+  }
+  details,
+  form {
+    background: white;
+    border: 1px solid #edcfac;
+    padding: 18px;
+    margin: 14px 0;
+    border-radius: 12px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    padding: 9px;
+    margin: 6px;
+    border: 1px solid #c8a486;
+    border-radius: 6px;
+    max-width: 95%;
+  }
+  textarea {
+    width: 42%;
+  }
+  button {
+    background: #791731;
+    color: white;
+    cursor: pointer;
+  }
+  td,
+  th {
+    padding: 6px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+  section {
+    overflow: auto;
+  }
+  @media print {
+    button,
+    form,
+    details,
+    #intro {
+      display: none;
+    }
+  }
+</style>
+<h1>ஒச்சாண்டம்மன் • Local administration</h1>
+<div id="intro">
+  Use one trusted device. Only upload the public content file. Keep all
+  financial exports private.
+</div>
+<details>
+  <summary>Website editor • பொது தகவல்கள்</summary>
+  <p>
+    Load the current public content.json before editing. Images replace the
+    selected group. Blank special notices disable the popup.
+  </p>
+  <input type="file" id="source" accept=".json" />
+  <div id="fields"></div>
+  <label
+    >Header images<input
+      type="file"
+      id="headers"
+      multiple
+      accept="image/png,image/jpeg,image/webp,image/gif" /></label
+  ><br />
+  <label
+    >Gallery images<input
+      type="file"
+      id="gallery"
+      multiple
+      accept="image/png,image/jpeg,image/webp,image/gif" /></label
+  ><br />
+  <button id="publish">Export public content.json</button>
+</details>
+<h2>Private ledger • வரவு செலவு</h2>
+<form id="login">
+  Open a saved .vault file or leave empty for a new ledger.<br />
+  <input id="backup" type="file" accept=".vault" /><input
+    type="password"
+    required
+    minlength="12"
+    id="password"
+    placeholder="Passphrase (12+ chars)"
+  /><button>Unlock / Create</button>
+</form>
+<div id="book" hidden>
+  <p>
+    In memory only. Download a new encrypted backup after every change. Lost
+    passwords cannot be recovered.
+  </p>
+  <button id="save">Save encrypted backup</button
+  ><button id="lock">Lock</button>
+  <form id="entry">
+    <input type="date" required name="date" /><select name="account">
+      <option>Cash</option>
+      <option>Bank</option></select
+    ><input required name="category" placeholder="Category" /><input
+      required
+      name="description"
+      placeholder="Description / page"
+    /><select name="type">
+      <option>Income</option>
+      <option>Expense</option></select
+    ><input
+      type="number"
+      required
+      min=".01"
+      step=".01"
+      name="amount"
+      placeholder="INR"
+    /><button>Add entry</button>
+  </form>
+  <details>
+    <summary>Notebook import • CSV</summary>
+    UTF-8, one row per entry. Use YYYY-MM-DD, Cash or Bank, Income or Expense.
+    Exact duplicates rejected.<br /><button id="template">
+      Download template</button
+    ><input type="file" id="csv" accept=".csv" />
+  </details>
+  <h3 id="total"></h3>
+  <button id="report">Export private CSV</button
+  ><button onclick="print()">Print / PDF</button>
+  <section>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Account</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>₹</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</div>
+<script src="papaparse.min.js"></script>
+<script src="admin.js"></script>
