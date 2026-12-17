@@ -40,12 +40,22 @@ button:hover,
 a:hover {
   color: #b96012;
 }
+html {
+  --header-height: 94px;
+  }
+#home {
+  scroll-margin-top: var(--header-height);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
 header {
   background: #fffaf0;
-  height: 94px;
+  height: var(--header-height);
   justify-content: space-between;
   padding: 0 4%;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 2;
   border-bottom: 3px solid #d5a046;
 }
@@ -261,10 +271,16 @@ p {
   float: right;
 }
 @media (max-width: 1150px) {
+  html:has(nav.open) {
+    overflow: hidden;
+  }
   nav {
     display: none;
   }
   nav.open {
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     display: grid;
     position: absolute;
     top: 100%;
@@ -288,8 +304,8 @@ p {
   }
 }
 @media (max-width: 720px) {
-  header {
-    height: 76px;
+  html {
+    --header-height: 76px;
   }
   .brand {
     font-size: 12px;

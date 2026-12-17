@@ -128,7 +128,7 @@ export default function Home() {
   return (
     <>
       <header>
-        <a className="brand" href="#home">
+        <a className="brand" href="#home" onClick={() => M(false)}>
           <img src="/logo.svg" alt="" />
           <span>
             {t("அருள்மிகு", "Arulmigu")}
@@ -136,7 +136,7 @@ export default function Home() {
             {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
           </span>
         </a>
-        <nav className={menu ? "open" : ""}>
+        <nav id="primary-nav" className={menu ? "open" : ""}>
           <a href="#home" onClick={() => M(false)}>
             {t("முகப்பு", "Home")}
           </a>
@@ -156,7 +156,13 @@ export default function Home() {
           <Globe size={17} />
           {t("English", "தமிழ்")}
         </button>
-        <button className="mobile" aria-label="Menu" onClick={() => M(!menu)}>
+        <button
+          className="mobile"
+          aria-controls="primary-nav"
+          aria-expanded={menu}
+          aria-label="Menu"
+          onClick={() => M(!menu)}
+        >
           {menu ? <X /> : <Menu />}
         </button>
       </header>
