@@ -218,8 +218,9 @@ h2 {
   margin: 0 var(--pad) 60px;
 }
 .cards button {
-  background: #fffdf8;
-  border: 1px solid #edd7b0;
+  background: #ffffff0a;
+  color: #fff8ea;
+  border: 1px solid #f0c98c47;
   border-radius: 13px;
   padding: 20px 16px;
   box-shadow: 0 5px 15px #671a0708;
@@ -238,8 +239,9 @@ i {
 }
 footer {
   text-align: center;
-  padding: 30px;
-  background: #50101c;
+  padding: 36px 0 0;
+  background: linear-gradient(#631326, #430916);
+  border-top: 4px double #efc678;
   color: #ffd686;
 }
 dialog {
@@ -518,7 +520,7 @@ nav .guideLink {
 #guide {
   scroll-margin-top: calc(var(--header-height) + 18px);
   margin: 0 auto 64px;
-  width: min(88%, 980px);
+  width: min(88%, 1210px);
 }
 .chapters {
   border: 1px solid #e6ca9b;
@@ -534,8 +536,7 @@ nav .guideLink {
   list-style: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
+  padding: 18px 24px;
   font-weight: 600;
   gap: 8px;
 }
@@ -549,7 +550,7 @@ nav .guideLink {
   background: #78152a;
   color: #ffe4ac;
 }
-.chapters details[open] svg {
+.chapters details[open] summary > svg {
   transform: rotate(180deg);
 }
 .chapters dl {
@@ -598,5 +599,174 @@ nav .guideLink {
 @media (min-width: 1151px) {
   nav {
     gap: 1.1vw;
+  }
+}
+.lotus {
+  display: flex;
+  justify-content: center;
+  margin-top: 46px;
+}
+.ornament {
+  display: flex;
+  flex: none;
+}
+#guide h2 {
+  font-size: clamp(24px, 2.4vw, 36px);
+  margin: 4px 0 30px;
+}
+.guideLayout {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  gap: 4%;
+  align-items: start;
+}
+.guideLayout figure {
+  position: sticky;
+  top: calc(var(--header-height) + 18px);
+  margin: 0;
+  border-radius: 220px 220px 15px 15px;
+  overflow: hidden;
+  outline: 1px solid #daae72;
+  outline-offset: 5px;
+}
+.guideLayout figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+figcaption {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  padding: 4px 8px;
+  background: #46120dfa;
+  color: #fff1d2;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.guideTools,
+.credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.guideTools {
+  font-size: 14px;
+  padding: 18px 22px;
+  color: #764623;
+  background: #fff0d7;
+}
+.guideTools button {
+  color: #81152a;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.chapters summary {
+  font:
+    700 clamp(15px, 1.25vw, 20px)/1.6 "Noto Serif Tamil",
+    Georgia;
+  gap: 16px;
+}
+.chapters summary > svg {
+  margin-left: auto;
+  transition: transform 0.25s;
+}
+.chapterIcon {
+  display: grid;
+  place-items: center;
+  background: #fff1d6;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: #96273c;
+}
+.chapters details:not([open]) summary:hover {
+  background: #fff7e9;
+}
+.chapters [open] dl,
+dialog[open] article {
+  animation: enter 0.35s ease-out;
+}
+.hiddenTitle {
+  position: absolute;
+  clip-path: inset(50%);
+}
+footer h2 {
+  margin: 0 0 24px;
+}
+footer i {
+  background: #ffda8b18;
+  color: #ffd586;
+}
+footer .cards {
+  margin-bottom: 36px;
+}
+footer .cards button {
+  transition:
+    transform 0.24s,
+    background 0.24s;
+}
+footer .cards button:hover {
+  background: #ffffff18;
+  color: #ffdc8c;
+}
+.credit {
+  background: #330811;
+  padding: 22px var(--pad);
+  border-top: 1px solid #efbb6c55;
+  font-size: 14px;
+}
+.credit span:last-child {
+  color: #fff6e6;
+}
+.credit a {
+  display: inline;
+  color: #ffda8c;
+}
+.credit a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .guideLayout {
+    grid-template-columns: 100%;
+    gap: 28px;
+  }
+  .guideLayout figure {
+    position: relative;
+    top: auto;
+    border-radius: 14px;
+  }
+  .guideLayout figure img {
+    height: 210px;
+    object-position: center 38%;
+  }
+  .credit {
+    justify-content: center;
+  }
+  .chapters summary {
+    padding: 14px;
+    gap: 10px;
+  }
+  footer h2:before,
+  footer h2:after {
+    display: none;
+  }
+  footer h2 {
+    gap: 5px;
+    font-size: 18px;
+  }
+  footer .ornament img {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer .cards button:hover {
+    transform: none;
   }
 }

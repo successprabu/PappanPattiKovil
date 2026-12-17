@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   Bell,
 } from "lucide-react";
+import Ornament from "./Ornament";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
 const items = [
@@ -246,7 +247,14 @@ export default function Home() {
             <ChevronRight />
           </button>
         )}
-        <h2>{t("கோயில் தகவல்கள்", "Temple information")}</h2>
+        <Guide lang={lang} />
+      </main>
+      <footer>
+        <h2>
+          <Ornament name="lamp" />
+          {t("கோயில் தகவல்கள்", "Temple information")}
+          <Ornament name="lamp" />
+        </h2>
         <div className="cards">
           {[1, 2, 3, 5, 0, 6, 7, 4].map((i) => {
             const Icon = items[i][3];
@@ -261,9 +269,20 @@ export default function Home() {
             );
           })}
         </div>
-        <Guide lang={lang} />
-      </main>
-      <footer>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</footer>
+        <div className="credit">
+          <span>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</span>
+          <span lang="en">
+            Website by{" "}
+            <a
+              href="https://mysuccessai.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              MySuccessAI.in
+            </a>
+          </span>
+        </div>
+      </footer>
       <dialog
         ref={dialog}
         aria-labelledby="menu-title"

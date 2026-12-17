@@ -1,5 +1,15 @@
 import facts from "./guide.json";
-import { ChevronDown } from "lucide-react";
+import Ornament from "./Ornament";
+import { useState } from "react";
+import {
+  ChevronDown,
+  BookOpen,
+  Trees,
+  Landmark,
+  Flower2,
+  CalendarDays,
+  MapPin,
+} from "lucide-react";
 
 const groups = [
   {
@@ -16,32 +26,91 @@ const groups = [
   { title: ["தரிசனமும் பயணமும்", "Visiting the temple"], fields: [20, 19, 18] },
 ];
 export default function Guide({ lang }: { lang: number }) {
+  const [opened, setOpened] = useState<number[]>([]);
+  const icons = [BookOpen, Trees, Landmark, Flower2, CalendarDays, MapPin];
+  const all = opened.length === groups.length;
   return (
     <div id="guide" tabIndex={-1}>
+      <div className="lotus">
+        <Ornament name="lotus" />
+      </div>
       <h2>{lang ? "Temple guide" : "தலக் கையேடு"}</h2>
-      <div className="chapters">
-        {groups.map(({ title, fields }, i) => (
-          <details key={i} open={i === 0}>
-            <summary>
-              {title[lang]}
-              <ChevronDown size={20} />
-            </summary>
-            <dl>
-              {fields.map((id) => {
-                const { label, value } = facts[id];
-                return (
-                  <div
-                    key={id}
-                    className={value[lang].length > 180 ? "story" : ""}
-                  >
-                    <dt>{label[lang]}</dt>
-                    <dd>{value[lang]}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </details>
-        ))}
+      <div className="guideLayout">
+        <figure>
+          <img
+            src="/guide.webp"
+            width="850"
+            height="1062"
+            loading="lazy"
+            alt={
+              lang
+                ? "Illustration of a temple tower and tank"
+                : "கோபுரமும் திருக்குளமும் கொண்ட ஓவியம்"
+            }
+          />
+          <figcaption>
+            {lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}
+          </figcaption>
+        </figure>
+        <div className="chapters">
+          <div className="guideTools">
+            <span>{lang ? "6 chapters" : "6 பகுதிகள்"}</span>
+            <button
+              onClick={() => setOpened(all ? [] : groups.map((_, i) => i))}
+            >
+              {all
+                ? lang
+                  ? "Collapse all"
+                  : "அனைத்தையும் மூடு"
+                : lang
+                  ? "Expand all"
+                  : "அனைத்தையும் திற"}
+            </button>
+          </div>
+          {groups.map(({ title, fields }, i) => {
+            const Icon = icons[i];
+            return (
+              <details key={i} open={opened.includes(i)}>
+                <summary
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpened((prev) =>
+                      prev.includes(i)
+                        ? prev.filter((n) => n !== i)
+                        : [...prev, i],
+                    );
+                  }}
+                >
+                  <span className="chapterIcon">
+                    <Icon size={22} />
+                  </span>
+                  {title[lang]}
+                  <ChevronDown size={20} />
+                </summary>
+                <dl>
+                  {fields.map((id) => {
+                    const { label, value } = facts[id];
+                    return (
+                      <div
+                        key={id}
+                        className={value[lang].length > 180 ? "story" : ""}
+                      >
+                        <dt
+                          className={
+                            title[lang] === label[lang] ? "hiddenTitle" : ""
+                          }
+                        >
+                          {label[lang]}
+                        </dt>
+                        <dd>{value[lang]}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </details>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
