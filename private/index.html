@@ -59,6 +59,42 @@
       display: none;
     }
   }
+  fieldset {
+    border: 1px solid #e3c9a6;
+    margin: 14px 0;
+    border-radius: 10px;
+    min-width: 0;
+  }
+  #media div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  #media img {
+    width: 110px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  #summary {
+    background: #fff0d4;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 10px;
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+  @media (max-width: 600px) {
+    textarea {
+      width: 90%;
+    }
+    details,
+    form {
+      padding: 6px;
+    }
+  }
 </style>
 <h1>ஒச்சாண்டம்மன் • Local administration</h1>
 <div id="intro">
@@ -68,11 +104,21 @@
 <details>
   <summary>Website editor • பொது தகவல்கள்</summary>
   <p>
-    Load the current public content.json before editing. Images replace the
-    selected group. Blank special notices disable the popup.
+    Load the current public content.json before editing. Images are appended.
+    The special text below is permanent until cleared.
   </p>
   <input type="file" id="source" accept=".json" />
+  <h3>Scheduled updates • நிகழ்வுகள்</h3>
+  <p>
+    Use India dates, including the final day. Upcoming festivals display
+    immediately. Scheduled text is public in the file even before its display
+    date.
+  </p>
+  <div id="events"></div>
+  <button id="newEvent">+ Add festival or announcement</button>
+  <h3>Standing information</h3>
   <div id="fields"></div>
+  <h3>Photos</h3>
   <label
     >Header images<input
       type="file"
@@ -87,6 +133,7 @@
       multiple
       accept="image/png,image/jpeg,image/webp,image/gif" /></label
   ><br />
+  <div id="media"></div>
   <button id="publish">Export public content.json</button>
 </details>
 <h2>Private ledger • வரவு செலவு</h2>
@@ -134,8 +181,21 @@
       Download template</button
     ><input type="file" id="csv" accept=".csv" />
   </details>
+  <label
+    >Financial year
+    <select id="year"></select
+  ></label>
+  <label
+    >Account
+    <select id="account">
+      <option>All accounts</option>
+      <option>Cash</option>
+      <option>Bank</option>
+    </select></label
+  >
+  <div id="summary"></div>
   <h3 id="total"></h3>
-  <button id="report">Export private CSV</button
+  <button id="report">Export filtered CSV</button
   ><button onclick="print()">Print / PDF</button>
   <section>
     <table>

@@ -393,3 +393,62 @@ p {
     padding: 12px 8px;
   }
 }
+.nextFestival {
+  margin: 26px var(--pad) 0;
+  width: calc(100% - 2 * var(--pad));
+  padding: 16px;
+  border: 1px solid #deba7a;
+  background: #fff2d5;
+  border-radius: 12px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.nextFestival strong {
+  flex: 1;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nextFestival span,
+.event strong {
+  color: #915419;
+  font-size: 14px;
+}
+.event {
+  border-top: 1px solid #efd9b2;
+  padding: 18px 0;
+  text-align: left;
+}
+.event p {
+  margin: 6px 0;
+}
+.largePhoto {
+  max-height: 45vh;
+  object-fit: contain;
+}
+.pager,
+.thumbs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.pager button {
+  padding: 9px;
+  background: #ffecc8;
+  border-radius: 100%;
+}
+.thumbs img {
+  width: 64px;
+  height: 50px;
+  object-fit: cover;
+  margin: 0;
+  border-radius: 5px;
+}
+.thumbs button[aria-pressed="true"] {
+  outline: 2px solid #961233;
+  outline-offset: 2px;
+}

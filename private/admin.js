@@ -17,7 +17,82 @@ const keys = [
   "deities",
 ];
 let images = { headers: [], gallery: [] };
+function addEvent(item = { kind: "festival" }) {
+  const box = document.createElement("fieldset");
+  box.innerHTML =
+    '<select name="kind"><option value="festival">Festival</option><option value="notice">Announcement</option><option value="special">Special popup</option></select><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><br><textarea name="ta" placeholder="தமிழ்" required></textarea><textarea name="en" placeholder="English" required></textarea><button>Remove</button>';
+  for (const input of box.querySelectorAll("[name]"))
+    input.value = item[input.name] || "";
+  box.querySelector("button").onclick = () => box.remove();
+  el("events").append(box);
+}
+el("newEvent").onclick = () => addEvent();
+function preview() {
+  el("media").replaceChildren();
+  for (const [group, list] of Object.entries(images)) {
+    const heading = document.createElement("h4");
+    heading.textContent = group + " (" + list.length + ")";
+    el("media").append(heading);
+    list.forEach((src, i) => {
+      const row = document.createElement("div"),
+        img = document.createElement("img");
+      img.src = src;
+      row.append(img);
+      for (const [label, offset] of [
+        ["Earlier", -1],
+        ["Later", 1],
+        ["Remove", 0],
+      ]) {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.disabled = !list[i + offset];
+        button.onclick = () => {
+          list.splice(i, 1);
+          if (offset) list.splice(i + offset, 0, src);
+          preview();
+        };
+        row.append(button);
+      }
+      el("media").append(row);
+    });
+  }
+}
+for (const k of Object.keys(images))
+  el(k).onchange = async () => {
+    el("publish").disabled = true;
+    try {
+      for (const file of el(k).files) {
+        if (
+          !/^image\/(jpeg|png|gif|webp)$/.test(file.type) ||
+          file.size > 2000000
+        ) {
+          alert("Use JPG, PNG, WebP or GIF up to 2 MB each");
+          continue;
+        }
+        images[k].push(
+          await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          }),
+        );
+      }
+    } finally {
+      el(k).value = "";
+      preview();
+      el("publish").disabled = false;
+    }
+  };
 function editor(data) {
+  if (
+    !Array.isArray(data.headers) ||
+    !Array.isArray(data.gallery) ||
+    !Array.isArray(data.events || [])
+  )
+    throw Error("Invalid content");
+  el("events").replaceChildren();
+  (data.events || []).forEach(addEvent);
   el("fields").replaceChildren();
   for (const key of keys) {
     let group = document.createElement("div");
@@ -37,6 +112,7 @@ function editor(data) {
     );
     el(k).value = "";
   }
+  preview();
 }
 el("source").onchange = async (e) => {
   try {
@@ -51,25 +127,18 @@ fetch("content.json")
 el("publish").onclick = async () => {
   const data = {};
   for (const k of keys) data[k] = [el(k + 0).value, el(k + 1).value];
-  for (const k of Object.keys(images)) {
-    data[k] = images[k];
-    if (el(k).files.length) {
-      data[k] = [];
-      for (const file of el(k).files) {
-        if (
-          !/^image\/(jpeg|png|gif|webp)$/.test(file.type) ||
-          file.size > 2000000
-        )
-          return alert("Use JPG, PNG, WebP or GIF up to 2 MB each");
-        data[k].push(
-          await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(file);
-          }),
-        );
-      }
+  Object.assign(data, images);
+  data.events = [];
+  for (const box of el("events").children) {
+    const event = {};
+    for (const input of box.querySelectorAll("[name]")) {
+      if (!input.reportValidity() || !input.value.trim())
+        return alert("Complete dates and both languages");
+      event[input.name] = input.value.trim();
     }
+    if (event.start > event.end)
+      return alert("End date must be on or after the start");
+    data.events.push(event);
   }
   download("content.json", JSON.stringify(data));
 };
@@ -150,18 +219,64 @@ window.onbeforeunload = (e) => {
   }
 };
 el("lock").onclick = () => location.reload();
+const financialYear = (d) =>
+  Number(d.slice(0, 4)) - (d.slice(5, 7) < "04" ? 1 : 0);
+let visible = [];
+el("year").onchange = el("account").onchange = render;
 function render() {
+  const year = el("year").value,
+    account = el("account").value;
+  const years = [...new Set(ledger.map((r) => financialYear(r[0])))].sort(
+    (a, b) => b - a,
+  );
+  el("year").replaceChildren(
+    new Option("All years", ""),
+    ...years.map((y) => new Option(y + "–" + (y + 1), String(y))),
+  );
+  el("year").value = year;
   const sum = { Cash: 0, Bank: 0 };
+  let opening = 0,
+    income = 0,
+    expense = 0;
+  visible = [];
   el("rows").replaceChildren();
-  for (const row of ledger) {
+  for (const row of [...ledger].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const fy = financialYear(row[0]);
+    if (
+      (account !== "All accounts" && row[1] !== account) ||
+      (year && fy > Number(year))
+    )
+      continue;
+    const amount =
+      Math.round(Number(row[5]) * 100) * (row[4] === "Income" ? 1 : -1);
+    sum[row[1]] += amount;
+    const prior = year && fy < Number(year);
+    if (prior || row[2].trim().toLowerCase() === "opening") opening += amount;
+    else if (amount > 0) income += amount;
+    else expense -= amount;
+    if (prior) continue;
+    visible.push(row);
     const tr = el("rows").insertRow();
     row.forEach((value) => (tr.insertCell().textContent = value));
-    sum[row[1]] +=
-      Math.round(Number(row[5]) * 100) * (row[4] === "Income" ? 1 : -1);
   }
-  el("total").textContent = Object.entries(sum)
-    .map(([k, v]) => k + " ₹" + (v / 100).toFixed(2))
-    .join(" • ");
+  const money = (n) =>
+    (n / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
+  el("summary").textContent = [
+    year ? year + "–" + (Number(year) + 1) : "All years",
+    account,
+    "Opening " + money(opening),
+    "Income " + money(income),
+    "Expenses " + money(expense),
+    "Closing " + money(opening + income - expense),
+  ].join(" • ");
+  el("total").textContent =
+    Object.entries(sum)
+      .filter(([k]) => account === "All accounts" || k === account)
+      .map(([k, v]) => k + " " + money(v))
+      .join(" • ") +
+    " • " +
+    visible.length +
+    " entries";
 }
 function add(batch, review = false) {
   const known = new Set(ledger.map((r) => JSON.stringify(r)));
@@ -226,4 +341,4 @@ function csv(rows) {
   );
 }
 el("template").onclick = () => csv([]);
-el("report").onclick = () => csv(ledger);
+el("report").onclick = () => csv(visible);

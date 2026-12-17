@@ -9,7 +9,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 ## Publishing
 
 1. Verify all names and location. The generated scene is illustrative. Obtain permission to publish the actual images. Remove location metadata and compress each file before upload.
-2. Open the local website editor. Load the current public/content.json or download the current live content.json. Fill in both languages. The special notice is shown on page load until cleared in the next export. Select multiple images together to replace each group. GIFs are supported. Keep the JSON small since images are embedded. To clear either group entirely set its JSON array to [].
+2. Open the local website editor. Load the current public/content.json or download the current live content.json. Fill in both languages. The special notice is shown on page load until cleared in the next export. Select images to append them, then use Earlier, Later or Remove in the preview. GIFs are supported. Keep the JSON small since images are embedded.
 3. Export content.json and replace public/content.json before building. For an already deployed site upload just the exported file to the site root and refresh. Keep a separate copy before replacing a live file. Public files are readable by everyone.
 4. Extract only the contents of Hostinger.zip or out/ to public_html at the domain root. Enable HTTPS. Never upload the source, private directory, notebook data or ledger backups. Hosting credentials control publishing. The local content editor needs no password.
 5. Visit online, reload and choose Install or Add to Home Screen where supported. Cached information can be stale when offline. No native APK or iOS build is included.
@@ -23,3 +23,13 @@ Entries stay in memory until Save encrypted backup downloads a .vault file. Chec
 ## Browser smoke test
 
 Serve out on 127.0.0.1 port 4173 and run the local admin server. Set CHROME_PATH to a Chromium executable if needed and run `node smoke.cjs`. Test data is synthetic.
+
+## Scheduled announcements, photos and reports
+
+Run npm run admin and load the latest live content.json before editing. Existing files without events work unchanged. Add both translations and inclusive India dates. Festivals appear as soon as published through the last day. The homepage highlights the next or current festival. Timed announcements and popups appear only during the selected days, checked every 30 seconds using the device clock. Clear the standing special field to stop a permanent popup. Scheduling controls visibility only. Anyone can read future events in the file. Upload the exported JSON and reload. The public gallery supports thumbnails and previous/next controls.
+
+To upgrade Hostinger, back up the current site and keep the live content.json. Upload the new static export without replacing that file. Never upload private/. Keep older hashed assets until visitors have refreshed.
+
+The local ledger filters by April–March year and account. Earlier transactions contribute to the opening balance, as do selected year entries with the reserved category Opening. Enter that category only for initial balances. Do not re-enter carryovers. Print includes summary balances. CSV contains just the matching rows, without calculated carryovers, and is not a replacement for the full encrypted backup.
+
+Run node phase.cjs alongside the smoke test with both local servers running. It uses synthetic records.

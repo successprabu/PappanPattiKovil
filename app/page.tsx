@@ -31,12 +31,49 @@ const items = [
   ["special", "சிறப்பு அறிவிப்பு", "Special notice", Bell],
 ] as const;
 type Data = Record<string, string[]>;
+type EventItem = {
+  kind: "festival" | "notice" | "special";
+  start: string;
+  end: string;
+  ta: string;
+  en: string;
+};
+const indiaDay = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(
+    new Date(),
+  );
 export default function Home() {
   const [lang, L] = useState(0),
     [data, D] = useState<Data>(defaults),
     [menu, M] = useState(false),
     [slide, S] = useState(0),
     [index, I] = useState(0);
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [day, setDay] = useState("");
+  const [photo, setPhoto] = useState(0);
+  const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
+  const live = events
+    .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
+    .reverse();
+  const specials = live.filter((e) => e.kind === "special");
+  const description = (e: EventItem) => t(e.ta, e.en);
+  const dateLabel = (iso: string) =>
+    new Date(iso + "T00:00:00Z").toLocaleDateString(lang ? "en-IN" : "ta-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    });
+  const eventList = (list: EventItem[]) =>
+    list.map((e, n) => (
+      <div className="event" key={n}>
+        <strong>
+          {dateLabel(e.start)}
+          {e.end !== e.start && " – " + dateLabel(e.end)}
+        </strong>
+        <p>{description(e)}</p>
+      </div>
+    ));
   const dialog = useRef<HTMLDialogElement>(null);
   const t = (a: string, b: string) => (lang ? b : a);
   function show(i: number) {
@@ -49,8 +86,16 @@ export default function Home() {
     fetch("/content.json", { cache: "no-store" })
       .then((r) => r.json())
       .then((c) => {
-        D({ ...defaults, ...c });
-        if (c.special?.[0]) show(8);
+        const { events = [], ...rest } = c;
+        D({ ...defaults, ...rest });
+        setEvents(
+          events
+            .slice()
+            .sort((a: EventItem, b: EventItem) =>
+              a.start.localeCompare(b.start),
+            ),
+        );
+        setDay(indiaDay());
       })
       .catch(() => {});
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")
@@ -62,12 +107,19 @@ export default function Home() {
             performance.getEntriesByType("resource").map((r) => r.name),
           ),
         );
+    const tick = setInterval(() => setDay(indiaDay()), 30000);
+    return () => clearInterval(tick);
   }, []);
+  const alertKey = JSON.stringify([specials, data.special]);
+  useEffect(() => {
+    if ((specials.length || data.special[0]) && !dialog.current?.open) show(8);
+  }, [alertKey]);
   useEffect(() => {
     document.documentElement.lang = lang ? "en" : "ta";
   }, [lang]);
   const title = (i: number) => items[i][(lang + 1) as 1 | 2];
   const banners = data.headers.length ? data.headers : ["/temple.webp"];
+  const photos = data.gallery.length ? data.gallery : banners;
   const art = t("மாதிரி ஓவியம்", "Illustrative artwork");
   const content = (key: string) =>
     data[key]?.[lang] ||
@@ -164,9 +216,25 @@ export default function Home() {
             <Megaphone />
             {title(7)}
           </b>
-          <span>{content("notice")}</span>
+          <span>
+            {live.length
+              ? description(specials[0] || live[0])
+              : content("notice")}
+          </span>
           <ChevronRight />
         </button>
+        {festivals.length > 0 && (
+          <button className="nextFestival" onClick={() => show(2)}>
+            <CalendarDays />
+            <span>
+              {festivals[0].start <= day
+                ? t("இன்று", "Today")
+                : dateLabel(festivals[0].start)}
+            </span>
+            <strong>{description(festivals[0])}</strong>
+            <ChevronRight />
+          </button>
+        )}
         <h2>{t("கோயில் தகவல்கள்", "Temple information")}</h2>
         <div className="cards">
           {[1, 2, 3, 5, 0, 6, 7, 4].map((i) => {
@@ -201,18 +269,59 @@ export default function Home() {
           <h2>{title(index)}</h2>
           {index === 3 ? (
             <>
-              {(data.gallery.length ? data.gallery : banners).map((src, i) => (
-                <a href={src} key={i} target="_blank" rel="noreferrer">
-                  <img src={src} alt={title(3) + " " + (i + 1)} />
-                </a>
-              ))}
+              <img
+                className="largePhoto"
+                src={photos[photo]}
+                alt={title(3) + " " + (photo + 1)}
+              />
+              {photos.length > 1 && (
+                <>
+                  <div className="pager">
+                    <button
+                      aria-label={t("முந்தைய", "Previous photo")}
+                      onClick={() =>
+                        setPhoto((photo + photos.length - 1) % photos.length)
+                      }
+                    >
+                      <ChevronLeft />
+                    </button>
+                    {photo + 1} / {photos.length}
+                    <button
+                      aria-label={t("அடுத்த", "Next photo")}
+                      onClick={() => setPhoto((photo + 1) % photos.length)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                  <div className="thumbs">
+                    {photos.map((src, n) => (
+                      <button
+                        key={n}
+                        aria-pressed={n === photo}
+                        onClick={() => setPhoto(n)}
+                      >
+                        <img src={src} alt={title(3) + " " + (n + 1)} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               {!data.gallery.length && !data.headers.length && art}
             </>
           ) : (
-            <p>{content(items[index][0])}</p>
-          )}
-          {index === 7 && data.special[0] && (
-            <button onClick={() => I(8)}>{title(8)} →</button>
+            <>
+              {index === 2 && eventList(festivals)}
+              {index === 7 && eventList(live)}
+              {index === 8 && eventList(specials)}
+              {(data[items[index][0]]?.[0] ||
+                !(
+                  (index === 2 && festivals.length) ||
+                  (index === 8 && specials.length)
+                )) && <p>{content(items[index][0])}</p>}
+              {index === 7 && data.special[0] && (
+                <button onClick={() => I(8)}>{title(8)} →</button>
+              )}
+            </>
           )}
         </article>
       </dialog>
