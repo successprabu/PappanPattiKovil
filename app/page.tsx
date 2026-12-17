@@ -80,6 +80,7 @@ export default function Home() {
     M(false);
     I(i);
     dialog.current?.showModal();
+    if (dialog.current) dialog.current.scrollTop = 0;
   }
   useEffect(() => {
     L(Number(localStorage.lang === "en"));
@@ -180,7 +181,7 @@ export default function Home() {
             </h1>
             <div className="place">
               <MapPin size={19} />
-              {t("பாப்பாபட்டி, தமிழ்நாடு", "Pappanpatti, Tamil Nadu")}
+              {t("பாப்பாபட்டி, மதுரை மாவட்டம்", "Pappapatti, Madurai district")}
             </div>
             <div className="actions">
               <button onClick={() => show(0)}>
@@ -260,6 +261,7 @@ export default function Home() {
       <footer>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</footer>
       <dialog
         ref={dialog}
+        aria-labelledby="menu-title"
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
         }}
@@ -267,12 +269,12 @@ export default function Home() {
         <article>
           <button
             className="close"
-            aria-label="Close"
+            aria-label={t("மூடு", "Close")}
             onClick={() => dialog.current?.close()}
           >
             <X />
           </button>
-          <h2>{title(index)}</h2>
+          <h2 id="menu-title">{title(index)}</h2>
           {index === 3 ? (
             <>
               <img
@@ -323,7 +325,34 @@ export default function Home() {
                 !(
                   (index === 2 && festivals.length) ||
                   (index === 8 && specials.length)
-                )) && <p>{content(items[index][0])}</p>}
+                )) && (
+                <div className="reading">
+                  {content(items[index][0])
+                    .split(/\n\s*\n/)
+                    .map((block, n) => {
+                      const [head, ...lines] = block.split("\n");
+                      return lines.length && head.length <= 65 ? (
+                        <div key={n}>
+                          <h3>{head}</h3>
+                          <p>{lines.join("\n")}</p>
+                        </div>
+                      ) : (
+                        <p key={n}>{block}</p>
+                      );
+                    })}
+                </div>
+              )}
+              {index === 4 && (
+                <a
+                  className="mapLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
+                >
+                  <MapPin size={18} />
+                  {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
+                </a>
+              )}
               {index === 7 && data.special[0] && (
                 <button onClick={() => I(8)}>{title(8)} →</button>
               )}
