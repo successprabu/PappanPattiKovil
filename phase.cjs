@@ -61,21 +61,21 @@ const assert = require("assert");
     );
     await web.clock.setFixedTime(new Date("2026-05-02T18:29:00Z"));
     await web.goto("http://127.0.0.1:4173");
-    await web.waitForSelector("dialog[open]");
-    assert.match(await web.innerText("dialog[open]"), /தமிழ் special/);
-    await web.keyboard.press("Escape");
+    await web.waitForSelector(".nextFestival");
+    assert.match(await web.innerText(".news"), /தமிழ் special/);
+    assert.equal(await web.locator("dialog").count(), 0);
     await web.click(".language");
     assert.match(await web.innerText(".nextFestival"), /Test festival/);
-    await web.locator(".cards button").nth(2).click();
+    await web.locator(".cards a").nth(2).click();
     await web.click('[aria-label="Next photo"]');
     assert.match(await web.innerText(".pager"), /2 \/ 2/);
     await web.clock.setFixedTime(new Date("2026-05-02T18:30:00Z"));
-    await web.reload();
+    await web.goto("http://127.0.0.1:4173/");
     await web.waitForSelector(".nextFestival");
     assert.equal(await web.locator("dialog[open]").count(), 0);
     await web.click(".news");
     assert.doesNotMatch(
-      await web.innerText("dialog[open]"),
+      await web.innerText(".landing"),
       /Test notice|Test special/,
     );
     console.log("phase tests passed");

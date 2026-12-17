@@ -26,7 +26,7 @@ Serve out on 127.0.0.1 port 4173 and run the local admin server. Set CHROME_PATH
 
 ## Scheduled announcements, photos and reports
 
-Run npm run admin and load the latest live content.json before editing. Existing files without events work unchanged. Add both translations and inclusive India dates. Festivals appear as soon as published through the last day. The homepage highlights the next or current festival. Timed announcements and popups appear only during the selected days, checked every 30 seconds using the device clock. Clear the standing special field to stop a permanent popup. Scheduling controls visibility only. Anyone can read future events in the file. Upload the exported JSON and reload. The public gallery supports thumbnails and previous/next controls.
+Run npm run admin and load the latest live content.json before editing. Existing files without events work unchanged. Add both translations and inclusive India dates. Festivals appear as soon as published through the last day. The homepage highlights the next or current festival. Timed announcements and special notices appear only during the selected days, checked every 30 seconds using the device clock. Clear the standing special field to remove the standing notice. Scheduling controls visibility only. Anyone can read future events in the file. Upload the exported JSON and reload. The public gallery supports thumbnails and previous/next controls.
 
 To upgrade Hostinger, back up the current site and keep the live content.json. Upload the new static export without replacing that file. Never upload private/. Keep older hashed assets until visitors have refreshed.
 
@@ -60,3 +60,9 @@ The Login button above the navigation opens a public practice account. Use **dem
 The web export includes downloads/Ochandamman-test.apk. This is a test build signed with the development key. The native app hides its own download button. Serve .apk files with application/vnd.android.package-archive. For a public store release use your own permanent signing key and replace the test package and labels. Rebuild the APK separately whenever bundling new site content. The Android Gradle assets filter excludes APK files to avoid recursive packaging.
 
 Run node access.cjs against the static test server to verify login, logout and the downloaded file.
+
+## Menu pages
+
+All public menu links use static directories. Upload the full out/ tree, including subfolders and _next/, at the domain root. Each page has its own index.html and can be bookmarked directly. Special notices appear inline with links instead of interrupting navigation. The Android build loads explicit index.html paths for the bundled pages.
+
+Run node navigation.cjs against the local static server for desktop and mobile navigation checks.

@@ -1,10 +1,26 @@
-const name = "kovil-v1";
+const name = "kovil-v2";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(name)
       .then((c) =>
-        c.addAll(["/", "/content.json", "/temple.webp", "/logo.svg"]),
+        c.addAll([
+          "/",
+          "/history/",
+          "/guide/",
+          "/pooja/",
+          "/festivals/",
+          "/gallery/",
+          "/contact/",
+          "/donations/",
+          "/deities/",
+          "/announcements/",
+          "/special/",
+          "/login/",
+          "/content.json",
+          "/temple.webp",
+          "/logo.svg",
+        ]),
       )
       .then(() => self.skipWaiting()),
   ),

@@ -13,30 +13,22 @@ const assert = require("assert");
       await p.setViewportSize({ width, height: width === 700 ? 340 : 750 });
       for (const lang of ["ta", "en"]) {
         await p.waitForSelector("html[lang=" + lang + "]");
-        if (width <= 1150) await p.click(".mobile");
-        await p.click(".guideLink");
-        assert.equal(
-          await p.locator("nav button:first-of-type + .guideLink").count(),
-          1,
-        );
+        await p.waitForSelector(".place");
         assert.match(
           await p.innerText(".place"),
           lang === "ta"
             ? /மதுரை மாவட்டம், தமிழ்நாடு/
             : /Madurai District, Tamil Nadu/,
         );
+        if (width <= 1150) await p.click(".mobile");
+        await p.click(".guideLink");
+        assert.equal(
+          await p.locator("nav a[href='/history/'] + .guideLink").count(),
+          1,
+        );
         assert.equal(await p.locator("#guide figure, summary img").count(), 0);
-        await p.waitForFunction(
-          () =>
-            document.querySelector("#guide").getBoundingClientRect().top < 150,
-        );
-        assert(
-          await p.evaluate(
-            () =>
-              document.querySelector("#guide").getBoundingClientRect().top >=
-              document.querySelector("header").offsetHeight,
-          ),
-        );
+        await p.waitForURL("**/guide/");
+        await p.waitForSelector("html[lang=" + lang + "]");
         for (const s of await p.locator(".chapters details summary").all())
           if (!(await s.evaluate((e) => e.parentElement.open))) await s.click();
         await p.locator("#guide dd:visible").nth(20).waitFor();

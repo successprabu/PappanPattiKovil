@@ -16,7 +16,7 @@ const assert = require("assert");
       path: require("path").join(require("os").tmpdir(), "guide.png"),
       fullPage: true,
     });
-    assert.equal(await p.locator("footer .cards button").count(), 8);
+    assert.equal(await p.locator("footer .cards a").count(), 8);
     assert.equal(
       await p
         .getByRole("link", { name: "MySuccessAI.in" })

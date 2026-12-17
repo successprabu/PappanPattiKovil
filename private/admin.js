@@ -20,7 +20,7 @@ let images = { headers: [], gallery: [] };
 function addEvent(item = { kind: "festival" }) {
   const box = document.createElement("fieldset");
   box.innerHTML =
-    '<select name="kind"><option value="festival">Festival</option><option value="notice">Announcement</option><option value="special">Special popup</option></select><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><br><textarea name="ta" placeholder="தமிழ்" required></textarea><textarea name="en" placeholder="English" required></textarea><button>Remove</button>';
+    '<select name="kind"><option value="festival">Festival</option><option value="notice">Announcement</option><option value="special">Special announcement</option></select><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><br><textarea name="ta" placeholder="தமிழ்" required></textarea><textarea name="en" placeholder="English" required></textarea><button>Remove</button>';
   for (const input of box.querySelectorAll("[name]"))
     input.value = item[input.name] || "";
   box.querySelector("button").onclick = () => box.remove();

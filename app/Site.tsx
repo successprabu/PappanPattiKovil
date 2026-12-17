@@ -1,0 +1,452 @@
+"use client";
+import { useEffect, useState } from "react";
+import {
+  Globe,
+  MapPin,
+  Clock3,
+  CalendarDays,
+  Images,
+  Megaphone,
+  ArrowRight,
+  Menu,
+  X,
+  HandHeart,
+  Flower2,
+  Landmark,
+  Phone,
+  ChevronRight,
+  ChevronLeft,
+  Bell,
+} from "lucide-react";
+import Ornament from "./Ornament";
+import { routes, type Slug } from "./routes";
+import { Capacitor } from "@capacitor/core";
+import Access, { Utility } from "./Access";
+import Guide from "./Guide";
+import defaults from "../public/content.json";
+const items = [
+  ["history", "கோயில் வரலாறு", "Temple history", Landmark],
+  ["pooja", "பூஜை நேரங்கள்", "Pooja timings", Clock3],
+  ["festivals", "திருவிழாக்கள்", "Festivals", CalendarDays],
+  ["gallery", "படத்தொகுப்பு", "Gallery", Images],
+  ["contact", "தொடர்பு", "Contact", Phone],
+  ["donations", "நன்கொடை", "Donations", HandHeart],
+  ["deities", "தெய்வங்கள்", "Deities", Flower2],
+  ["notice", "அறிவிப்புகள்", "Announcements", Megaphone],
+  ["special", "சிறப்பு அறிவிப்பு", "Special notice", Bell],
+] as const;
+type Data = Record<string, string[]>;
+type EventItem = {
+  kind: "festival" | "notice" | "special";
+  start: string;
+  end: string;
+  ta: string;
+  en: string;
+};
+const indiaDay = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(
+    new Date(),
+  );
+export default function Site({ slug }: { slug?: Slug }) {
+  const index = slug ? routes.indexOf(slug) : -1;
+  const [native, setNative] = useState(false);
+  const url = (page?: Slug) =>
+    page ? "/" + page + "/" + (native ? "index.html" : "") : "/";
+  const link = (i: number) => url(routes[i]);
+
+  const [lang, L] = useState(0),
+    [data, D] = useState<Data>(defaults),
+    [menu, M] = useState(false),
+    [slide, S] = useState(0);
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [day, setDay] = useState("");
+  const [photo, setPhoto] = useState(0);
+  const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
+  const live = events
+    .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
+    .reverse();
+  const specials = live.filter((e) => e.kind === "special");
+  const description = (e: EventItem) => t(e.ta, e.en);
+  const dateLabel = (iso: string) =>
+    new Date(iso + "T00:00:00Z").toLocaleDateString(lang ? "en-IN" : "ta-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    });
+  const eventList = (list: EventItem[]) =>
+    list.map((e, n) => (
+      <div className="event" key={n}>
+        <strong>
+          {dateLabel(e.start)}
+          {e.end !== e.start && " – " + dateLabel(e.end)}
+        </strong>
+        <p>{description(e)}</p>
+      </div>
+    ));
+
+  const t = (a: string, b: string) => (lang ? b : a);
+  useEffect(() => {
+    setNative(Capacitor.isNativePlatform());
+    L(Number(localStorage.lang === "en"));
+    fetch("/content.json", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((c) => {
+        const { events = [], ...rest } = c;
+        D({ ...defaults, ...rest });
+        setEvents(
+          events
+            .slice()
+            .sort((a: EventItem, b: EventItem) =>
+              a.start.localeCompare(b.start),
+            ),
+        );
+        setDay(indiaDay());
+      })
+      .catch(() => {});
+    if (
+      !Capacitor.isNativePlatform() &&
+      "serviceWorker" in navigator &&
+      process.env.NODE_ENV === "production"
+    )
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then((reg) =>
+          reg.active?.postMessage(
+            performance.getEntriesByType("resource").map((r) => r.name),
+          ),
+        );
+    const tick = setInterval(() => setDay(indiaDay()), 30000);
+    return () => clearInterval(tick);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang ? "en" : "ta";
+  }, [lang]);
+  const title = (i: number) => items[i][(lang + 1) as 1 | 2];
+  const heading =
+    slug === "guide"
+      ? t("தலக் கையேடு", "Temple guide")
+      : slug === "login"
+        ? t("உள்நுழைய", "Login")
+        : slug
+          ? title(index)
+          : "";
+  useEffect(() => {
+    document.title = [
+      heading,
+      t("அருள்மிகு ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple"),
+    ]
+      .filter(Boolean)
+      .join(" | ");
+  }, [heading, lang]);
+  const banners = data.headers.length ? data.headers : ["/temple.webp"];
+  const photos = data.gallery.length ? data.gallery : banners;
+  const art = t("மாதிரி ஓவியம்", "Illustrative artwork");
+  const content = (key: string) =>
+    data[key]?.[lang] ||
+    data[key]?.[0] ||
+    t("விவரங்கள் விரைவில் வெளியிடப்படும்.", "Details will be available here soon.");
+  return (
+    <>
+      <div id="home">
+        <Utility lang={lang} loginUrl={url("login")} />
+      </div>
+      <header>
+        <a className="brand" href="/" onClick={() => M(false)}>
+          <img src="/logo.svg" alt="" />
+          <span>
+            {t("அருள்மிகு", "Arulmigu")}
+            <br />
+            {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+          </span>
+        </a>
+        <nav id="primary-nav" className={menu ? "open" : ""}>
+          {[
+            undefined,
+            "history",
+            "guide",
+            "pooja",
+            "festivals",
+            "gallery",
+            "contact",
+          ].map((name) => {
+            const target = name as Slug | undefined;
+            return (
+              <a
+                key={name || "home"}
+                className={name === "guide" ? "guideLink" : undefined}
+                aria-current={slug === target ? "page" : undefined}
+                href={url(target)}
+                onClick={() => M(false)}
+              >
+                {!target
+                  ? t("முகப்பு", "Home")
+                  : target === "guide"
+                    ? t("தலக் கையேடு", "Temple guide")
+                    : title(routes.indexOf(target))}
+              </a>
+            );
+          })}
+        </nav>
+        <button
+          className="language"
+          onClick={() => {
+            localStorage.lang = lang ? "ta" : "en";
+            L(1 - lang);
+          }}
+        >
+          <Globe size={17} />
+          {t("English", "தமிழ்")}
+        </button>
+        <button
+          className="mobile"
+          aria-controls="primary-nav"
+          aria-expanded={menu}
+          aria-label="Menu"
+          onClick={() => M(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </header>
+      <main>
+        {!slug ? (
+          <>
+            <section
+              key={slide}
+              style={{ backgroundImage: 'url("' + banners[slide] + '")' }}
+            >
+              <div className="copy">
+                <div className="prayer">✦　{t("ஓம் சக்தி", "Om Sakthi")}　✦</div>
+                <h1>
+                  {t("அருள்மிகு", "Arulmigu")}
+                  <br />
+                  {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+                </h1>
+                <div className="place">
+                  <MapPin size={19} />
+                  {t(
+                    "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
+                    "Pappapatti, Madurai District, Tamil Nadu",
+                  )}
+                </div>
+                <div className="actions">
+                  <a href={link(0)}>
+                    {title(0)}
+                    <ArrowRight size={18} />
+                  </a>
+                  <a href={link(1)}>
+                    <Clock3 size={18} />
+                    {title(1)}
+                  </a>
+                </div>
+              </div>
+              <aside>
+                {!data.headers.length
+                  ? art
+                  : banners.length > 1 && (
+                      <>
+                        <button
+                          aria-label="Previous"
+                          onClick={() =>
+                            S((slide + banners.length - 1) % banners.length)
+                          }
+                        >
+                          <ChevronLeft />
+                        </button>
+                        {slide + 1} / {banners.length}
+                        <button
+                          aria-label="Next"
+                          onClick={() => S((slide + 1) % banners.length)}
+                        >
+                          <ChevronRight />
+                        </button>
+                      </>
+                    )}
+              </aside>
+            </section>
+            <a className="news" href={link(7)}>
+              <b>
+                <Megaphone />
+                {title(7)}
+              </b>
+              <span>
+                {live.length
+                  ? description(specials[0] || live[0])
+                  : content("notice")}
+              </span>
+              <ChevronRight />
+            </a>
+            {festivals.length > 0 && (
+              <a className="nextFestival" href={link(2)}>
+                <CalendarDays />
+                <span>
+                  {festivals[0].start <= day
+                    ? t("இன்று", "Today")
+                    : dateLabel(festivals[0].start)}
+                </span>
+                <strong>{description(festivals[0])}</strong>
+                <ChevronRight />
+              </a>
+            )}
+            {data.special[0] && (
+              <a className="nextFestival" href={link(8)}>
+                <Bell />
+                {content("special")}
+                <ChevronRight />
+              </a>
+            )}
+            <Guide lang={lang} />
+          </>
+        ) : (
+          <>
+            <div className="crumb">
+              <a href="/">{t("முகப்பு", "Home")}</a>
+              <ChevronRight size={16} />
+              {heading}
+            </div>
+            {slug === "guide" ? (
+              <Guide lang={lang} />
+            ) : slug === "login" ? (
+              <Access lang={lang} />
+            ) : (
+              <article className="landing">
+                <Ornament name="lotus" />
+                <h1>{heading}</h1>
+                {index === 3 ? (
+                  <>
+                    <img
+                      className="largePhoto"
+                      src={photos[photo]}
+                      alt={title(3) + " " + (photo + 1)}
+                    />
+                    {photos.length > 1 && (
+                      <>
+                        <div className="pager">
+                          <button
+                            aria-label={t("முந்தைய", "Previous photo")}
+                            onClick={() =>
+                              setPhoto(
+                                (photo + photos.length - 1) % photos.length,
+                              )
+                            }
+                          >
+                            <ChevronLeft />
+                          </button>
+                          {photo + 1} / {photos.length}
+                          <button
+                            aria-label={t("அடுத்த", "Next photo")}
+                            onClick={() =>
+                              setPhoto((photo + 1) % photos.length)
+                            }
+                          >
+                            <ChevronRight />
+                          </button>
+                        </div>
+                        <div className="thumbs">
+                          {photos.map((src, n) => (
+                            <button
+                              key={n}
+                              aria-pressed={n === photo}
+                              onClick={() => setPhoto(n)}
+                            >
+                              <img src={src} alt={title(3) + " " + (n + 1)} />
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {!data.gallery.length && !data.headers.length && art}
+                  </>
+                ) : (
+                  <>
+                    {index === 2 && eventList(festivals)}
+                    {index === 7 && eventList(live)}
+                    {index === 8 && eventList(specials)}
+                    {(data[items[index][0]]?.[0] ||
+                      !(
+                        (index === 2 && festivals.length) ||
+                        (index === 8 && specials.length)
+                      )) && (
+                      <div className="reading">
+                        {content(items[index][0])
+                          .split(/\n\s*\n/)
+                          .map((block, n) => {
+                            const [head, ...lines] = block.split("\n");
+                            return lines.length && head.length <= 65 ? (
+                              <div key={n}>
+                                <h3>{head}</h3>
+                                <p>{lines.join("\n")}</p>
+                              </div>
+                            ) : (
+                              <p key={n}>{block}</p>
+                            );
+                          })}
+                      </div>
+                    )}
+                    {index === 0 && (
+                      <a className="mapLink" href={url("guide")}>
+                        {t("முழுத் தலக் கையேடு", "Read the full temple guide")}
+                        <ArrowRight size={18} />
+                      </a>
+                    )}
+                    {index === 4 && (
+                      <a
+                        className="mapLink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
+                      >
+                        <MapPin size={18} />
+                        {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
+                      </a>
+                    )}
+                    {index === 7 && data.special[0] && (
+                      <a className="mapLink" href={link(8)}>
+                        {title(8)} →
+                      </a>
+                    )}
+                  </>
+                )}
+              </article>
+            )}
+          </>
+        )}
+      </main>
+      <footer>
+        <h2>
+          <Ornament name="lamp" />
+          {t("கோயில் தகவல்கள்", "Temple information")}
+          <Ornament name="lamp" />
+        </h2>
+        <div className="cards">
+          {[1, 2, 3, 5, 0, 6, 7, 4].map((i) => {
+            const Icon = items[i][3];
+            return (
+              <a key={i} href={link(i)}>
+                <i>
+                  <Icon size={26} />
+                </i>
+                {title(i)}
+                <ChevronRight size={17} />
+              </a>
+            );
+          })}
+        </div>
+        <div className="credit">
+          <span>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</span>
+          <span lang="en">
+            Website by{" "}
+            <a
+              href="https://mysuccessai.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              MySuccessAI.in
+            </a>
+          </span>
+        </div>
+      </footer>
+    </>
+  );
+}

@@ -10,12 +10,15 @@ const assert = require("assert");
     p.setDefaultTimeout(5000);
     p.on("pageerror", console.error);
     await p.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
-    await p.screenshot({ path: require("path").join(require("os").tmpdir(),"screen.png") });
+    await p.screenshot({
+      path: require("path").join(require("os").tmpdir(), "screen.png"),
+    });
     await p.click(".language");
     await p.waitForSelector("html[lang=en]");
-    await p.click(".actions button");
-    await p.waitForSelector("dialog[open]");
-    await p.keyboard.press("Escape");
+    await p.click(".actions a");
+    await p.waitForURL("**/history/");
+    await p.goBack({ waitUntil: "networkidle" });
+    await p.waitForSelector(".place");
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector("html[lang=en]");
     await p.click(".language");
