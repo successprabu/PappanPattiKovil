@@ -22,6 +22,7 @@ import Ornament from "./Ornament";
 import { routes, type Slug } from "./routes";
 import { Capacitor } from "@capacitor/core";
 import Access, { Utility } from "./Access";
+import PageArt from "./PageArt";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
 const items = [
@@ -307,108 +308,120 @@ export default function Site({ slug }: { slug?: Slug }) {
             </div>
             {slug === "guide" ? (
               <Guide lang={lang} />
-            ) : slug === "login" ? (
-              <Access lang={lang} />
             ) : (
-              <article className="landing">
-                <Ornament name="lotus" />
-                <h1>{heading}</h1>
-                {index === 3 ? (
-                  <>
-                    <img
-                      className="largePhoto"
-                      src={photos[photo]}
-                      alt={title(3) + " " + (photo + 1)}
-                    />
-                    {photos.length > 1 && (
+              <div
+                className={slug === "gallery" ? "galleryPage" : "pageSpread"}
+              >
+                {slug === "login" ? (
+                  <Access lang={lang} />
+                ) : (
+                  <article className="landing">
+                    <h1>{heading}</h1>
+                    {index === 3 ? (
                       <>
-                        <div className="pager">
-                          <button
-                            aria-label={t("முந்தைய", "Previous photo")}
-                            onClick={() =>
-                              setPhoto(
-                                (photo + photos.length - 1) % photos.length,
-                              )
-                            }
+                        <img
+                          className="largePhoto"
+                          src={photos[photo]}
+                          alt={title(3) + " " + (photo + 1)}
+                        />
+                        {photos.length > 1 && (
+                          <>
+                            <div className="pager">
+                              <button
+                                aria-label={t("முந்தைய", "Previous photo")}
+                                onClick={() =>
+                                  setPhoto(
+                                    (photo + photos.length - 1) % photos.length,
+                                  )
+                                }
+                              >
+                                <ChevronLeft />
+                              </button>
+                              {photo + 1} / {photos.length}
+                              <button
+                                aria-label={t("அடுத்த", "Next photo")}
+                                onClick={() =>
+                                  setPhoto((photo + 1) % photos.length)
+                                }
+                              >
+                                <ChevronRight />
+                              </button>
+                            </div>
+                            <div className="thumbs">
+                              {photos.map((src, n) => (
+                                <button
+                                  key={n}
+                                  aria-pressed={n === photo}
+                                  onClick={() => setPhoto(n)}
+                                >
+                                  <img
+                                    src={src}
+                                    alt={title(3) + " " + (n + 1)}
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                        {!data.gallery.length && !data.headers.length && art}
+                      </>
+                    ) : (
+                      <>
+                        {index === 2 && eventList(festivals)}
+                        {index === 7 && eventList(live)}
+                        {index === 8 && eventList(specials)}
+                        {(data[items[index][0]]?.[0] ||
+                          !(
+                            (index === 2 && festivals.length) ||
+                            (index === 8 && specials.length)
+                          )) && (
+                          <div className="reading">
+                            {content(items[index][0])
+                              .split(/\n\s*\n/)
+                              .map((block, n) => {
+                                const [head, ...lines] = block.split("\n");
+                                return lines.length && head.length <= 65 ? (
+                                  <div key={n}>
+                                    <h3>{head}</h3>
+                                    <p>{lines.join("\n")}</p>
+                                  </div>
+                                ) : (
+                                  <p key={n}>{block}</p>
+                                );
+                              })}
+                          </div>
+                        )}
+                        {index === 0 && (
+                          <a className="mapLink" href={url("guide")}>
+                            {t(
+                              "முழுத் தலக் கையேடு",
+                              "Read the full temple guide",
+                            )}
+                            <ArrowRight size={18} />
+                          </a>
+                        )}
+                        {index === 4 && (
+                          <a
+                            className="mapLink"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
                           >
-                            <ChevronLeft />
-                          </button>
-                          {photo + 1} / {photos.length}
-                          <button
-                            aria-label={t("அடுத்த", "Next photo")}
-                            onClick={() =>
-                              setPhoto((photo + 1) % photos.length)
-                            }
-                          >
-                            <ChevronRight />
-                          </button>
-                        </div>
-                        <div className="thumbs">
-                          {photos.map((src, n) => (
-                            <button
-                              key={n}
-                              aria-pressed={n === photo}
-                              onClick={() => setPhoto(n)}
-                            >
-                              <img src={src} alt={title(3) + " " + (n + 1)} />
-                            </button>
-                          ))}
-                        </div>
+                            <MapPin size={18} />
+                            {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
+                          </a>
+                        )}
+                        {index === 7 && data.special[0] && (
+                          <a className="mapLink" href={link(8)}>
+                            {title(8)} →
+                          </a>
+                        )}
                       </>
                     )}
-                    {!data.gallery.length && !data.headers.length && art}
-                  </>
-                ) : (
-                  <>
-                    {index === 2 && eventList(festivals)}
-                    {index === 7 && eventList(live)}
-                    {index === 8 && eventList(specials)}
-                    {(data[items[index][0]]?.[0] ||
-                      !(
-                        (index === 2 && festivals.length) ||
-                        (index === 8 && specials.length)
-                      )) && (
-                      <div className="reading">
-                        {content(items[index][0])
-                          .split(/\n\s*\n/)
-                          .map((block, n) => {
-                            const [head, ...lines] = block.split("\n");
-                            return lines.length && head.length <= 65 ? (
-                              <div key={n}>
-                                <h3>{head}</h3>
-                                <p>{lines.join("\n")}</p>
-                              </div>
-                            ) : (
-                              <p key={n}>{block}</p>
-                            );
-                          })}
-                      </div>
-                    )}
-                    {index === 0 && (
-                      <a className="mapLink" href={url("guide")}>
-                        {t("முழுத் தலக் கையேடு", "Read the full temple guide")}
-                        <ArrowRight size={18} />
-                      </a>
-                    )}
-                    {index === 4 && (
-                      <a
-                        className="mapLink"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
-                      >
-                        <MapPin size={18} />
-                        {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
-                      </a>
-                    )}
-                    {index === 7 && data.special[0] && (
-                      <a className="mapLink" href={link(8)}>
-                        {title(8)} →
-                      </a>
-                    )}
-                  </>
+                  </article>
                 )}
-              </article>
+                {slug !== "gallery" && <PageArt page={slug} lang={lang} />}
+              </div>
             )}
           </>
         )}

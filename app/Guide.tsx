@@ -1,5 +1,5 @@
 import facts from "./guide.json";
-import Ornament from "./Ornament";
+import { BookOpen } from "lucide-react";
 import { useState } from "react";
 import { ChevronDown, ChevronsUpDown, ChevronsDownUp } from "lucide-react";
 const captions = [
@@ -30,8 +30,8 @@ export default function Guide({ lang }: { lang: number }) {
   const all = opened.length === groups.length;
   return (
     <div id="guide" tabIndex={-1}>
-      <div className="lotus">
-        <Ornament name="lotus" />
+      <div className="guideMark">
+        <BookOpen size={38} strokeWidth={1.5} aria-hidden="true" />
       </div>
       <h2>{lang ? "Temple guide" : "தலக் கையேடு"}</h2>
       <div className="chapters">
