@@ -510,3 +510,93 @@ dialog .close {
     font-size: 14px;
   }
 }
+nav .guideLink {
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+#guide {
+  scroll-margin-top: calc(var(--header-height) + 18px);
+  margin: 0 auto 64px;
+  width: min(88%, 980px);
+}
+.chapters {
+  border: 1px solid #e6ca9b;
+  background: #fffdf8;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.chapters details + details {
+  border-top: 1px solid #edd7b0;
+}
+.chapters summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  font-weight: 600;
+  gap: 8px;
+}
+.chapters summary::-webkit-details-marker {
+  display: none;
+}
+.chapters summary svg {
+  flex: none;
+}
+.chapters details[open] summary {
+  background: #78152a;
+  color: #ffe4ac;
+}
+.chapters details[open] svg {
+  transform: rotate(180deg);
+}
+.chapters dl {
+  margin: 0 24px;
+}
+.chapters dl > div {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  line-height: 1.9;
+}
+.chapters dl > div + div {
+  border-top: 1px solid #f1e1c9;
+}
+.chapters dt {
+  font-weight: 600;
+}
+.chapters dd {
+  margin: 0;
+  color: #452722;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.chapters dl > .story {
+  display: block;
+}
+.story dt {
+  margin-bottom: 8px;
+}
+@media (max-width: 680px) {
+  .chapters dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .chapters dl {
+    margin: 0 16px;
+  }
+  .chapters summary {
+    padding: 16px;
+  }
+  .chapters {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1151px) {
+  nav {
+    gap: 1.1vw;
+  }
+}

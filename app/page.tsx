@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   Bell,
 } from "lucide-react";
+import Guide from "./Guide";
 import defaults from "../public/content.json";
 const items = [
   ["history", "கோயில் வரலாறு", "Temple history", Landmark],
@@ -146,6 +147,9 @@ export default function Home() {
               {title(i)}
             </button>
           ))}
+          <a className="guideLink" href="#guide" onClick={() => M(false)}>
+            {t("தலக் கையேடு", "Temple guide")}
+          </a>
         </nav>
         <button
           className="language"
@@ -257,6 +261,7 @@ export default function Home() {
             );
           })}
         </div>
+        <Guide lang={lang} />
       </main>
       <footer>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</footer>
       <dialog
@@ -341,6 +346,16 @@ export default function Home() {
                       );
                     })}
                 </div>
+              )}
+              {index === 0 && (
+                <a
+                  className="mapLink"
+                  href="#guide"
+                  onClick={() => dialog.current?.close()}
+                >
+                  {t("முழுத் தலக் கையேடு", "Read the full temple guide")}
+                  <ArrowRight size={18} />
+                </a>
               )}
               {index === 4 && (
                 <a
