@@ -52,3 +52,11 @@ Under Website editor, first load your current public content.json. Choose an arc
 Install JDK 21 and Android SDK 35 with Build Tools 35.0.0. Set ANDROID_HOME and JAVA_HOME. From the project root run `npm run android`, then `cd android` and `gradlew.bat assembleDebug` on Windows or `./gradlew assembleDebug` on Linux. The result is app/build/outputs/apk/debug/app-debug.apk. This is a debug build for testing. Release distribution needs a separate signing key. The app bundles the public site, including the copy of public/content.json present at build time. Rebuild after content changes. Hosting changes alone do not update an installed APK. Never place ledger files in public/.
 
 Use `node phase3.cjs` with the same local test servers as the smoke test. It exercises a synthetic older ledger, ZIP selection, receipt generation, donor changes, encrypted restore, report filters and import checks.
+
+### Public demo login and Android download
+
+The Login button above the navigation opens a public practice account. Use **demo** and **Kovil123**. These values are intentionally visible in the page. Anyone can simulate a donation. Logging out or refreshing clears the practice entries. This page has no access to the local editor or encrypted records. Never enter real passwords or donor information in the demo.
+
+The web export includes downloads/Ochandamman-test.apk. This is a test build signed with the development key. The native app hides its own download button. Serve .apk files with application/vnd.android.package-archive. For a public store release use your own permanent signing key and replace the test package and labels. Rebuild the APK separately whenever bundling new site content. The Android Gradle assets filter excludes APK files to avoid recursive packaging.
+
+Run node access.cjs against the static test server to verify login, logout and the downloaded file.

@@ -62,7 +62,7 @@ const assert = require("assert");
     await web.clock.setFixedTime(new Date("2026-05-02T18:29:00Z"));
     await web.goto("http://127.0.0.1:4173");
     await web.waitForSelector("dialog[open]");
-    assert.match(await web.innerText("dialog"), /தமிழ் special/);
+    assert.match(await web.innerText("dialog[open]"), /தமிழ் special/);
     await web.keyboard.press("Escape");
     await web.click(".language");
     assert.match(await web.innerText(".nextFestival"), /Test festival/);
@@ -75,7 +75,7 @@ const assert = require("assert");
     assert.equal(await web.locator("dialog[open]").count(), 0);
     await web.click(".news");
     assert.doesNotMatch(
-      await web.innerText("dialog"),
+      await web.innerText("dialog[open]"),
       /Test notice|Test special/,
     );
     console.log("phase tests passed");

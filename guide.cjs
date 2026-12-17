@@ -25,21 +25,7 @@ const assert = require("assert");
             ? /மதுரை மாவட்டம், தமிழ்நாடு/
             : /Madurai District, Tamil Nadu/,
         );
-        await p.evaluate(() =>
-          Promise.all(
-            [...document.querySelectorAll(".chapterThumb")].map((img) =>
-              img.decode(),
-            ),
-          ),
-        );
-        assert.equal(
-          new Set(
-            await p
-              .locator(".chapterThumb")
-              .evaluateAll((imgs) => imgs.map((img) => img.src)),
-          ).size,
-          6,
-        );
+        assert.equal(await p.locator("#guide figure, summary img").count(), 0);
         await p.waitForFunction(
           () =>
             document.querySelector("#guide").getBoundingClientRect().top < 150,
@@ -54,6 +40,29 @@ const assert = require("assert");
         for (const s of await p.locator(".chapters details summary").all())
           if (!(await s.evaluate((e) => e.parentElement.open))) await s.click();
         await p.locator("#guide dd:visible").nth(20).waitFor();
+        assert.equal(await p.locator(".chapterArt img").count(), 6);
+        await p.evaluate(() =>
+          Promise.all(
+            [...document.querySelectorAll(".chapterArt img")].map((img) => {
+              img.loading = "eager";
+              return img.decode();
+            }),
+          ),
+        );
+        await p.evaluate(() =>
+          Promise.all(
+            document.getAnimations().map((a) => a.finished.catch(() => {})),
+          ),
+        );
+        for (const row of await p.locator(".chapterBody").all()) {
+          const text = await row.locator("dl").boundingBox(),
+            art = await row.locator("img").boundingBox();
+          assert(
+            width > 760
+              ? art.x >= text.x + text.width
+              : art.y >= text.y + text.height,
+          );
+        }
         assert.equal(await p.locator("#guide dd:visible").count(), 21);
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         assert.match(

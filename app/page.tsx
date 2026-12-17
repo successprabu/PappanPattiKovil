@@ -19,6 +19,7 @@ import {
   Bell,
 } from "lucide-react";
 import Ornament from "./Ornament";
+import Access from "./Access";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
 const items = [
@@ -130,6 +131,9 @@ export default function Home() {
     t("விவரங்கள் விரைவில் வெளியிடப்படும்.", "Details will be available here soon.");
   return (
     <>
+      <div id="home">
+        <Access lang={lang} />
+      </div>
       <header>
         <a className="brand" href="#home" onClick={() => M(false)}>
           <img src="/logo.svg" alt="" />
@@ -173,7 +177,7 @@ export default function Home() {
           {menu ? <X /> : <Menu />}
         </button>
       </header>
-      <main id="home">
+      <main>
         <section
           key={slide}
           style={{ backgroundImage: 'url("' + banners[slide] + '")' }}

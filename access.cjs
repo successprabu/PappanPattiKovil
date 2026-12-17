@@ -1,0 +1,38 @@
+const { chromium } = require("playwright");
+const assert = require("assert");
+(async () => {
+  const b = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const p = await b.newPage();
+    p.setDefaultTimeout(5000);
+    await p.goto("http://127.0.0.1:4173", { waitUntil: "networkidle" });
+    await p.click(".language");
+    await p.click(".utility button");
+    await p.fill("[name=user]", "demo");
+    await p.fill("[name=password]", "wrong");
+    await p.click(".access .primary");
+    await p.waitForSelector(".access [role=alert]");
+    await p.fill("[name=password]", "Kovil123");
+    await p.click(".access .primary");
+    await p.click(".access .primary");
+    assert.match(await p.innerText(".access strong"), /850/);
+    await p.click(".access .exit");
+    await p.waitForSelector(".access form");
+    await p.keyboard.press("Escape");
+    const download = p.waitForEvent("download");
+    await p.click(".utility a");
+    const file = await (await download).path();
+    const fs = require("node:fs");
+    assert(
+      fs
+        .readFileSync(file)
+        .equals(fs.readFileSync("public/downloads/Ochandamman-test.apk")),
+    );
+    console.log("Demo login and APK download passed");
+  } finally {
+    await b.close();
+  }
+})();

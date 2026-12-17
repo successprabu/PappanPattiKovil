@@ -34,78 +34,42 @@ export default function Guide({ lang }: { lang: number }) {
         <Ornament name="lotus" />
       </div>
       <h2>{lang ? "Temple guide" : "தலக் கையேடு"}</h2>
-      <div className="guideLayout">
-        <figure>
-          <img
-            src="/guide.webp"
-            width="850"
-            height="1062"
-            loading="lazy"
-            alt={
-              lang
-                ? "Illustration of a temple tower and tank"
-                : "கோபுரமும் திருக்குளமும் கொண்ட ஓவியம்"
-            }
-          />
-          <figcaption>
-            {lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}
-          </figcaption>
-        </figure>
-        <div className="chapters">
-          <div className="guideTools">
-            <span>{lang ? "6 chapters" : "6 பகுதிகள்"}</span>
-            <button
-              onClick={() => setOpened(all ? [] : groups.map((_, i) => i))}
-            >
-              {all ? (
-                <ChevronsDownUp size={16} />
-              ) : (
-                <ChevronsUpDown size={16} />
-              )}
-              {all
-                ? lang
-                  ? "Collapse all"
-                  : "அனைத்தையும் மூடு"
-                : lang
-                  ? "Expand all"
-                  : "அனைத்தையும் திற"}
-            </button>
-          </div>
-          {groups.map(({ title, fields }, i) => {
-            const src = `/chapters/${i}.webp`;
-            return (
-              <details key={i} open={opened.includes(i)}>
-                <summary
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setOpened((prev) =>
-                      prev.includes(i)
-                        ? prev.filter((n) => n !== i)
-                        : [...prev, i],
-                    );
-                  }}
-                >
-                  <img
-                    className="chapterThumb"
-                    src={src}
-                    alt=""
-                    width="78"
-                    height="52"
-                    loading="lazy"
-                  />
-                  {title[lang]}
-                  <ChevronDown size={20} />
-                </summary>
-                <div className="chapterArt">
-                  <img
-                    src={src}
-                    width={619}
-                    height={410}
-                    alt={captions[i][lang]}
-                    loading="lazy"
-                  />
-                  <span>{lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}</span>
-                </div>
+      <div className="chapters">
+        <div className="guideTools">
+          <span>{lang ? "6 chapters" : "6 பகுதிகள்"}</span>
+          <button onClick={() => setOpened(all ? [] : groups.map((_, i) => i))}>
+            {all ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
+            {all
+              ? lang
+                ? "Collapse all"
+                : "அனைத்தையும் மூடு"
+              : lang
+                ? "Expand all"
+                : "அனைத்தையும் திற"}
+          </button>
+        </div>
+        {groups.map(({ title, fields }, i) => {
+          const src = `/chapters/${i}.webp`;
+          return (
+            <details key={i} open={opened.includes(i)}>
+              <summary
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpened((prev) =>
+                    prev.includes(i)
+                      ? prev.filter((n) => n !== i)
+                      : [...prev, i],
+                  );
+                }}
+              >
+                <span className="chapterNumber">
+                  {String(i + 1).padStart(2, "0")}
+                </span>{" "}
+                {title[lang]}
+                <ChevronDown size={20} />
+              </summary>
+              <div className="chapterBody">
+                {" "}
                 <dl>
                   {fields.map((id) => {
                     const { label, value } = facts[id];
@@ -126,10 +90,20 @@ export default function Guide({ lang }: { lang: number }) {
                     );
                   })}
                 </dl>
-              </details>
-            );
-          })}
-        </div>
+                <div className="chapterArt">
+                  <img
+                    src={src}
+                    width={619}
+                    height={410}
+                    alt={captions[i][lang]}
+                    loading="lazy"
+                  />
+                  <span>{lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}</span>
+                </div>
+              </div>{" "}
+            </details>
+          );
+        })}
       </div>
     </div>
   );
