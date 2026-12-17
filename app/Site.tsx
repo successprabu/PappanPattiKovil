@@ -62,6 +62,23 @@ export default function Site({ slug }: { slug?: Slug }) {
     [slide, S] = useState(0);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [day, setDay] = useState("");
+  const [album, setAlbum] = useState<string[]>([]);
+  useEffect(() => {
+    if (slug !== "gallery") return;
+    fetch("/album.json", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((list) => {
+        if (Array.isArray(list))
+          setAlbum(
+            list
+              .filter(
+                (id) => typeof id === "string" && /^[a-f0-9]{64}$/.test(id),
+              )
+              .map((id) => "/album/" + id + ".jpg"),
+          );
+      })
+      .catch(() => setAlbum([]));
+  }, [slug]);
   const [photo, setPhoto] = useState(0);
   const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
   const live = events
@@ -143,7 +160,8 @@ export default function Site({ slug }: { slug?: Slug }) {
       .join(" | ");
   }, [heading, lang]);
   const banners = data.headers.length ? data.headers : ["/temple.webp"];
-  const photos = data.gallery.length ? data.gallery : banners;
+  const photos =
+    data.gallery.length || album.length ? [...data.gallery, ...album] : banners;
   const art = t("மாதிரி ஓவியம்", "Illustrative artwork");
   const content = (key: string) =>
     data[key]?.[lang] ||
@@ -353,10 +371,20 @@ export default function Site({ slug }: { slug?: Slug }) {
                                 <button
                                   key={n}
                                   aria-pressed={n === photo}
-                                  onClick={() => setPhoto(n)}
+                                  onClick={() => {
+                                    setPhoto(n);
+                                    document
+                                      .querySelector(".galleryPage h1")
+                                      ?.scrollIntoView({ block: "start" });
+                                  }}
                                 >
                                   <img
-                                    src={src}
+                                    loading="lazy"
+                                    src={
+                                      src.startsWith("/album/")
+                                        ? src.replace(".jpg", "-small.jpg")
+                                        : src
+                                    }
                                     alt={title(3) + " " + (n + 1)}
                                   />
                                 </button>
@@ -364,7 +392,10 @@ export default function Site({ slug }: { slug?: Slug }) {
                             </div>
                           </>
                         )}
-                        {!data.gallery.length && !data.headers.length && art}
+                        {!album.length &&
+                          !data.gallery.length &&
+                          !data.headers.length &&
+                          art}
                       </>
                     ) : (
                       <>

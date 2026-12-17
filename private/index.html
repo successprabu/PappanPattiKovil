@@ -134,6 +134,22 @@
       accept="image/png,image/jpeg,image/webp,image/gif" /></label
   ><br />
   <fieldset>
+    <legend>Gallery folder • படத்தொகுப்பு</legend>
+    <p>
+      Choose a folder including subfolders. Review the selected photos before
+      publishing. The ZIP replaces the folder album and keeps the content.json
+      gallery.
+    </p>
+    <input id="folder" type="file" webkitdirectory multiple />
+    <p id="folderStatus" role="status"></p>
+    <div id="albumPreview"></div>
+    <button id="albumExport" disabled>Export gallery ZIP</button>
+    <p>
+      Extract the ZIP at the website root. Photos become public. Remove obsolete
+      files from the hosted album folder separately.
+    </p>
+  </fieldset>
+  <fieldset>
     <legend>Choose photos from a ZIP</legend>
     <input type="file" id="archive" accept=".zip" />
     <p role="status" id="progress"></p>
