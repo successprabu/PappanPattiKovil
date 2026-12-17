@@ -4,9 +4,12 @@
   "scripts": {
     "build": "next build --webpack",
     "dev": "next dev",
-    "admin": "http-server private -a 127.0.0.1 -p 4174"
+    "admin": "http-server private -a 127.0.0.1 -p 4174 -c-1",
+    "android": "npm run build && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@fontsource/noto-serif-tamil": "^5.3.1",
     "lucide-react": "^1.94.0",
@@ -16,8 +19,10 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
+    "fflate": "^0.8.4",
     "http-server": "^14.1.1",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",

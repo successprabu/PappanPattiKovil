@@ -187,6 +187,13 @@ el("login").onsubmit = async (e) => {
           ),
         )
       : [];
+    if (Array.isArray(ledger)) {
+      donors = [];
+      receipts = [];
+    } else {
+      if (ledger.version !== 3) throw Error("Unknown ledger");
+      ({ donors, receipts, ledger } = ledger);
+    }
     render();
     el("login").hidden = true;
     el("book").hidden = false;
@@ -198,7 +205,7 @@ el("login").onsubmit = async (e) => {
 };
 el("save").onclick = async () => {
   const iv = random(12),
-    plain = JSON.stringify(ledger);
+    plain = serializeBook();
   const data = bytes(
     await crypto.subtle.encrypt(
       { name: "AES-GCM", iv },
@@ -210,7 +217,7 @@ el("save").onclick = async () => {
     "accounts-" + Date.now() + ".vault",
     JSON.stringify({ iv: [...iv], salt: [...salt], data: [...data] }),
   );
-  dirty = plain !== JSON.stringify(ledger);
+  dirty = plain !== serializeBook();
 };
 window.onbeforeunload = (e) => {
   if (dirty) {
@@ -222,9 +229,18 @@ el("lock").onclick = () => location.reload();
 const financialYear = (d) =>
   Number(d.slice(0, 4)) - (d.slice(5, 7) < "04" ? 1 : 0);
 let visible = [];
-el("year").onchange = el("account").onchange = render;
+el("year").onchange = () => {
+  el("period").value = "";
+  render();
+};
+el("period").onchange = () => {
+  el("year").value = "";
+  render();
+};
+el("account").onchange = render;
 function render() {
-  const year = el("year").value,
+  const period = el("period").value,
+    year = el("year").value,
     account = el("account").value;
   const years = [...new Set(ledger.map((r) => financialYear(r[0])))].sort(
     (a, b) => b - a,
@@ -244,13 +260,15 @@ function render() {
     const fy = financialYear(row[0]);
     if (
       (account !== "All accounts" && row[1] !== account) ||
-      (year && fy > Number(year))
+      (year && fy > Number(year)) ||
+      (period && row[0].slice(0, 7) > period)
     )
       continue;
     const amount =
       Math.round(Number(row[5]) * 100) * (row[4] === "Income" ? 1 : -1);
     sum[row[1]] += amount;
-    const prior = year && fy < Number(year);
+    const prior =
+      (year && fy < Number(year)) || (period && row[0].slice(0, 7) < period);
     if (prior || row[2].trim().toLowerCase() === "opening") opening += amount;
     else if (amount > 0) income += amount;
     else expense -= amount;
@@ -262,7 +280,7 @@ function render() {
   const money = (n) =>
     (n / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
   el("summary").textContent = [
-    year ? year + "–" + (Number(year) + 1) : "All years",
+    period || (year ? year + "–" + (Number(year) + 1) : "All years"),
     account,
     "Opening " + money(opening),
     "Income " + money(income),
@@ -277,41 +295,24 @@ function render() {
     " • " +
     visible.length +
     " entries";
+  dashboard(
+    { opening, income, expense, closing: opening + income - expense },
+    money,
+  );
 }
-function add(batch, review = false) {
-  const known = new Set(ledger.map((r) => JSON.stringify(r)));
-  for (const r of batch) {
-    const [d, a, c, m, t, n] = r;
-    if (
-      r.length !== 6 ||
-      !/^\d{4}-\d\d-\d\d$/.test(d) ||
-      !Number.isFinite(Date.parse(d)) ||
-      new Date(d).toISOString().slice(0, 10) !== d ||
-      !["Cash", "Bank"].includes(a) ||
-      !c.trim() ||
-      !m.trim() ||
-      !["Income", "Expense"].includes(t) ||
-      !/^\d{1,10}(\.\d{1,2})?$/.test(n) ||
-      Number(n) <= 0
-    )
-      return alert("Invalid row: " + r.join(" "));
-    r[5] = Number(n).toFixed(2);
-    if (known.has(JSON.stringify(r)))
-      return alert("Duplicate row. Check the page or receipt reference.");
-    known.add(JSON.stringify(r));
+function add(batch, review = false, donor = null) {
+  const errors = validateBatch(batch);
+  if (review) return reviewImport(batch, errors);
+  if (errors.size) return alert([...errors.values()][0]);
+  if (donor) {
+    const ref = "PK-" + String(receipts.length + 1).padStart(6, "0");
+    receipts.push({
+      ref,
+      index: ledger.length,
+      name: donor.name,
+      id: donor.id,
+    });
   }
-  if (
-    review &&
-    !confirm(
-      "Import " +
-        batch.length +
-        " rows? Net ₹" +
-        batch
-          .reduce((v, r) => v + Number(r[5]) * (r[4] === "Income" ? 1 : -1), 0)
-          .toFixed(2),
-    )
-  )
-    return;
   ledger = ledger.concat(batch);
   dirty = true;
   render();
@@ -319,7 +320,14 @@ function add(batch, review = false) {
 }
 el("entry").onsubmit = (e) => {
   e.preventDefault();
-  add([[...new FormData(e.target).values()]]);
+  const row = [...new FormData(e.target).values()];
+  const donor = donors.find((d) => d.id === el("donor").value);
+  if (
+    donor &&
+    (row[4] !== "Income" || row[2].trim().toLowerCase() === "opening")
+  )
+    return alert("Donations require income and a non-opening category");
+  add([row], false, donor);
 };
 el("csv").onchange = async (e) => {
   const result = Papa.parse(await e.target.files[0].text(), {

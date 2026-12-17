@@ -16,7 +16,7 @@ const assert = require("assert");
       ["notice", "2026-04-01", "2026-04-30"],
     ]) {
       await p.click("#newEvent");
-      const row = p.locator("fieldset").last();
+      const row = p.locator("#events fieldset").last();
       await row.locator("select").selectOption(kind);
       for (const [name, val] of Object.entries({
         start,

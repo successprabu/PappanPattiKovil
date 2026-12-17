@@ -12,7 +12,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 2. Open the local website editor. Load the current public/content.json or download the current live content.json. Fill in both languages. The special notice is shown on page load until cleared in the next export. Select images to append them, then use Earlier, Later or Remove in the preview. GIFs are supported. Keep the JSON small since images are embedded.
 3. Export content.json and replace public/content.json before building. For an already deployed site upload just the exported file to the site root and refresh. Keep a separate copy before replacing a live file. Public files are readable by everyone.
 4. Extract only the contents of Hostinger.zip or out/ to public_html at the domain root. Enable HTTPS. Never upload the source, private directory, notebook data or ledger backups. Hosting credentials control publishing. The local content editor needs no password.
-5. Visit online, reload and choose Install or Add to Home Screen where supported. Cached information can be stale when offline. No native APK or iOS build is included.
+5. Visit online, reload and choose Install or Add to Home Screen where supported. Cached information can be stale when offline. For Android see below. On iOS use Add to Home Screen.
 
 ## Ledger
 
@@ -33,3 +33,22 @@ To upgrade Hostinger, back up the current site and keep the live content.json. U
 The local ledger filters by April–March year and account. Earlier transactions contribute to the opening balance, as do selected year entries with the reserved category Opening. Enter that category only for initial balances. Do not re-enter carryovers. Print includes summary balances. CSV contains just the matching rows, without calculated carryovers, and is not a replacement for the full encrypted backup.
 
 Run node phase.cjs alongside the smoke test with both local servers running. It uses synthetic records.
+
+## Phase 3 • local dashboard
+
+After updating, run `npm ci` and restart `npm run admin`. Open http://127.0.0.1:4174. Keep one master ledger. Make an extra copy of the old vault before upgrading. The new editor reads earlier backups and writes version 3 backups containing the ledger, donor directory and receipt history. Earlier software cannot open version 3.
+
+1. Unlock the most recent backup. Open Donors to add, search or edit a donor. Use Donate, then enter a date, account, description with a unique reference and amount. Save the new encrypted backup before issuing a receipt.
+2. Click a PK number in the ledger to print the receipt or save a PDF. Numbering starts at PK-000001 per ledger. Restoring an old backup or starting a second ledger can reuse numbers. Receipts retain the original name after edits. They are acknowledgements, not tax certificates. CSV imports and existing entries never generate receipts automatically.
+3. Select a month to see daily totals or an April–March year to compare months. Choose Cash or Bank to narrow the report. Print or export the visible rows. CSV does not include the donor directory or receipt history.
+4. For notebook migration, include page and line in each description. Check the preview, row warnings and net amount before approving. Correct the original CSV and reselect it if any row fails. Approval imports the whole batch. Back up again after reconciling.
+
+### Local photo ZIP
+
+Under Website editor, first load your current public content.json. Choose an archive under **Choose photos from a ZIP**. Use trusted archives containing up to 100 JPG, PNG or WebP images, 160 MiB compressed and 240 MiB expanded. The editor creates still JPEGs up to 1800 pixels on the long edge with no camera metadata. Review each preview for private information. Use + headers or + gallery to select only publishable pictures. All selected pictures become public when you upload the exported content.json. Keep this file small for phone visitors. The archive and other files stay on your device.
+
+### Android test build
+
+Install JDK 21 and Android SDK 35 with Build Tools 35.0.0. Set ANDROID_HOME and JAVA_HOME. From the project root run `npm run android`, then `cd android` and `gradlew.bat assembleDebug` on Windows or `./gradlew assembleDebug` on Linux. The result is app/build/outputs/apk/debug/app-debug.apk. This is a debug build for testing. Release distribution needs a separate signing key. The app bundles the public site, including the copy of public/content.json present at build time. Rebuild after content changes. Hosting changes alone do not update an installed APK. Never place ledger files in public/.
+
+Use `node phase3.cjs` with the same local test servers as the smoke test. It exercises a synthetic older ledger, ZIP selection, receipt generation, donor changes, encrypted restore, report filters and import checks.

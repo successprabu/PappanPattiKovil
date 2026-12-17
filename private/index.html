@@ -94,8 +94,8 @@
     form {
       padding: 6px;
     }
-  }
-</style>
+  }</style
+><link rel="stylesheet" href="dashboard.css" />
 <h1>ஒச்சாண்டம்மன் • Local administration</h1>
 <div id="intro">
   Use one trusted device. Only upload the public content file. Keep all
@@ -133,6 +133,12 @@
       multiple
       accept="image/png,image/jpeg,image/webp,image/gif" /></label
   ><br />
+  <fieldset>
+    <legend>Choose photos from a ZIP</legend>
+    <input type="file" id="archive" accept=".zip" />
+    <p role="status" id="progress"></p>
+    <div id="choices"></div>
+  </fieldset>
   <div id="media"></div>
   <button id="publish">Export public content.json</button>
 </details>
@@ -154,7 +160,44 @@
   </p>
   <button id="save">Save encrypted backup</button
   ><button id="lock">Lock</button>
+  <details id="directory">
+    <summary>Donors • நன்கொடையாளர்கள்</summary>
+    <form id="person">
+      <input
+        required
+        id="personName"
+        placeholder="Donor name"
+        maxlength="100"
+      /><input
+        id="phone"
+        placeholder="Phone (optional)"
+        maxlength="25"
+      /><button>Save donor</button><button type="reset">Clear</button>
+    </form>
+    <input type="search" id="find" placeholder="Search by name or phone" />
+    <section>
+      <table>
+        <thead>
+          <tr>
+            <th>Donor</th>
+            <th>Phone</th>
+            <th>Lifetime gifts</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="people"></tbody>
+      </table>
+    </section>
+  </details>
   <form id="entry">
+    <h3>New transaction</h3>
+    <label
+      >Donation
+      <select id="donor">
+        <option value="">Regular entry</option>
+      </select></label
+    ><small>Select a donor to create a numbered receipt for new income.</small
+    ><br />
     <input type="date" required name="date" /><select name="account">
       <option>Cash</option>
       <option>Bank</option></select
@@ -181,6 +224,19 @@
       Download template</button
     ><input type="file" id="csv" accept=".csv" />
   </details>
+  <div id="review" hidden>
+    <h3>Review notebook batch</h3>
+    <p id="checks"></p>
+    <section>
+      <table>
+        <tbody id="batch"></tbody>
+      </table>
+    </section>
+    <button id="approve">Approve import</button
+    ><button id="cancel">Cancel</button>
+  </div>
+  <h2>Accounts • கணக்குகள்</h2>
+  <label>Month <input type="month" id="period" /></label>
   <label
     >Financial year
     <select id="year"></select
@@ -194,6 +250,8 @@
     </select></label
   >
   <div id="summary"></div>
+  <div id="metrics"></div>
+  <section id="graph"></section>
   <h3 id="total"></h3>
   <button id="report">Export filtered CSV</button
   ><button onclick="print()">Print / PDF</button>
@@ -207,6 +265,7 @@
           <th>Description</th>
           <th>Type</th>
           <th>₹</th>
+          <th>Receipt</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
@@ -214,4 +273,12 @@
   </section>
 </div>
 <script src="papaparse.min.js"></script>
+<dialog id="receipt">
+  <div id="slip"></div>
+  <button onclick="print()">Print receipt / PDF</button
+  ><button onclick="this.parentElement.close()">Close</button>
+</dialog>
+<script src="fflate.min.js"></script>
 <script src="admin.js"></script>
+<script src="dashboard.js"></script>
+<script src="photos.js"></script>
