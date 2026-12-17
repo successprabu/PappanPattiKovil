@@ -1,16 +1,15 @@
 import facts from "./guide.json";
 import Ornament from "./Ornament";
 import { useState } from "react";
-import {
-  ChevronDown,
-  BookOpen,
-  Trees,
-  Landmark,
-  Flower2,
-  CalendarDays,
-  MapPin,
-} from "lucide-react";
-
+import { ChevronDown, ChevronsUpDown, ChevronsDownUp } from "lucide-react";
+const captions = [
+  ["கோயில் கோபுரம்", "Temple tower"],
+  ["வயல்களும் கிராமமும்", "Village and rice fields"],
+  ["மண்டபமும் திருக்குளமும்", "Pillared hall and temple tank"],
+  ["யானைச் சிற்பம்", "Carved stone elephant"],
+  ["குத்துவிளக்கும் பூமாலைகளும்", "Brass lamp and garlands"],
+  ["கோயிலுக்குச் செல்லும் பாதை", "Road to the temple"],
+];
 const groups = [
   {
     title: ["தல விவரங்கள்", "Temple profile"],
@@ -27,7 +26,7 @@ const groups = [
 ];
 export default function Guide({ lang }: { lang: number }) {
   const [opened, setOpened] = useState<number[]>([]);
-  const icons = [BookOpen, Trees, Landmark, Flower2, CalendarDays, MapPin];
+
   const all = opened.length === groups.length;
   return (
     <div id="guide" tabIndex={-1}>
@@ -58,6 +57,11 @@ export default function Guide({ lang }: { lang: number }) {
             <button
               onClick={() => setOpened(all ? [] : groups.map((_, i) => i))}
             >
+              {all ? (
+                <ChevronsDownUp size={16} />
+              ) : (
+                <ChevronsUpDown size={16} />
+              )}
               {all
                 ? lang
                   ? "Collapse all"
@@ -68,7 +72,7 @@ export default function Guide({ lang }: { lang: number }) {
             </button>
           </div>
           {groups.map(({ title, fields }, i) => {
-            const Icon = icons[i];
+            const src = `/chapters/${i}.webp`;
             return (
               <details key={i} open={opened.includes(i)}>
                 <summary
@@ -81,12 +85,27 @@ export default function Guide({ lang }: { lang: number }) {
                     );
                   }}
                 >
-                  <span className="chapterIcon">
-                    <Icon size={22} />
-                  </span>
+                  <img
+                    className="chapterThumb"
+                    src={src}
+                    alt=""
+                    width="78"
+                    height="52"
+                    loading="lazy"
+                  />
                   {title[lang]}
                   <ChevronDown size={20} />
                 </summary>
+                <div className="chapterArt">
+                  <img
+                    src={src}
+                    width={619}
+                    height={410}
+                    alt={captions[i][lang]}
+                    loading="lazy"
+                  />
+                  <span>{lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}</span>
+                </div>
                 <dl>
                   {fields.map((id) => {
                     const { label, value } = facts[id];

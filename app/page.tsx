@@ -143,14 +143,15 @@ export default function Home() {
           <a href="#home" onClick={() => M(false)}>
             {t("முகப்பு", "Home")}
           </a>
-          {[0, 1, 2, 3, 4].map((i) => (
+          <button onClick={() => show(0)}>{title(0)}</button>
+          <a className="guideLink" href="#guide" onClick={() => M(false)}>
+            {t("தலக் கையேடு", "Temple guide")}
+          </a>
+          {[1, 2, 3, 4].map((i) => (
             <button key={i} onClick={() => show(i)}>
               {title(i)}
             </button>
           ))}
-          <a className="guideLink" href="#guide" onClick={() => M(false)}>
-            {t("தலக் கையேடு", "Temple guide")}
-          </a>
         </nav>
         <button
           className="language"
@@ -186,7 +187,10 @@ export default function Home() {
             </h1>
             <div className="place">
               <MapPin size={19} />
-              {t("பாப்பாபட்டி, மதுரை மாவட்டம்", "Pappapatti, Madurai district")}
+              {t(
+                "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
+                "Pappapatti, Madurai District, Tamil Nadu",
+              )}
             </div>
             <div className="actions">
               <button onClick={() => show(0)}>

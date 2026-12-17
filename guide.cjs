@@ -15,6 +15,31 @@ const assert = require("assert");
         await p.waitForSelector("html[lang=" + lang + "]");
         if (width <= 1150) await p.click(".mobile");
         await p.click(".guideLink");
+        assert.equal(
+          await p.locator("nav button:first-of-type + .guideLink").count(),
+          1,
+        );
+        assert.match(
+          await p.innerText(".place"),
+          lang === "ta"
+            ? /மதுரை மாவட்டம், தமிழ்நாடு/
+            : /Madurai District, Tamil Nadu/,
+        );
+        await p.evaluate(() =>
+          Promise.all(
+            [...document.querySelectorAll(".chapterThumb")].map((img) =>
+              img.decode(),
+            ),
+          ),
+        );
+        assert.equal(
+          new Set(
+            await p
+              .locator(".chapterThumb")
+              .evaluateAll((imgs) => imgs.map((img) => img.src)),
+          ).size,
+          6,
+        );
         await p.waitForFunction(
           () =>
             document.querySelector("#guide").getBoundingClientRect().top < 150,
@@ -28,6 +53,7 @@ const assert = require("assert");
         );
         for (const s of await p.locator(".chapters details summary").all())
           if (!(await s.evaluate((e) => e.parentElement.open))) await s.click();
+        await p.locator("#guide dd:visible").nth(20).waitFor();
         assert.equal(await p.locator("#guide dd:visible").count(), 21);
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         assert.match(

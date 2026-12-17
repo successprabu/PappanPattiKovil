@@ -24,8 +24,10 @@ const assert = require("assert");
       "https://mysuccessai.in/",
     );
     await p.click(".guideTools button");
+    await p.locator("#guide dd:visible").nth(20).waitFor();
     assert.equal(await p.locator("dd:visible").count(), 21);
     await p.click(".guideTools button");
+    await p.waitForSelector("dd:visible", { state: "hidden" });
     assert.equal(await p.locator("dd:visible").count(), 0);
     await p.emulateMedia({ reducedMotion: "reduce" });
     await p.locator("footer").scrollIntoViewIfNeeded();
