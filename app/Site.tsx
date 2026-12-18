@@ -62,8 +62,32 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const [slug, show] = useState<Slug | undefined>(initialSlug);
   const [session, setSession] = useState<Session | null>(null);
   const signed = !!session;
+  const [draftVersion, markDraft] = useState(0);
+  const [draft, setDraft] = useState<{
+    photos: GalleryItem[];
+    folder: GalleryItem[];
+  } | null>(null);
+  const [viewLive, setViewLive] = useState(false);
+  const previewing = !!session?.editor && !!draft && !viewLive;
+  useEffect(() => {
+    if (!session?.editor || slug !== "gallery" || !draftVersion) {
+      setDraft(null);
+      return;
+    }
+    const frame = document.querySelector<HTMLIFrameElement>(
+      "iframe[data-editor]",
+    );
+    const win = frame?.contentWindow as
+      (Window & { readGallery?: () => NonNullable<typeof draft> }) | null;
+    setDraft(win?.readGallery?.() ?? null);
+    setViewLive(false);
+    setGroup("");
+    setPhoto(0);
+  }, [session, slug, draftVersion]);
   const [expired, setExpired] = useState(false);
   const expire = useCallback(() => {
+    markDraft(0);
+    setDraft(null);
     setSession(null);
     setExpired(true);
   }, []);
@@ -268,10 +292,12 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const gallery =
     slug === "gallery"
       ? [
-          ...data.gallery.map((src, i) =>
-            galleryItem(src, data.galleryTa?.[i], data.galleryEn?.[i]),
-          ),
-          ...album,
+          ...(previewing && draft
+            ? draft.photos
+            : data.gallery.map((src, i) =>
+                galleryItem(src, data.galleryTa?.[i], data.galleryEn?.[i]),
+              )),
+          ...(previewing && draft?.folder.length ? draft.folder : album),
         ]
       : [];
   const label = (p: GalleryItem) => t(p.ta, p.en) || p.ta || p.en;
@@ -280,7 +306,9 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
     gallery.map((p) => [groupKey(p), label(p) || t("மற்றவை", "Other")]),
   );
   const photos = gallery.length
-    ? gallery.filter((p) => !group || groupKey(p) === group)
+    ? gallery.filter(
+        (p) => !group || !groups.has(group) || groupKey(p) === group,
+      )
     : banners.map((src) => galleryItem(src, "", ""));
   const current = photos[photo] || photos[0];
   const content = (key: string) =>
@@ -398,6 +426,19 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                 key={expired ? "expired" : "account"}
                 lang={lang}
                 mobileTab={native ? accountTool : undefined}
+                onGalleryChange={(open) => {
+                  markDraft((v) => v + 1);
+                  if (open) {
+                    history.pushState(
+                      { templeVisit: true },
+                      "",
+                      url("gallery"),
+                    );
+                    show("gallery");
+                    M(false);
+                    window.scrollTo(0, 0);
+                  }
+                }}
                 openTool={(id) => {
                   history.pushState(
                     {
@@ -414,6 +455,8 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                 session={session}
                 expired={expired}
                 setSession={(value) => {
+                  markDraft(0);
+                  setDraft(null);
                   if (native)
                     accountVisit.current = value ? crypto.randomUUID() : "";
                   setAccountTool("hub");
@@ -552,92 +595,145 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                   <h1>{heading}</h1>
                   {index === 3 ? (
                     <>
-                      {groups.size > 1 && (
-                        <label className="titleFilter">
-                          {t("தலைப்பு", "Title")}
-                          <select
-                            value={group}
-                            onChange={(e) => {
-                              setGroup(e.target.value);
+                      {session?.editor && draft && (
+                        <div className="draftBar" role="status">
+                          <strong>
+                            {previewing
+                              ? t("தனிப்பட்ட முன்னோட்டம்", "Private preview")
+                              : t("வெளியிடப்பட்ட படங்கள்", "Published photos")}
+                          </strong>
+                          {previewing && (
+                            <span>
+                              {t(
+                                "மாற்றங்கள் இன்னும் வெளியிடப்படவில்லை. வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
+                                "Visitors cannot see these changes yet. Send your download to the website manager to publish.",
+                              )}
+                            </span>
+                          )}
+                          <button
+                            onClick={() => {
+                              setViewLive(!viewLive);
                               setPhoto(0);
+                              setGroup("");
                             }}
                           >
-                            <option value="">
-                              {t("அனைத்துப் படங்களும்", "All photos")} (
-                              {gallery.length})
-                            </option>
-                            {[...groups].map(([key, text]) => (
-                              <option key={key} value={key}>
-                                {text}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
+                            {previewing
+                              ? t("வெளியிட்ட படங்கள்", "Show published photos")
+                              : t("முன்னோட்டம்", "Show preview")}
+                          </button>
+                          <button onClick={() => history.back()}>
+                            {t("திரும்பு", "Back")}
+                          </button>
+                        </div>
                       )}
-                      <img
-                        className="largePhoto"
-                        src={current.src}
-                        alt={(label(current) || title(3)) + " " + (photo + 1)}
-                      />
-                      {label(current) && (
-                        <strong className="galleryCaption" aria-live="polite">
-                          {label(current)}
-                        </strong>
-                      )}
-                      {photos.length > 1 && (
+                      {draft && session?.editor && !gallery.length ? (
+                        <p>
+                          {previewing
+                            ? t(
+                                "படங்கள் தேர்வு செய்யப்படவில்லை.",
+                                "No photos selected.",
+                              )
+                            : t(
+                                "படங்கள் இன்னும் வெளியிடப்படவில்லை.",
+                                "No photos have been published yet.",
+                              )}
+                        </p>
+                      ) : (
                         <>
-                          <div className="pager">
-                            <button
-                              aria-label={t("முந்தைய", "Previous photo")}
-                              onClick={() =>
-                                setPhoto(
-                                  (photo + photos.length - 1) % photos.length,
-                                )
-                              }
-                            >
-                              <ChevronLeft />
-                            </button>
-                            {photo + 1} / {photos.length}
-                            <button
-                              aria-label={t("அடுத்த", "Next photo")}
-                              onClick={() =>
-                                setPhoto((photo + 1) % photos.length)
-                              }
-                            >
-                              <ChevronRight />
-                            </button>
-                          </div>
-                          <div className="thumbs">
-                            {photos.map(({ src }, n) => (
-                              <button
-                                key={n}
-                                aria-pressed={n === photo}
-                                onClick={() => {
-                                  setPhoto(n);
-                                  document
-                                    .querySelector(".galleryPage")
-                                    ?.scrollIntoView({ block: "start" });
+                          {groups.size > 1 && (
+                            <label className="titleFilter">
+                              {t("தலைப்பு", "Title")}
+                              <select
+                                value={group}
+                                onChange={(e) => {
+                                  setGroup(e.target.value);
+                                  setPhoto(0);
                                 }}
                               >
-                                <img
-                                  loading="lazy"
-                                  src={
-                                    src.startsWith("/album/")
-                                      ? src.replace(".jpg", "-small.jpg")
-                                      : src
+                                <option value="">
+                                  {t("அனைத்துப் படங்களும்", "All photos")} (
+                                  {gallery.length})
+                                </option>
+                                {[...groups].map(([key, text]) => (
+                                  <option key={key} value={key}>
+                                    {text}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
+                          <img
+                            className="largePhoto"
+                            src={current.src}
+                            alt={
+                              (label(current) || title(3)) + " " + (photo + 1)
+                            }
+                          />
+                          {label(current) && (
+                            <strong
+                              className="galleryCaption"
+                              aria-live="polite"
+                            >
+                              {label(current)}
+                            </strong>
+                          )}
+                          {photos.length > 1 && (
+                            <>
+                              <div className="pager">
+                                <button
+                                  aria-label={t("முந்தைய", "Previous photo")}
+                                  onClick={() =>
+                                    setPhoto(
+                                      (photo + photos.length - 1) %
+                                        photos.length,
+                                    )
                                   }
-                                  alt={
-                                    (label(photos[n]) || title(3)) +
-                                    " " +
-                                    (n + 1)
+                                >
+                                  <ChevronLeft />
+                                </button>
+                                {photo + 1} / {photos.length}
+                                <button
+                                  aria-label={t("அடுத்த", "Next photo")}
+                                  onClick={() =>
+                                    setPhoto((photo + 1) % photos.length)
                                   }
-                                />
-                                {label(photos[n]) && (
-                                  <span>{label(photos[n])}</span>
-                                )}
-                              </button>
-                            ))}
-                          </div>
+                                >
+                                  <ChevronRight />
+                                </button>
+                              </div>
+                              <div className="thumbs">
+                                {photos.map(({ src }, n) => (
+                                  <button
+                                    key={n}
+                                    aria-pressed={n === photo}
+                                    onClick={() => {
+                                      setPhoto(n);
+                                      document
+                                        .querySelector(".galleryPage")
+                                        ?.scrollIntoView({ block: "start" });
+                                    }}
+                                  >
+                                    <img
+                                      loading="lazy"
+                                      src={
+                                        src.startsWith("/album/")
+                                          ? src.replace(".jpg", "-small.jpg")
+                                          : src
+                                      }
+                                      alt={
+                                        (label(photos[n]) || title(3)) +
+                                        " " +
+                                        (n + 1)
+                                      }
+                                    />
+                                    {label(photos[n]) && (
+                                      <span>{label(photos[n])}</span>
+                                    )}
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          )}
                         </>
                       )}
                     </>

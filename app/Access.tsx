@@ -46,8 +46,10 @@ export default function Access({
   setSession,
   expired,
   mobileTab,
+  onGalleryChange,
   openTool,
 }: {
+  onGalleryChange: (open: boolean) => void;
   mobileTab?: string;
   openTool: (id: string) => void;
   lang: number;
@@ -73,6 +75,15 @@ export default function Access({
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (
+        editor.current &&
+        event.source === editor.current.contentWindow &&
+        event.origin === location.origin &&
+        (event.data === "gallery-changed" || event.data === "preview-gallery")
+      ) {
+        onGalleryChange(event.data === "preview-gallery");
+        return;
+      }
+      if (
         event.source === accounts.current?.contentWindow &&
         event.data === "lock-book" &&
         (!bookDirty() ||
@@ -91,7 +102,7 @@ export default function Access({
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pageshow", restored);
     };
-  }, [lang]);
+  }, [lang, onGalleryChange]);
   const tools = [
     ...(session?.editor
       ? [
@@ -380,6 +391,7 @@ export default function Access({
       )}
       {session.editor && (
         <iframe
+          data-editor="true"
           title="Website editor"
           hidden={!editing}
           ref={editor}

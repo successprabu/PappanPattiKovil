@@ -1440,3 +1440,23 @@ header .language {
   color: #68162a;
   border-radius: 8px;
 }
+.draftBar {
+  padding: 14px;
+  background: #fff0d1;
+  border: 1px solid #efce95;
+  border-radius: 14px;
+  margin: 0 auto 16px;
+  font-size: 14px;
+  max-width: 680px;
+}
+.draftBar span {
+  display: block;
+  line-height: 1.7;
+}
+.draftBar button {
+  margin: 6px;
+  padding: 8px 12px;
+  background: #79162b;
+  color: white;
+  border-radius: 8px;
+}

@@ -58,8 +58,10 @@ el("archive").onchange = async (e) => {
       for (const group of ["headers", "gallery"])
         action(card, "+ " + group, () => {
           if (group === "gallery") {
-            if (!images.gallery.some((p) => p.src === url))
+            if (!images.gallery.some((p) => p.src === url)) {
               images.gallery.push({ src: url, ...batchTitle() });
+              galleryChanged();
+            }
           } else if (!images.headers.includes(url)) images.headers.push(url);
           preview();
         });
@@ -98,6 +100,7 @@ el("folder").onchange = async (event) => {
   input.disabled = true;
   el("albumExport").disabled = true;
   grid.replaceChildren();
+  for (const item of albumFiles.values()) URL.revokeObjectURL(item.src);
   albumFiles.clear();
   const skipped = [];
   const title = batchTitle();
@@ -121,7 +124,14 @@ el("folder").onchange = async (event) => {
         check.type = "checkbox";
         check.checked = true;
         label.append(file.name);
-        const item = { full, small: jpegBytes(small), check, ...title };
+        const item = {
+          full,
+          small: jpegBytes(small),
+          check,
+          ...title,
+          src: URL.createObjectURL(new Blob([full], { type: "image/jpeg" })),
+        };
+        check.onchange = galleryChanged;
         editTitle(card, item);
         albumFiles.set(id, item);
       } catch {
@@ -135,6 +145,7 @@ el("folder").onchange = async (event) => {
       " " +
       skipped.join(", ");
     el("albumExport").disabled = !albumFiles.size;
+    galleryChanged();
   } finally {
     input.disabled = false;
     input.value = "";
@@ -153,3 +164,16 @@ el("albumExport").onclick = () => {
   files["album.json"] = fflate.strToU8(JSON.stringify(ids));
   download("gallery.zip", fflate.zipSync(files, { level: 0 }));
 };
+
+// The signed-in parent reads these images only when displaying the gallery.
+if (window.parent !== window) {
+  window.readGallery = () => ({
+    photos: images.gallery.map(({ src, ta, en }) => ({ src, ta, en })),
+    folder: [...albumFiles.values()]
+      .filter((p) => p.check.checked)
+      .map(({ src, ta, en }) => ({ src, ta, en })),
+  });
+  el("previewGallery").hidden = false;
+  el("previewGallery").onclick = () =>
+    window.parent.postMessage("preview-gallery", window.parent.location.origin);
+}

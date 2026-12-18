@@ -30,6 +30,13 @@ el("newEvent").onclick = () => addEvent();
 function batchTitle() {
   return { ta: el("titleTa").value.trim(), en: el("titleEn").value.trim() };
 }
+function galleryChanged() {
+  el("galleryStatus").hidden = false;
+  el("galleryStatus").textContent =
+    "Private preview only. Download your changes before leaving and send them to the website manager for publication.";
+  if (window.parent !== window)
+    window.parent.postMessage("gallery-changed", window.parent.location.origin);
+}
 function editTitle(parent, title) {
   const box = document.createElement("span");
   box.className = "photoTitles";
@@ -41,8 +48,12 @@ function editTitle(parent, title) {
     field.value = title[key];
     field.oninput = () => {
       title[key] = field.value.trim();
+      galleryChanged();
     };
-    box.append(field);
+    const label = document.createElement("label");
+    label.textContent = key === "ta" ? "தமிழ்" : "English";
+    label.append(field);
+    box.append(label);
   }
   parent.append(box);
 }
@@ -69,6 +80,7 @@ function preview() {
         button.onclick = () => {
           list.splice(i, 1);
           if (offset) list.splice(i + offset, 0, item);
+          if (group === "gallery") galleryChanged();
           preview();
         };
         row.append(button);
@@ -107,6 +119,7 @@ for (const k of Object.keys(images))
                   reader.readAsDataURL(file);
                 });
           images[k].push(k === "gallery" ? { src, ...title } : src);
+          if (k === "gallery") galleryChanged();
         } catch {
           alert("This photo could not be opened. Please choose another.");
         }
@@ -163,6 +176,7 @@ function editor(data) {
 el("source").onchange = async (e) => {
   try {
     editor(JSON.parse(await e.target.files[0].text()));
+    galleryChanged();
   } catch {
     alert("Please choose a saved copy of the website information.");
   }
@@ -194,6 +208,9 @@ el("publish").onclick = async () => {
     data.events.push(event);
   }
   download("content.json", JSON.stringify(data));
+  el("galleryStatus").hidden = false;
+  el("galleryStatus").textContent =
+    "This download does not publish your changes. Give the saved copy to the website manager to make it visible to visitors.";
 };
 const columns = [
   "date",

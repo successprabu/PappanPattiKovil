@@ -105,3 +105,9 @@ Individual gallery and header uploads accept JPEG, PNG or WebP files up to 20 MB
 ## Android 1.8
 
 [Preview the account screens](docs/android/README.md#my-account). With the static test server running and ROLE_FILE set, run `node phone-account.cjs` to verify role menus, profile edits, navigation between sessions and sign-out using synthetic entries.
+
+### Gallery preview • 1.8.1
+
+Admin and Editor can choose Preview gallery or use the Gallery navigation link in the same signed-in tab. Show published photos compares the draft with the public content loaded in that session. In the Android app this is the bundled copy. Unsaved previews end on refresh, sign-out or session expiry.
+
+For individual photos, choose Download website changes before leaving. Back up the live content.json and upload the downloaded copy as public_html/content.json in Hostinger. Keep the exact filename even if the browser added a number. Open /gallery/ in a fresh private window to verify. Folder albums use Download album instead. For Android, include the exported files under public/ before rebuilding. Use ROLE_FILE with node gallery-preview.cjs to test private previews and simulated publication.

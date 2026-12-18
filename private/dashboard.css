@@ -208,3 +208,14 @@ dialog::backdrop {
 #galleryStart {
   background: #ffefd4;
 }
+.photoTitles label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 64px minmax(0, 1fr);
+  font-size: 13px;
+}
+#galleryStatus {
+  padding: 12px;
+  background: #fff0d1;
+  border-radius: 10px;
+}
