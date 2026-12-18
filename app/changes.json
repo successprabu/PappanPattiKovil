@@ -32,8 +32,8 @@
   [
     "தளம் மற்றும் படங்கள்",
     "Website and gallery",
-    "தளத் தகவல் பகுதியில் இரு மொழிகளிலும் திருத்தலாம். அறிவிப்புகளில் விழாக்களைச் சேர்க்கலாம். படத்தொகுப்பில் தலைப்பை உள்ளிட்டு படங்களைத் தேர்ந்தெடுக்கவும். ஒவ்வொரு படத்தின் தலைப்பையும் மாற்றலாம். வெளியிடுவதற்கு முன் படங்களைச் சரிபார்த்து இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
-    "Edit temple details under Website and schedule festivals under Announcements. In Gallery, enter a title before choosing photos. Review the photos and edit individual titles. Include earlier folder photos you want to keep. Download your changes and share them with the website manager for publication."
+    "தளத் தகவலில் இரு மொழிகளிலும் திருத்தவும். படத்தொகுப்பில் பக்கத்தைத் தேர்வு செய்யவும். முகப்பில் பல படங்களைச் சேர்த்தால் அவை மாறி மாறித் தோன்றும். படங்களை மாற்றலாம், வரிசைப்படுத்தலாம் அல்லது நீக்கலாம். நிர்வாகி சேமித்து வெளியிட்ட பிறகு அனைவரும் மாற்றங்களைப் பார்க்கலாம்.",
+    "Edit both languages in Website. In Gallery, choose a page. Pick Home to add, replace, reorder or remove slideshow photos. Pick Gallery to add photos with titles. Administrators can select Save & publish to share all changes with everyone. Editors can send their saved copy to an administrator."
   ],
   [
     "கோயில் கணக்குகள்",
@@ -50,7 +50,7 @@
   [
     "கைப்பேசி பயன்பாடு",
     "Mobile access",
-    "செயலியைப் பதிவிறக்க மேலே உள்ள பொத்தானைப் பயன்படுத்தவும். புதிய அறிவிப்புகளை இணையதளத்தில் பார்க்கவும்.",
-    "Use the App button to download the Android test app. Visit the website for the latest announcements."
+    "இணைய இணைப்பு இருக்கும்போது புதிய தகவல்களும் படங்களும் செயலியில் தோன்றும்.",
+    "The updated Android app checks for new photos and announcements while online."
   ]
 ]

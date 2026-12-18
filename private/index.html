@@ -116,59 +116,95 @@
   <button id="newEvent">+ Add festival or announcement</button>
   <h3>Temple information</h3>
   <div id="fields"></div>
-  <h3>Photos</h3>
-  <p>Choose photos up to 20 MB each. Animated GIFs can be up to 2 MB.</p>
+  <h3 id="imageStart">Photos • படங்கள்</h3>
   <label
-    >Header images<input
+    >Choose a page • பக்கம்
+    <select id="imagePage">
+      <option value="headers">Home • முகப்பு</option>
+      <option value="gallery" selected>Gallery • படத்தொகுப்பு</option>
+      <option value="history">Temple history</option>
+      <option value="pooja">Pooja timings</option>
+      <option value="festivals">Festivals</option>
+      <option value="deities">Deities</option>
+      <option value="donations">Donations</option>
+      <option value="announcements">Announcements</option>
+      <option value="special">Special notices</option>
+      <option value="contact">Contact</option>
+      <option value="guide0">Guide · Temple profile</option>
+      <option value="guide1">Guide · Village and worship</option>
+      <option value="guide2">Guide · Architecture</option>
+      <option value="guide3">Guide · Shrines</option>
+      <option value="guide4">Guide · Festivals</option>
+      <option value="guide5">Guide · Visiting</option>
+    </select></label
+  >
+  <p id="slideHint" hidden>
+    Choose more than one photo for a slideshow. The first photo appears first.
+  </p>
+  <label id="pagePick" hidden
+    >Add photos
+    <input
+      type="file"
+      multiple
+      id="pageUpload"
+      accept="image/png,image/jpeg,image/webp,image/gif"
+  /></label>
+  <p>Choose photos up to 20 MB each. Animated GIFs can be up to 2 MB.</p>
+  <label id="homePick" hidden
+    >Add home photos<input
       type="file"
       id="headers"
       multiple
       accept="image/png,image/jpeg,image/webp,image/gif" /></label
   ><br />
-  <fieldset id="galleryStart">
-    <legend>Gallery title • படத்தொகுப்புத் தலைப்பு</legend>
-    <p>
-      Enter a title before choosing photos. Photos with the same title appear
-      together. You can edit each title in the previews below.
-    </p>
+  <div id="galleryPick">
+    <fieldset id="galleryStart">
+      <legend>Gallery title • படத்தொகுப்புத் தலைப்பு</legend>
+      <p>
+        Enter a title before choosing photos. Photos with the same title appear
+        together. You can edit each title in the previews below.
+      </p>
+      <label
+        >தமிழ் <input id="titleTa" maxlength="100" placeholder="திருவிழா"
+      /></label>
+      <label
+        >English
+        <input id="titleEn" maxlength="100" placeholder="Temple festival"
+      /></label>
+      <p>Use either language or both. Clear both fields for untitled photos.</p>
+    </fieldset>
     <label
-      >தமிழ் <input id="titleTa" maxlength="100" placeholder="திருவிழா"
-    /></label>
-    <label
-      >English
-      <input id="titleEn" maxlength="100" placeholder="Temple festival"
-    /></label>
-    <p>Use either language or both. Clear both fields for untitled photos.</p>
-  </fieldset>
-  <label
-    >Gallery images<input
-      type="file"
-      id="gallery"
-      multiple
-      accept="image/png,image/jpeg,image/webp,image/gif" /></label
-  ><br />
-  <fieldset>
-    <legend>Gallery folder • படத்தொகுப்பு</legend>
-    <p>
-      Choose a folder and review the photos. Include any earlier folder photos
-      you want to keep.
-    </p>
-    <input id="folder" type="file" webkitdirectory multiple />
-    <p id="folderStatus" role="status"></p>
-    <div id="albumPreview"></div>
-    <button id="albumExport" disabled>Download album</button>
-    <p>Share the album with the website manager for publication.</p>
-  </fieldset>
-  <fieldset>
-    <legend>Choose photos from a saved archive</legend>
-    <input type="file" id="archive" accept=".zip" />
-    <p role="status" id="progress"></p>
-    <div id="choices"></div>
-  </fieldset>
+      >Gallery images<input
+        type="file"
+        id="gallery"
+        multiple
+        accept="image/png,image/jpeg,image/webp,image/gif" /></label
+    ><br />
+    <fieldset>
+      <legend>Gallery folder • படத்தொகுப்பு</legend>
+      <p>Choose a folder and select the photos you want to add.</p>
+      <input id="folder" type="file" webkitdirectory multiple />
+      <p id="folderStatus" role="status"></p>
+      <div id="albumPreview"></div>
+      <button id="albumExport" disabled>Download album copy</button>
+    </fieldset>
+    <fieldset>
+      <legend>Choose photos from a saved archive</legend>
+      <input type="file" id="archive" accept=".zip" />
+      <p role="status" id="progress"></p>
+      <div id="choices"></div>
+    </fieldset>
+  </div>
   <div id="media"></div>
   <p role="status" id="galleryStatus" hidden></p>
   <button type="button" id="previewGallery" hidden>Preview gallery</button>
-  <button id="publish">Download website changes</button>
+  <div id="saveBar">
+    <button id="saveLive" disabled hidden>
+      Save &amp; publish • சேமித்து வெளியிடு
+    </button>
+    <span role="status" id="saveStatus"></span>
+  </div>
+  <button id="publish">Download a copy</button>
 </details>
 <h2>Private ledger • வரவு செலவு</h2>
 <form id="login">

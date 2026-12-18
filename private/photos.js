@@ -56,20 +56,24 @@ el("archive").onchange = async (e) => {
       node("img", "", card).src = url;
       node("small", name, card);
       for (const group of ["headers", "gallery"])
-        action(card, "+ " + group, () => {
+        action(card, group === "headers" ? "+ Home" : "+ Gallery", () => {
           if (group === "gallery") {
             if (!images.gallery.some((p) => p.src === url)) {
               images.gallery.push({ src: url, ...batchTitle() });
               galleryChanged();
             }
-          } else if (!images.headers.includes(url)) images.headers.push(url);
+          } else if (!images.headers.includes(url)) {
+            images.headers.push(url);
+            changed();
+          }
+          el("imagePage").value = group;
           preview();
         });
       loaded++;
     }
     status.textContent =
       loaded +
-      " photos ready. Select the photos you want and download your changes. " +
+      " photos ready. Select the photos you want to add. " +
       (count - loaded) +
       " skipped.";
   } catch (error) {
@@ -168,10 +172,14 @@ el("albumExport").onclick = () => {
 // The signed-in parent reads these images only when displaying the gallery.
 if (window.parent !== window) {
   window.readGallery = () => ({
-    photos: images.gallery.map(({ src, ta, en }) => ({ src, ta, en })),
+    photos: images.gallery.map(({ src, ta, en }) => ({
+      src: mediaUrl(src),
+      ta,
+      en,
+    })),
     folder: [...albumFiles.values()]
       .filter((p) => p.check.checked)
-      .map(({ src, ta, en }) => ({ src, ta, en })),
+      .map(({ src, ta, en }) => ({ src: mediaUrl(src), ta, en })),
   });
   el("previewGallery").hidden = false;
   el("previewGallery").onclick = () =>

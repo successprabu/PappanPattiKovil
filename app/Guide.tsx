@@ -1,3 +1,4 @@
+import { Slides } from "./Slides";
 import facts from "./guide.json";
 import { BookOpen } from "lucide-react";
 import { useState } from "react";
@@ -24,7 +25,13 @@ const groups = [
   },
   { title: ["தரிசனமும் பயணமும்", "Visiting the temple"], fields: [20, 19, 18] },
 ];
-export default function Guide({ lang }: { lang: number }) {
+export default function Guide({
+  lang,
+  images,
+}: {
+  lang: number;
+  images: Record<string, string[]>;
+}) {
   const [opened, setOpened] = useState(() => groups.map((_, i) => i));
 
   const all = opened.length === groups.length;
@@ -91,13 +98,17 @@ export default function Guide({ lang }: { lang: number }) {
                   })}
                 </dl>
                 <div className="chapterArt">
-                  <img
-                    src={src}
-                    width={619}
-                    height={410}
-                    alt={captions[i][lang]}
-                    loading="lazy"
-                  />
+                  {images["guide" + i]?.length ? (
+                    <Slides images={images["guide" + i]} lang={lang} />
+                  ) : (
+                    <img
+                      src={src}
+                      width={619}
+                      height={410}
+                      alt={captions[i][lang]}
+                      loading="lazy"
+                    />
+                  )}
                 </div>
               </div>{" "}
             </details>

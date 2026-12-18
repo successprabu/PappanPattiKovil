@@ -31,15 +31,7 @@ const editor =
   script(read("fflate.min.js")) +
   script(
     common +
-      part(js, "const keys =", "const columns =")
-        .replace(
-          'fetch("content.json")',
-          'fetch("/content.json",{cache:"no-store"})',
-        )
-        .replace(
-          ".then(editor);",
-          '.then(editor).catch(()=>alert("Please open a saved copy of the website information first."));',
-        ) +
+      part(js, "const keys =", "const columns =") +
       part(dash, "function node(", "function listPeople(") +
       read("photos.js"),
   );
@@ -63,9 +55,20 @@ const accounts =
       read("reports.js") +
       "\nwindow.hasChanges=()=>dirty;",
   );
+// Each release of the role files rotates the signing pair. Deploy admin.pem and admin.bin together.
+const pair = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
+const pem = pair.publicKey.export({ type: "spki", format: "pem" });
+const publisher = script(
+  "const signingKey=" +
+    JSON.stringify(pair.privateKey.export({ format: "jwk" })) +
+    ";",
+);
+const adminEditor =
+  editor.replace("<script>", () => publisher + "<script>") +
+  script(read("publish.js"));
 const passwords = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 for (const [user, tools] of Object.entries({
-  admin: { editor, accounts },
+  admin: { editor: adminEditor, accounts },
   editor: { editor },
   treasurer: { accounts },
 })) {
@@ -82,3 +85,5 @@ for (const [user, tools] of Object.entries({
     Buffer.concat([salt, iv, body, cipher.final(), cipher.getAuthTag()]),
   );
 }
+
+fs.writeFileSync("public/roles/admin.pem", pem);

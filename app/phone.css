@@ -679,3 +679,9 @@ body:has(.phoneBar) {
     animation: phoneEnter 0.22s ease-out;
   }
 }
+.phoneHero .pauseSlides {
+  top: auto;
+  bottom: 10px;
+  color: white;
+  z-index: 2;
+}

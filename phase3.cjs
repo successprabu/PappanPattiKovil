@@ -36,7 +36,7 @@ const assert = require("assert");
       ),
     });
     await p.locator("#choices button").first().click();
-    assert.match(await p.innerText("#media"), /headers \(1\)/);
+    assert.match(await p.innerText("#media"), /Home .*\(1\)/);
     await p.click("summary");
     async function open(file) {
       await p.setInputFiles("#backup", file);

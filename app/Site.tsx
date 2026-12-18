@@ -27,6 +27,7 @@ import { Capacitor } from "@capacitor/core";
 import Access, { Utility, type Session } from "./Access";
 import useIdleLock from "./useIdleLock";
 import { useCallback } from "react";
+import { useSlides } from "./Slides";
 import PageArt from "./PageArt";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
@@ -109,8 +110,13 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
 
   const [lang, L] = useState(0),
     [data, D] = useState<Data>(defaults),
-    [menu, M] = useState(false),
-    [slide, S] = useState(0);
+    [menu, M] = useState(false);
+  const [pageImages, setPageImages] = useState<Record<string, string[]>>({});
+  const {
+    slide,
+    setSlide: S,
+    control,
+  } = useSlides(!slug && !more ? data.headers.length : 0, lang);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [day, setDay] = useState("");
   const [album, setAlbum] = useState<GalleryItem[]>([]);
@@ -235,11 +241,67 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
     setNative(Capacitor.isNativePlatform());
     setMore(Capacitor.isNativePlatform() && location.search === "?more=1");
     L(Number(localStorage.lang === "en"));
-    fetch("/content.json", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((c) => {
-        const { events = [], ...rest } = c;
-        D({ ...defaults, ...rest });
+    const host =
+      Capacitor.isNativePlatform() && !location.port
+        ? "https://buoyant-khaki-leopard-78.hostingersite.com"
+        : "";
+    let revision = "",
+      disposed = false,
+      request = 0,
+      loaded = false;
+    function media(list: string[] = []) {
+      return list.flatMap((src) =>
+        /^\/published\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(src)
+          ? [host + src]
+          : /^data:image\/(jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(src)
+            ? [src]
+            : [],
+      );
+    }
+    async function refresh() {
+      const id = ++request;
+      try {
+        let result;
+        try {
+          const response = await fetch(
+            host + "/publish.php" + (revision ? "?since=" + revision : ""),
+            { cache: "no-store", signal: AbortSignal.timeout(10000) },
+          );
+          if (response.status === 204) return;
+          if (!response.ok) throw Error();
+          result = await response.json();
+          if (!result.revision || !result.content) throw Error();
+        } catch {
+          if (loaded) return;
+          result = {
+            revision: "",
+            content: await (
+              await fetch("/content.json", { cache: "no-store" })
+            ).json(),
+          };
+        }
+        if (disposed || id !== request) return;
+        const {
+          events = [],
+          pageImages = {},
+          generation,
+          ...rest
+        } = result.content;
+        const pages = Object.fromEntries(
+          Object.entries<string[]>(pageImages).map(([k, list]) => [
+            k,
+            media(list),
+          ]),
+        );
+        D({
+          ...defaults,
+          ...rest,
+          headers: media(rest.headers),
+          gallery: media(rest.gallery),
+        });
+        setPageImages(pages);
+        S(0);
+        setPhoto(0);
         setEvents(
           events
             .slice()
@@ -248,8 +310,18 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
             ),
         );
         setDay(indiaDay());
-      })
-      .catch(() => {});
+        revision = result.revision;
+        loaded = true;
+      } catch {}
+    }
+    function visible() {
+      if (!document.hidden) void refresh();
+    }
+    void refresh();
+    window.addEventListener("content-published", refresh);
+    window.addEventListener("focus", visible);
+    document.addEventListener("visibilitychange", visible);
+    const poll = setInterval(visible, 30000);
     if (
       !Capacitor.isNativePlatform() &&
       "serviceWorker" in navigator &&
@@ -264,7 +336,14 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           ),
         );
     const tick = setInterval(() => setDay(indiaDay()), 30000);
-    return () => clearInterval(tick);
+    return () => {
+      disposed = true;
+      clearInterval(tick);
+      clearInterval(poll);
+      window.removeEventListener("content-published", refresh);
+      window.removeEventListener("focus", visible);
+      document.removeEventListener("visibilitychange", visible);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang ? "en" : "ta";
@@ -426,7 +505,15 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                 key={expired ? "expired" : "account"}
                 lang={lang}
                 mobileTab={native ? accountTool : undefined}
-                onGalleryChange={(open) => {
+                onGalleryChange={(open, published) => {
+                  if (published) {
+                    markDraft(0);
+                    setDraft(null);
+                    setGroup("");
+                    setPhoto(0);
+                    window.dispatchEvent(new Event("content-published"));
+                    return;
+                  }
                   markDraft((v) => v + 1);
                   if (open) {
                     history.pushState(
@@ -476,8 +563,12 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
             t={t}
             url={url}
             banners={banners}
+            homeTitle={data.homeTitle?.[lang]}
+            homeLocation={data.homeLocation?.[lang]}
+            images={pageImages}
             slide={slide}
             setSlide={S}
+            control={control}
             news={live.length ? description(live[0]) : content("notice")}
             special={
               specials.length
@@ -501,16 +592,21 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
               <div className="copy">
                 <div className="prayer">✦　{t("ஓம் சக்தி", "Om Sakthi")}　✦</div>
                 <h1>
-                  {t("அருள்மிகு", "Arulmigu")}
-                  <br />
-                  {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+                  {data.homeTitle?.[lang] || (
+                    <>
+                      {t("அருள்மிகு", "Arulmigu")}
+                      <br />
+                      {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+                    </>
+                  )}
                 </h1>
                 <div className="place">
                   <MapPin size={19} />
-                  {t(
-                    "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
-                    "Pappapatti, Madurai District, Tamil Nadu",
-                  )}
+                  {data.homeLocation?.[lang] ||
+                    t(
+                      "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
+                      "Pappapatti, Madurai District, Tamil Nadu",
+                    )}
                 </div>
                 <div className="actions">
                   <a href={link(0)}>
@@ -534,6 +630,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                     >
                       <ChevronLeft />
                     </button>
+                    {control}
                     {slide + 1} / {banners.length}
                     <button
                       aria-label="Next"
@@ -576,7 +673,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                 <ChevronRight />
               </a>
             )}
-            <Guide lang={lang} />
+            <Guide lang={lang} images={pageImages} />
           </>
         ) : (
           <>
@@ -586,7 +683,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
               {heading}
             </div>
             {slug === "guide" ? (
-              <Guide lang={lang} />
+              <Guide lang={lang} images={pageImages} />
             ) : (
               <div
                 className={slug === "gallery" ? "galleryPage" : "pageSpread"}
@@ -605,8 +702,8 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                           {previewing && (
                             <span>
                               {t(
-                                "மாற்றங்கள் இன்னும் வெளியிடப்படவில்லை. வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
-                                "Visitors cannot see these changes yet. Send your download to the website manager to publish.",
+                                "நிர்வாகி சேமித்து வெளியிட்ட பிறகு அனைவரும் மாற்றங்களைப் பார்க்கலாம்.",
+                                "Visitors will see these changes after the administrator selects Save & publish.",
                               )}
                             </span>
                           )}
@@ -788,7 +885,9 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                     </>
                   )}
                 </article>
-                {slug !== "gallery" && <PageArt page={slug} lang={lang} />}
+                {slug !== "gallery" && (
+                  <PageArt images={pageImages[slug]} page={slug} lang={lang} />
+                )}
               </div>
             )}
           </>

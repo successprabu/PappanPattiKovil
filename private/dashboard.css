@@ -219,3 +219,32 @@ dialog::backdrop {
   background: #fff0d1;
   border-radius: 10px;
 }
+#imagePage {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+}
+#saveBar {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 4px;
+  background: #fff9ef;
+  border-top: 1px solid #eed9c4;
+  z-index: 1;
+}
+#saveBar:has(#saveLive[hidden]) {
+  display: none;
+}
+#saveStatus {
+  font-weight: 600;
+  line-height: 1.45;
+}
+#saveLive {
+  background: #265e40;
+  color: white;
+}
+#media input[hidden],
+[hidden] {
+  display: none !important;
+}

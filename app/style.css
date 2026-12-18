@@ -1460,3 +1460,25 @@ header .language {
   color: white;
   border-radius: 8px;
 }
+.customSlides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.customSlides button {
+  position: absolute;
+  bottom: 12px;
+  background: #340618db;
+  color: white;
+  border: 1px solid #ffeab9;
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 8px 12px;
+  z-index: 2;
+}
+.customSlides .nextPhoto {
+  right: 12px;
+}
+.customSlides .pauseSlides {
+  left: 12px;
+}

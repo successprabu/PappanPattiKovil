@@ -1,3 +1,4 @@
+import { Slides } from "./Slides";
 const scenes = {
   history: [
     "chapters/2",
@@ -23,15 +24,21 @@ const scenes = {
 };
 export default function PageArt({
   page,
+  images,
   lang,
 }: {
+  images?: string[];
   page: keyof typeof scenes;
   lang: number;
 }) {
   const [src, ta, en] = scenes[page];
   return (
     <figure className="pageArt">
-      <img src={"/" + src + ".webp"} alt={lang ? en : ta} />
+      {images?.length ? (
+        <Slides images={images} lang={lang} />
+      ) : (
+        <img src={"/" + src + ".webp"} alt={lang ? en : ta} />
+      )}
     </figure>
   );
 }

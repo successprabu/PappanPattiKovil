@@ -29,6 +29,7 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   if (
     e.request.method !== "GET" ||
+    new URL(e.request.url).pathname === "/publish.php" ||
     new URL(e.request.url).pathname.endsWith(".apk") ||
     new URL(e.request.url).origin !== location.origin
   )

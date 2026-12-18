@@ -7,6 +7,8 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
 const keys = [
+  "homeTitle",
+  "homeLocation",
   "notice",
   "special",
   "history",
@@ -16,24 +18,76 @@ const keys = [
   "donations",
   "deities",
 ];
-let images = { headers: [], gallery: [] };
+const pages = Array.from(el("imagePage").options, (o) => o.value);
+const images = Object.fromEntries(pages.map((k) => [k, []]));
+const canPublish = typeof signingKey !== "undefined";
+const host =
+  window.parent !== window &&
+  window.parent.androidBridge &&
+  !window.parent.location.port
+    ? "https://buoyant-khaki-leopard-78.hostingersite.com"
+    : "";
+const mediaUrl = (src) => (src.startsWith("/published/") ? host + src : src);
+const hasEmbeddedParent = window.parent !== window;
+let revision = "";
+const allowedImage = (src) =>
+  typeof src === "string" &&
+  (/^data:image\/(jpeg|png|gif|webp);base64,/.test(src) ||
+    /^\/published\/[a-f0-9]{64}\.(jpg|png|gif|webp)$/.test(src));
+el("imagePage").onchange = preview;
+function changed() {
+  if (canPublish && revision)
+    el("saveStatus").textContent = "Changes not yet published.";
+}
+document.querySelector("details").addEventListener("input", (e) => {
+  if (e.target.id !== "imagePage") changed();
+});
+
+function busy(value) {
+  el("publish").disabled = value;
+  el("saveLive").disabled = value || !revision;
+}
+async function readImage(file) {
+  if (
+    !/^image\/(jpeg|png|gif|webp)$/.test(file.type) ||
+    !file.size ||
+    file.size > (file.type === "image/gif" ? 2000000 : 20000000)
+  )
+    throw Error();
+  if (file.size > 2000000) return photoURL(await file.arrayBuffer());
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function addEvent(item = { kind: "festival" }) {
   const box = document.createElement("fieldset");
   box.innerHTML =
     '<select name="kind"><option value="festival">Festival</option><option value="notice">Announcement</option><option value="special">Special announcement</option></select><label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label><br><textarea name="ta" placeholder="தமிழ்" required></textarea><textarea name="en" placeholder="English" required></textarea><button>Remove</button>';
   for (const input of box.querySelectorAll("[name]"))
     input.value = item[input.name] || "";
-  box.querySelector("button").onclick = () => box.remove();
+  box.querySelector("button").onclick = () => {
+    box.remove();
+    changed();
+  };
   el("events").append(box);
 }
-el("newEvent").onclick = () => addEvent();
+el("newEvent").onclick = () => {
+  addEvent();
+  changed();
+};
 function batchTitle() {
   return { ta: el("titleTa").value.trim(), en: el("titleEn").value.trim() };
 }
 function galleryChanged() {
   el("galleryStatus").hidden = false;
-  el("galleryStatus").textContent =
-    "Private preview only. Download your changes before leaving and send them to the website manager for publication.";
+  el("galleryStatus").textContent = canPublish
+    ? "Only you can see these changes until you save and publish."
+    : "Preview only. Give the saved copy to the administrator for publication.";
+  if (canPublish) el("saveStatus").textContent = "Changes not yet published.";
   if (window.parent !== window)
     window.parent.postMessage("gallery-changed", window.parent.location.origin);
 }
@@ -58,17 +112,58 @@ function editTitle(parent, title) {
   parent.append(box);
 }
 function preview() {
+  const selected = el("imagePage").value;
+  el("galleryPick").hidden = selected !== "gallery";
+  el("homePick").hidden = selected !== "headers";
+  el("pagePick").hidden = ["headers", "gallery"].includes(selected);
+  el("slideHint").hidden = selected === "gallery";
+  el("previewGallery").hidden = selected !== "gallery" || !hasEmbeddedParent;
   el("media").replaceChildren();
   for (const [group, list] of Object.entries(images)) {
+    if (group !== selected) continue;
     const heading = document.createElement("h4");
-    heading.textContent = group + " (" + list.length + ")";
+    heading.textContent =
+      el("imagePage").selectedOptions[0].text + " (" + list.length + ")";
     el("media").append(heading);
+    if (group === "headers" && !list.length && hasEmbeddedParent) {
+      const img = document.createElement("img");
+      img.src = "/temple.webp";
+      img.alt = "Original Home image";
+      el("media").append(
+        img,
+        " Original Home image. Add a photo to replace it.",
+      );
+    }
     list.forEach((item, i) => {
       const row = document.createElement("div"),
         img = document.createElement("img");
-      img.src = group === "gallery" ? item.src : item;
+      img.src = mediaUrl(group === "gallery" ? item.src : item);
       row.append(img);
       if (group === "gallery") editTitle(row, item);
+      const replace = document.createElement("input");
+      replace.type = "file";
+      replace.accept = "image/jpeg,image/png,image/webp,image/gif";
+      replace.hidden = true;
+      const pick = document.createElement("button");
+      pick.textContent = "Replace";
+      pick.onclick = () => replace.click();
+      replace.onchange = async () => {
+        const file = replace.files[0];
+        if (!file) return;
+        busy(true);
+        try {
+          const src = await readImage(file);
+          list[i] = group === "gallery" ? { ...item, src } : src;
+          if (group === "gallery") galleryChanged();
+          else changed();
+          preview();
+        } catch {
+          alert("Choose a photo up to 20 MB or a GIF up to 2 MB.");
+        } finally {
+          busy(false);
+        }
+      };
+      row.append(replace, pick);
       for (const [label, offset] of [
         ["Earlier", -1],
         ["Later", 1],
@@ -81,6 +176,7 @@ function preview() {
           list.splice(i, 1);
           if (offset) list.splice(i + offset, 0, item);
           if (group === "gallery") galleryChanged();
+          else changed();
           preview();
         };
         row.append(button);
@@ -89,47 +185,28 @@ function preview() {
     });
   }
 }
-for (const k of Object.keys(images))
-  el(k).onchange = async () => {
+for (const input of ["headers", "gallery", "pageUpload"]) {
+  el(input).onchange = async () => {
+    const k = input === "pageUpload" ? el("imagePage").value : input;
     const title = batchTitle();
-    el("publish").disabled = true;
+    busy(true);
     try {
-      for (const file of el(k).files) {
-        const animated = file.type === "image/gif";
-        if (!/^image\/(jpeg|png|gif|webp)$/.test(file.type) || !file.size) {
-          alert("Please choose a photo or an animated GIF.");
-          continue;
-        }
-        if (file.size > (animated ? 2000000 : 20000000)) {
-          alert(
-            animated
-              ? "Choose a GIF up to 2 MB."
-              : "Choose a photo up to 20 MB.",
-          );
-          continue;
-        }
+      for (const file of el(input).files) {
         try {
-          const src =
-            file.size > 2000000
-              ? await photoURL(await file.arrayBuffer())
-              : await new Promise((resolve, reject) => {
-                  const reader = new FileReader();
-                  reader.onload = () => resolve(reader.result);
-                  reader.onerror = reject;
-                  reader.readAsDataURL(file);
-                });
+          const src = await readImage(file);
           images[k].push(k === "gallery" ? { src, ...title } : src);
           if (k === "gallery") galleryChanged();
         } catch {
-          alert("This photo could not be opened. Please choose another.");
+          alert("Choose a photo up to 20 MB or a GIF up to 2 MB.");
         }
       }
     } finally {
-      el(k).value = "";
+      el(input).value = "";
       preview();
-      el("publish").disabled = false;
+      busy(false);
     }
   };
+}
 function editor(data) {
   if (
     !Array.isArray(data.headers) ||
@@ -144,6 +221,8 @@ function editor(data) {
     let group = document.createElement("div");
     group.textContent =
       {
+        homeTitle: "Home · Temple name (leave blank for the original)",
+        homeLocation: "Home · Location (leave blank for the original)",
         notice: "Announcement",
         special: "Special notice",
         pooja: "Pooja times",
@@ -158,9 +237,12 @@ function editor(data) {
     el("fields").append(group);
   }
   for (const k of Object.keys(images)) {
-    images[k] = data[k].flatMap((src, i) => {
-      if (!/^data:image\/(jpeg|png|gif|webp);base64,/.test(src)) return [];
-      if (k === "headers") return [src];
+    const list = ["headers", "gallery"].includes(k)
+      ? data[k]
+      : data.pageImages?.[k] || [];
+    images[k] = list.flatMap((src, i) => {
+      if (!allowedImage(src)) return [];
+      if (k !== "gallery") return [src];
       return [
         {
           src,
@@ -169,7 +251,7 @@ function editor(data) {
         },
       ];
     });
-    el(k).value = "";
+    if (el(k)) el(k).value = "";
   }
   preview();
 }
@@ -181,17 +263,48 @@ el("source").onchange = async (e) => {
     alert("Please choose a saved copy of the website information.");
   }
 };
-fetch("content.json")
-  .then((r) => r.json())
-  .then(editor);
-el("publish").onclick = async () => {
+async function loadEditor() {
+  el("saveLive").hidden = !canPublish;
+  busy(true);
+  try {
+    if (hasEmbeddedParent) {
+      const res = await fetch(host + "/publish.php", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) throw Error();
+      const result = await res.json();
+      if (!result.revision) throw Error();
+      editor(result.content);
+      revision = result.revision;
+    } else editor(await (await fetch("content.json")).json());
+  } catch {
+    if (canPublish)
+      el("saveStatus").textContent =
+        "Publishing is unavailable. Reopen the editor when the website is connected.";
+    try {
+      editor(
+        await (await fetch("/content.json", { cache: "no-store" })).json(),
+      );
+    } catch {
+      alert("Please open a saved copy first.");
+    }
+  } finally {
+    busy(false);
+  }
+}
+loadEditor();
+function collectContent() {
   const data = {};
   for (const k of keys) data[k] = [el(k + 0).value, el(k + 1).value];
   for (const [field, pair] of Object.entries(data)) {
     if (!!pair[0].trim() !== !!pair[1].trim())
       return alert("Complete both languages for " + field);
   }
-  data.headers = images.headers;
+  data.pageImages = Object.fromEntries(
+    pages.slice(2).map((key) => [key, [...images[key]]]),
+  );
+  data.headers = [...images.headers];
   data.gallery = images.gallery.map((p) => p.src);
   data.galleryTa = images.gallery.map((p) => p.ta);
   data.galleryEn = images.gallery.map((p) => p.en);
@@ -207,10 +320,15 @@ el("publish").onclick = async () => {
       return alert("End date must be on or after the start");
     data.events.push(event);
   }
+  return data;
+}
+el("publish").onclick = () => {
+  const data = collectContent();
+  if (!data) return;
   download("content.json", JSON.stringify(data));
   el("galleryStatus").hidden = false;
   el("galleryStatus").textContent =
-    "This download does not publish your changes. Give the saved copy to the website manager to make it visible to visitors.";
+    "Copy downloaded. Your changes are still private until an administrator publishes them.";
 };
 const columns = [
   "date",

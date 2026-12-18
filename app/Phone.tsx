@@ -151,14 +151,22 @@ export function PhoneHome({
   t,
   url,
   banners,
+  homeTitle,
+  homeLocation,
+  images,
   slide,
   setSlide,
+  control,
   news,
   special,
   festival,
 }: Options & {
   banners: string[];
+  homeTitle?: string;
+  homeLocation?: string;
+  images: Record<string, string[]>;
   slide: number;
+  control: React.ReactNode;
   setSlide: (n: number) => void;
   news: string;
   special: string;
@@ -176,15 +184,20 @@ export function PhoneHome({
         <img key={slide} src={banners[slide]} alt="" />
         <div>
           <h1>
-            {t("அருள்மிகு", "Arulmigu")}
-            <br />
-            {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+            {homeTitle || (
+              <>
+                {t("அருள்மிகு", "Arulmigu")}
+                <br />
+                {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+              </>
+            )}
           </h1>
           <a className="place" href={url("contact")}>
             <MapPin size={15} />
-            {t("பாப்பாபட்டி, மதுரை", "Pappapatti, Madurai")}
+            {homeLocation || t("பாப்பாபட்டி, மதுரை", "Pappapatti, Madurai")}
           </a>
         </div>
+        {control}
         {banners.length > 1 && (
           <button
             aria-label={t("அடுத்த படம்", "Next image")}
@@ -235,11 +248,11 @@ export function PhoneHome({
       </div>
       <div className="phoneFeatures">
         <a href={url("history")}>
-          <img src="/chapters/2.webp" alt="" />
+          <img src={images.history?.[0] || "/chapters/2.webp"} alt="" />
           <span>{t("கோயில் வரலாறு", "Temple history")}</span>
         </a>
         <a href={url("deities")}>
-          <img src="/chapters/3.webp" alt="" />
+          <img src={images.deities?.[0] || "/chapters/3.webp"} alt="" />
           <span>{t("தெய்வங்கள்", "Deities")}</span>
         </a>
       </div>

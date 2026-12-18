@@ -49,7 +49,7 @@ export default function Access({
   onGalleryChange,
   openTool,
 }: {
-  onGalleryChange: (open: boolean) => void;
+  onGalleryChange: (open: boolean, published?: boolean) => void;
   mobileTab?: string;
   openTool: (id: string) => void;
   lang: number;
@@ -78,9 +78,14 @@ export default function Access({
         editor.current &&
         event.source === editor.current.contentWindow &&
         event.origin === location.origin &&
-        (event.data === "gallery-changed" || event.data === "preview-gallery")
+        (event.data === "content-published" ||
+          event.data === "gallery-changed" ||
+          event.data === "preview-gallery")
       ) {
-        onGalleryChange(event.data === "preview-gallery");
+        onGalleryChange(
+          event.data === "preview-gallery",
+          event.data === "content-published",
+        );
         return;
       }
       if (
@@ -133,7 +138,7 @@ export default function Access({
     if (doc.getElementById("book")?.hidden) return;
     const top =
       (tab === "folder"
-        ? doc.getElementById("galleryStart")
+        ? doc.getElementById("imageStart")
         : details && tab === "csv"
           ? details
           : target) || target;
@@ -375,10 +380,15 @@ export default function Access({
       {tab === "help" && <Changes lang={lang} />}
       {editing && (
         <p>
-          {t(
-            "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
-            "Save your changes and give them to the website manager for publication.",
-          )}
+          {session.user === "admin"
+            ? t(
+                "பக்கத்தைத் தேர்ந்தெடுத்து மாற்றங்களைச் செய்து சேமித்து வெளியிடவும்.",
+                "Select a page for photos. Choose Save & publish to share all changes with visitors.",
+              )
+            : t(
+                "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
+                "Save your changes and give them to the website manager for publication.",
+              )}
         </p>
       )}
       {ledger && (
