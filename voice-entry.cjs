@@ -73,7 +73,7 @@ const fs = require("node:fs");
       }
       if (file) await frame.locator("#backup").setInputFiles(file);
       await frame.locator("#password").fill(pass);
-      await frame.locator("#login button").click();
+      await frame.locator("#login button:not([type=button])").click();
       await frame.locator("#book").waitFor();
       return frame;
     }
@@ -125,7 +125,7 @@ const fs = require("node:fs");
     await input("#newBookPass").fill(replacement);
     await input("#repeatBookPass").fill(replacement);
     const renewed = p.waitForEvent("download");
-    await input("#rekey button").click();
+    await input("#rekey button:not([type=button])").click();
     frame = await open(await (await renewed).path(), replacement);
     assert.equal(await input("#rows tr").count(), 2);
     assert.equal(await input("#rows .voicePlayer").count(), 1);

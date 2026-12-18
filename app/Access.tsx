@@ -1,3 +1,5 @@
+import DeviceLogin from "./DeviceLogin";
+import Secret from "./Secret";
 import Passwords, { accountRequest, accountHost } from "./Passwords";
 import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
@@ -240,9 +242,10 @@ export default function Access({
           </label>
           <label>
             {t("கடவுச்சொல்", "Password")}
-            <input
+            <Secret
+              lang={lang}
               required
-              type="password"
+
               name="password"
               autoComplete="current-password"
             />
@@ -260,6 +263,14 @@ export default function Access({
             {busy ? "…" : t("உள்நுழைய", "Login")}
           </button>
         </form>
+        <DeviceLogin
+          lang={lang}
+          login={(s) => {
+            setName(localStorage.getItem("display." + s.user) || s.user);
+            setTab("profile");
+            setSession(s);
+          }}
+        />
         <Passwords lang={lang} />
       </article>
     );
@@ -403,6 +414,9 @@ export default function Access({
           )}
         </>
       )}
+      {mobileTab && tab === "profile" && (
+        <DeviceLogin lang={lang} user={session.user} />
+      )}
       {tab === "profile" && <Passwords user={session.user} lang={lang} />}
       {tab === "help" && <Changes lang={lang} />}
       {editing && (
@@ -455,7 +469,6 @@ export default function Access({
                 })
               | null;
             if (frame) {
-              setupMic(frame, lang);
               const token = session.bookToken;
               if (token)
                 (frame as any).connectBook?.(async (body: unknown) => {
@@ -472,6 +485,7 @@ export default function Access({
                   if (!response.ok) throw Error(String(response.status));
                   return response.json();
                 });
+              setupMic(frame, lang);
             }
             if (frame && Capacitor.getPlatform() === "android")
               frame.ledgerDictation = async (language) =>
@@ -538,6 +552,38 @@ function setupMic(win: Window, lang: number) {
  #entry,#rows tr:last-child,#voicePreview{animation:appearEntry .28s ease-out}
  }`;
   doc.head.append(style);
+  doc
+    .querySelectorAll<HTMLInputElement>("input[type=password]")
+    .forEach((field) => {
+      field.dataset.mic = "private";
+      const toggle = doc.createElement("button");
+      toggle.type = "button";
+      toggle.className = "fieldMic";
+      const draw = (visible: boolean) => {
+        field.type = visible ? "text" : "password";
+        toggle.setAttribute(
+          "aria-label",
+          visible
+            ? lang
+              ? "Hide password"
+              : "மறை"
+            : lang
+              ? "Show password"
+              : "காட்டு",
+        );
+        toggle.setAttribute("aria-pressed", String(visible));
+        toggle.innerHTML =
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -4 22 12 Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>' +
+          (visible ? '<path d="M3 3L21 21"/>' : "") +
+          "</svg>";
+      };
+      draw(false);
+      toggle.onclick = () => draw(field.type === "password");
+      field.form?.addEventListener("reset", () => draw(false));
+      field.form?.addEventListener("submit", () => draw(false));
+      doc.addEventListener("visibilitychange", () => draw(false));
+      field.after(toggle);
+    });
   function attach() {
     doc
       .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(

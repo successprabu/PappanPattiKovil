@@ -1,3 +1,4 @@
+import Secret from "./Secret";
 import { useState } from "react";
 import { Capacitor } from "@capacitor/core";
 export function accountHost() {
@@ -94,27 +95,29 @@ export default function Passwords({
           {user
             ? t("தற்போதைய கடவுச்சொல்", "Current password")
             : t("மீட்புக் குறியீடு", "Recovery code")}
-          <input required name="secret" type="password" />
+          <Secret lang={lang} required name="secret" />
         </label>
         <label>
           {t(
             "புதிய கடவுச்சொல் (16 எழுத்துகள்)",
             "New password (at least 16 characters)",
           )}
-          <input
+          <Secret
+            lang={lang}
             required
             minLength={16}
             name="next"
-            type="password"
+
             autoComplete="new-password"
           />
         </label>
         <label>
           {t("மீண்டும் உள்ளிடவும்", "Confirm password")}
-          <input
+          <Secret
+            lang={lang}
             required
             name="repeat"
-            type="password"
+
             autoComplete="new-password"
           />
         </label>

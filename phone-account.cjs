@@ -79,7 +79,7 @@ const { chromium } = require("playwright"),
       if (user === "treasurer") {
         const frame = p.frameLocator('iframe[title="Ledger"]');
         await frame.locator("#password").fill("synthetic-book-only");
-        await frame.locator("#login button").click();
+        await frame.locator("#login button:not([type=button])").click();
         for (const [field, value] of Object.entries({
           date: "2026-05-01",
           category: "Donation",

@@ -34,7 +34,13 @@ function unwrap($data,$secret){
 $secret=$d['password']??'';
 $op=$d['op']??'login';
 if(!is_string($secret)||!$secret)deny();
-if(is_file($file)){
+$stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',__DIR__."/roles/$user.bin"));
+if($op==='device'){
+ if(!preg_match('/^[a-f0-9]{64}$/D',$secret))deny();
+ $device=json_decode(@file_get_contents("$dir/device-".hash('sha256',$secret))?:'{}',true);
+ if(($device['expires']??0)<time()||$device['stamp']!==$stamp||$device['user']!==$user)deny();
+ $original=unwrap(base64_decode($device['wrapped']),$secret);
+}elseif(is_file($file)){
  $state=json_decode(file_get_contents($file),true);
  $original=unwrap(base64_decode($state[$op==='reset'?'recovery':'login']??''),$secret);
 }else{
@@ -42,7 +48,13 @@ if(is_file($file)){
  $original=$secret;
 }
 $plain=unwrap(file_get_contents(__DIR__."/roles/$user.bin"),$original);
-if($op==='login'){
+if($op==='enroll'){
+ $deviceToken=bin2hex(random_bytes(32));
+ $info=['user'=>$user,'stamp'=>$stamp,'expires'=>time()+90*86400,'wrapped'=>wrap($original,$deviceToken)];
+ if(!file_put_contents("$dir/device-".hash('sha256',$deviceToken),json_encode($info),LOCK_EX))deny(503);
+ exit(json_encode(['token'=>$deviceToken]));
+}
+if($op==='login'||$op==='device'){
  if($user==='editor'||!is_file(dirname(__DIR__).'/kovil-db.json'))exit($plain);
  $result=json_decode($plain,true);
  $token=bin2hex(random_bytes(32));

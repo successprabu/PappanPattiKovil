@@ -1,10 +1,16 @@
-# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.12
+# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.14
 
 ## உங்கள் பணிகள் · Your workspace
 
 மேலே உள்ள கணக்கு பொத்தானால் உங்கள் பணிகளுக்குத் திரும்பலாம். ஒரு மணி நேரம் பயன்படுத்தாவிட்டால் தானாக வெளியேறுவீர்கள். பக்கத்தைப் புதுப்பிக்கும் முன்பும் வெளியேறும் முன்பும் மாற்றங்களைச் சேமிக்கவும்.
 
 Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out.
+
+## விரைவு உள்நுழைவு · Android quick sign-in
+
+கடவுச்சொல்லுடன் உள்நுழைந்த பிறகு சுயவிவரத்தில் திரைப் பூட்டு அல்லது ஆறு இலக்க PIN தேர்ந்தெடுக்கவும். ஐந்து தவறான முயற்சிகளுக்குப் பிறகு கடவுச்சொல்லுடன் மீண்டும் அமைக்கவும்.
+
+Sign in with your password, then open Profile. Choose Screen lock or a six-digit app PIN and confirm your password. Five incorrect PIN attempts remove quick sign-in. Use your password to set it up again. The book password stays separate.
 
 ## பதிவுகள் · Entries
 

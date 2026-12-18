@@ -44,7 +44,7 @@ const { chromium } = require("playwright"),
         )
         .waitFor();
       await f.locator("#password").fill("temporary-book-1234");
-      await f.locator("#login button").click();
+      await f.locator("#login button:not([type=button])").click();
       await f.locator("#entries").waitFor();
       return f;
     }

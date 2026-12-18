@@ -64,7 +64,7 @@ const assert = require("assert");
         await p.click('[data-tool="period"]');
         const book = p.frameLocator('iframe[title="Ledger"]');
         await book.locator("#password").fill("synthetic-new-book");
-        await book.locator("#login button").click();
+        await book.locator("#login button:not([type=button])").click();
         await book.locator("#excel").waitFor();
         await p.click('[data-tool="directory"]');
         await book.locator("#personName").waitFor();
