@@ -35,7 +35,7 @@ const { chromium } = require("playwright"),
           path: process.env.SCREEN_DIR + "/" + name + ".png",
         });
     };
-    const finance = ["entry", "directory", "period", "csv"],
+    const finance = ["entries", "entry", "directory", "period", "csv"],
       content = ["fields", "newEvent", "folder"];
     for (const [user, width, expected] of [
       ["admin", 390, [...finance, ...content]],
@@ -88,14 +88,18 @@ const { chromium } = require("playwright"),
         }))
           await frame.locator('#entry [name="' + field + '"]').fill(value);
         await frame.locator("#postEntry").click();
-        await frame.locator("#rows tr").first().waitFor();
+        await frame.locator("#entryList .entryCard").first().waitFor();
+        await frame.getByText(/Saved on this device/).waitFor();
       }
       await p.goBack();
       await p.waitForSelector(".accountGroup");
       await p.tap(".signOut");
       await p.waitForSelector(".signSheet[open]");
       if (user === "treasurer")
-        assert.match(await p.innerText("#signBody"), /unsaved ledger entries/);
+        assert.doesNotMatch(
+          await p.innerText("#signBody"),
+          /unsaved ledger entries/,
+        );
       await screen(user + "-confirm");
       await p.tap(".signSheet button:first-child");
       await p.waitForSelector(".signSheet", { state: "hidden" });

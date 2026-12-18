@@ -1,10 +1,16 @@
-# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.11
+# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.12
 
 ## உங்கள் பணிகள் · Your workspace
 
 மேலே உள்ள கணக்கு பொத்தானால் உங்கள் பணிகளுக்குத் திரும்பலாம். ஒரு மணி நேரம் பயன்படுத்தாவிட்டால் தானாக வெளியேறுவீர்கள். பக்கத்தைப் புதுப்பிக்கும் முன்பும் வெளியேறும் முன்பும் மாற்றங்களைச் சேமிக்கவும்.
 
 Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out.
+
+## பதிவுகள் · Entries
+
+பதிவுகள் பகுதியில் புத்தகத்தைத் தேர்ந்தெடுத்து கடவுச்சொல்லை உள்ளிடவும். வரவு செலவுகளைத் தேடலாம், திருத்தலாம், நீக்கலாம். நீக்கிய பதிவுகளை மீட்டெடுக்கலாம். சாதனத்தை மாற்றும் முன் காப்புப் பிரதியைப் பதிவிறக்கவும்.
+
+Choose Entries and unlock your book. Search or filter by income or expense. Edit a row and save changes. Delete removes it from totals. Select Deleted to restore it. Wait for Saved on this device and download a backup before changing browsers or devices.
 
 ## கடவுச்சொல் பாதுகாப்பு · Passwords and recovery
 

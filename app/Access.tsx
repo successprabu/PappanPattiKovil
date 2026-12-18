@@ -128,6 +128,7 @@ export default function Access({
       : []),
     ...(session?.accounts
       ? [
+          ["entries", t("பதிவுகள்", "Entries")],
           ["entry", t("புதிய பதிவு", "New transaction")],
           ["directory", t("நன்கொடையாளர்கள்", "Donors & receipts")],
           ["csv", t("பழைய பதிவுகள்", "Import")],
@@ -151,11 +152,15 @@ export default function Access({
       return;
     }
     const top =
-      (tab === "folder"
-        ? doc.getElementById("imageStart")
-        : details && tab === "csv"
-          ? details
-          : target) || target;
+      (tab === "entry" &&
+      doc.getElementById("entryList")?.children.length &&
+      doc.activeElement?.id === "password"
+        ? doc.getElementById("entries")
+        : tab === "folder"
+          ? doc.getElementById("imageStart")
+          : details && tab === "csv"
+            ? details
+            : target) || target;
     doc.defaultView?.scrollTo(
       0,
       top.getBoundingClientRect().top + (doc.defaultView?.scrollY || 0) - 20,
@@ -412,7 +417,7 @@ export default function Access({
         <p>
           {t(
             "சமீபத்திய கணக்குப் பதிவைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
-            "Enter the transaction below. Open or create your account book before posting.",
+            "Open your book with its password. Choose Entries to find, change or restore a transaction.",
           )}
         </p>
       )}

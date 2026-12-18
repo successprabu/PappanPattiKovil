@@ -55,6 +55,8 @@ const accounts =
       read("reports.js") +
       "\n" +
       read("voice.js") +
+      "\n" +
+      read("entries.js") +
       "\nwindow.hasChanges=()=>dirty||!!pendingVoice;",
   );
 // Account-only updates retain the deployed editor and publishing identity.

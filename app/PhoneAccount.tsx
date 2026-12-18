@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 const finance = [
+  ["entries", BookOpen, "பதிவுகள்", "Entries"],
   ["entry", BookOpen, "புதிய பதிவு", "New transaction"],
   ["directory", UsersRound, "நன்கொடையாளர்கள் மற்றும் ரசீதுகள்", "Donors & receipts"],
   ["period", ChartColumn, "நிதி அறிக்கைகள்", "Financial reports"],

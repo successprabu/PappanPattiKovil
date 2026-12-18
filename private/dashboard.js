@@ -1,13 +1,19 @@
 let activity = [],
   bills = {},
   voiceNotes = {},
-  offsets = {};
+  offsets = {},
+  deleted = {};
 let donors = [],
   receipts = [],
   editing = null;
 const serializeBook = () =>
   JSON.stringify({
-    version: Object.keys(voiceNotes).length ? 5 : 4,
+    deleted,
+    version: Object.keys(deleted).length
+      ? 6
+      : Object.keys(voiceNotes).length
+        ? 5
+        : 4,
     voiceNotes,
     activity,
     bills,
@@ -39,7 +45,7 @@ function listPeople() {
       continue;
     const tr = el("people").insertRow();
     const gifts = receipts.filter(
-      (r) => r.id === d.id && !(r.index in offsets),
+      (r) => r.id === d.id && !(r.index in offsets) && !deleted[r.index],
     );
     for (const value of [
       d.name,
@@ -152,8 +158,12 @@ function dashboard(values, money) {
     });
   }
 }
-function validateBatch(rows) {
-  const seen = new Set(ledger.map((row) => JSON.stringify(row))),
+function validateBatch(rows, skip = -1) {
+  const seen = new Set(
+      ledger
+        .filter((_, i) => i !== skip && !deleted[i])
+        .map((row) => JSON.stringify(row)),
+    ),
     errors = new Map();
   rows.forEach((row, i) => {
     const [d, a, c, m, t, n] = row;

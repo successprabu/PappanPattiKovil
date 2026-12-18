@@ -315,3 +315,45 @@ dialog::backdrop {
     display: none;
   }
 }
+#entries {
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff7e8;
+  overflow-wrap: anywhere;
+}
+.entryCard {
+  background: white;
+  border: 1px solid #edd2b0;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.entryCard strong,
+.entryCard small,
+.entryCard audio {
+  display: block;
+  max-width: 100%;
+}
+.entryCard .Income {
+  color: #156041;
+}
+.entryCard b {
+  font-size: 14px;
+}
+.entryCard button:last-child {
+  color: #77152d;
+  background: #fff4eb;
+}
+#entries #storageState {
+  font-weight: 600;
+}
+#entry,
+#entries,
+#login {
+  scroll-margin: 12px;
+}
+@media print {
+  #entries {
+    display: none;
+  }
+}

@@ -348,7 +348,7 @@ el("login").onsubmit = async (e) => {
   e.preventDefault();
   try {
     const file = el("backup").files[0],
-      saved = file && JSON.parse(await file.text());
+      saved = file ? JSON.parse(await file.text()) : readDevice();
     salt = saved ? bytes(saved.salt) : random(16);
     const material = await crypto.subtle.importKey(
       "raw",
@@ -379,7 +379,7 @@ el("login").onsubmit = async (e) => {
       donors = [];
       receipts = [];
     } else {
-      if (![3, 4, 5].includes(ledger.version)) throw Error("Unknown ledger");
+      if (![3, 4, 5, 6].includes(ledger.version)) throw Error("Unknown ledger");
       ({
         donors,
         receipts,
@@ -387,13 +387,20 @@ el("login").onsubmit = async (e) => {
         bills = {},
         voiceNotes = {},
         offsets = {},
+        deleted = {},
         ledger,
       } = ledger);
     }
+    beginBook(file);
     render();
     el("login").hidden = true;
     el("book").hidden = false;
-    el("postEntry").textContent = "Add entry • சேர்க்கவும்";
+    el("postEntry").textContent = "Save entry • சேமி";
+    if (waiting) {
+      waiting = false;
+      el("entry").requestSubmit();
+      requestAnimationFrame(() => el("entries").scrollIntoView());
+    }
   } catch {
     alert("Unable to open the account book. Check the book and password.");
   } finally {
@@ -439,7 +446,7 @@ function render() {
   const period = el("period").value,
     year = el("year").value,
     account = el("account").value;
-  const years = [...new Set(ledger.map((r) => financialYear(r[0])))].sort(
+  const years = [...new Set(activeRows().map((r) => financialYear(r[0])))].sort(
     (a, b) => b - a,
   );
   el("year").replaceChildren(
@@ -453,7 +460,7 @@ function render() {
     expense = 0;
   visible = [];
   el("rows").replaceChildren();
-  for (const row of [...ledger].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (const row of activeRows().sort((a, b) => a[0].localeCompare(b[0]))) {
     const fy = financialYear(row[0]);
     if (
       (account !== "All accounts" && row[1] !== account) ||
@@ -492,6 +499,8 @@ function render() {
     " • " +
     visible.length +
     " entries";
+  listEntries();
+  if (dirty) storeDevice();
   dashboard(
     { opening, income, expense, closing: opening + income - expense },
     money,
@@ -525,9 +534,10 @@ function add(batch, review = false, donor = null, imported = false) {
     el("entry").reset();
     clearVoice();
     todayForEntry();
+    showList();
   }
 }
-window.addEventListener("load", todayForEntry);
+window.addEventListener("load", () => todayForEntry());
 el("rekey").onsubmit = async (e) => {
   e.preventDefault();
   const value = el("newBookPass").value;
@@ -553,6 +563,7 @@ el("rekey").onsubmit = async (e) => {
     salt = fresh;
     key = next;
     await el("save").onclick();
+    storeDevice();
     el("rekey").reset();
     el("keyStatus").textContent =
       "Keep the new backup. Earlier backups still use the old password.";
@@ -566,6 +577,7 @@ el("entry").onsubmit = (e) => {
   e.preventDefault();
   if (el("postEntry").disabled) return;
   if (el("book").hidden) {
+    waiting = true;
     el("login").scrollIntoView();
     el("password").focus();
     return;
@@ -577,6 +589,7 @@ el("entry").onsubmit = (e) => {
     (row[4] !== "Income" || row[2].trim().toLowerCase() === "opening")
   )
     return alert("Donations require income and a non-opening category");
+  if (editIndex !== null) return updateEntry(row);
   add([row], false, donor);
 };
 el("csv").onchange = async (e) => {

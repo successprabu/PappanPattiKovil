@@ -208,6 +208,7 @@
 </details>
 <h2>Private ledger • வரவு செலவு</h2>
 <form id="entry">
+  <button hidden type="button" id="cancelEdit">Cancel edit</button>
   <h3>New transaction • வரவு செலவு</h3>
   <div id="voicePanel">
     <label
@@ -271,26 +272,52 @@
   </div>
   <small>Select a donor to create a numbered receipt for new income.</small
   ><br />
-  <button id="postEntry" type="submit">
-    Open book to add • புத்தகத்தைத் திறக்கவும்
-  </button>
+  <button id="postEntry" type="submit">Save entry • சேமி</button>
 </form>
 <form id="login">
-  Open your latest backup or leave the file empty and set a password for a new
-  book.<br />
-  <input id="backup" type="file" accept=".vault" /><input
+  <h3>Open account book • கணக்குப் புத்தகம்</h3>
+  <label
+    >Account book
+    <select id="books">
+      <option value="">Create a new book • புதிய கணக்கு</option>
+    </select></label
+  >
+  <details id="restoreBook">
+    <summary>Open a downloaded backup • காப்புப் பிரதி</summary>
+    Choose your saved account book, then enter its password.<br />
+    <input id="backup" type="file" accept=".vault" />
+  </details>
+  <input
     type="password"
     required
     minlength="12"
     id="password"
-    placeholder="Password (at least 12 characters)"
-  /><button>Unlock / Create</button>
+    placeholder="Book password (12+ characters)"
+  /><button>Open / Create book</button>
 </form>
 <div id="book" hidden>
-  <p>
-    Save a backup after each change. Unsaved entries will be lost when you leave
-    or sign out. Keep your password safe.
-  </p>
+  <div id="entries">
+    <h3>Entries • பதிவுகள்</h3>
+    <button id="startEntry">+ New transaction • புதிய பதிவு</button>
+    <button id="save">Download backup</button><button id="lock">Lock</button>
+    <p id="storageState" role="status">
+      Keep a separate backup before changing devices or clearing browser data.
+    </p>
+    <input
+      type="search"
+      id="searchEntry"
+      placeholder="Search entries • தேடுக"
+    />
+    <select id="entryFilter">
+      <option value="">All entries</option>
+      <option>Income</option>
+      <option>Expense</option>
+      <option>Deleted</option>
+    </select>
+    <p id="entryCount"></p>
+    <div id="entryList"></div>
+    <button id="moreEntries" hidden>Show more</button>
+  </div>
   <details>
     <summary>Change book password • கடவுச்சொல் மாற்றம்</summary>
     <form id="rekey">
@@ -309,7 +336,7 @@
       <p id="keyStatus" role="status"></p>
     </form>
   </details>
-  <button id="save">Save backup</button><button id="lock">Lock</button>
+
   <details id="directory">
     <summary>Donors • நன்கொடையாளர்கள்</summary>
     <form id="person">
@@ -437,4 +464,5 @@
 <script src="dashboard.js"></script>
 <script src="reports.js"></script>
 <script src="voice.js"></script>
+<script src="entries.js"></script>
 <script src="photos.js"></script>

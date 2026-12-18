@@ -11,7 +11,7 @@ function checkBalances(rows, errors) {
     let ok = !errors.size && !!rows.length;
     let message = "";
     if (ok) {
-      for (const row of ledger.concat(rows)) {
+      for (const row of activeRows().concat(rows)) {
         if (row[0] <= end)
           totals[Number(row[1] === "Bank")] +=
             cents(row) * (row[4] === "Income" ? 1 : -1);
@@ -86,7 +86,8 @@ function reverse(index) {
       (index + 1) +
       " on its original date? Enter a reason. This also voids any related receipt.",
   )?.trim();
-  if (!reason || index in offsets) return;
+  if (!reason || index in offsets || deleted[index] || editIndex === index)
+    return;
   const row = ledger[index].slice();
   row[3] = "Reversal #" + (index + 1) + " — " + reason;
   row[4] = row[4] === "Income" ? "Expense" : "Income";
