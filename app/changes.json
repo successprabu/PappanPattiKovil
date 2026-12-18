@@ -2,8 +2,8 @@
   [
     "உங்கள் பணிகள்",
     "Your workspace",
-    "நிர்வாகி அனைத்துக் கருவிகளையும், ஆசிரியர் தளப் பணிகளையும், பொருளாளர் கணக்குகளையும் அணுகலாம். சுயவிவரத்தில் இந்தச் சாதனத்திற்கான பெயரைச் சேமிக்கலாம். மாற்றங்களை ஏற்றுமதி செய்த பின் வெளியேறு என்பதைத் தேர்ந்தெடுக்கவும்.",
-    "Choose a menu after login. Administrators see all tools. Editors manage content and photos. Treasurers manage accounts and reports. Profile saves a display name on this device. Export changes before signing out, refreshing or leaving this page. Sign out closes both tools."
+    "மேலே உள்ள கணக்கு பொத்தானால் உங்கள் பணிகளுக்குத் திரும்பலாம். ஒரு மணி நேரம் பயன்படுத்தாவிட்டால் தானாக வெளியேறுவீர்கள். பக்கத்தைப் புதுப்பிக்கும் முன்பும் வெளியேறும் முன்பும் மாற்றங்களைச் சேமிக்கவும்.",
+    "Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out."
   ],
   [
     "புதிய அடிக்குறிப்பு",
@@ -32,25 +32,25 @@
   [
     "தளம் மற்றும் படங்கள்",
     "Website and gallery",
-    "தளத் தகவல் பகுதியில் இரு மொழிகளிலும் திருத்தலாம். அறிவிப்புகளில் விழா மற்றும் தேதிகளைச் சேர்க்கவும். படத்தொகுப்பில் கோப்புறையைத் தேர்ந்தெடுத்து படங்களைச் சரிபார்க்கவும். ZIP கோப்பைப் பதிவிறக்கி தளத்தின் முதன்மைக் கோப்புறையில் பிரித்தெடுக்கவும். உரை மாற்றத்திற்கு content.json கோப்பை மட்டும் பதிவேற்றவும். படங்களைத் தேர்வு செய்யும் முன் தமிழ் அல்லது ஆங்கிலத்தில் தலைப்பை உள்ளிடவும். ஒவ்வொரு படத்தின் தலைப்பையும் மாற்றலாம்.",
-    "Open Website to edit Tamil and English. Open Announcements to schedule festivals or notices. Export content.json and upload it to Hostinger. For a folder of photos choose Gallery, select the folder, review the images and export the gallery ZIP. Extract it at the website root. This replaces the previous folder album. Only publish approved images. Enter a Tamil or English title before selecting photos. Edit individual titles in the preview. Visitors can filter the gallery by title."
+    "தளத் தகவல் பகுதியில் இரு மொழிகளிலும் திருத்தலாம். அறிவிப்புகளில் விழாக்களைச் சேர்க்கலாம். படத்தொகுப்பில் தலைப்பை உள்ளிட்டு படங்களைத் தேர்ந்தெடுக்கவும். ஒவ்வொரு படத்தின் தலைப்பையும் மாற்றலாம். வெளியிடுவதற்கு முன் படங்களைச் சரிபார்த்து இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
+    "Edit temple details under Website and schedule festivals under Announcements. In Gallery, enter a title before choosing photos. Review the photos and edit individual titles. Include earlier folder photos you want to keep. Download your changes and share them with the website manager for publication."
   ],
   [
     "கோயில் கணக்குகள்",
     "Private accounts and receipts",
-    "தனிக் கணினியில் சமீபத்திய மறையாக்கப்பட்ட .vault கோப்பைத் திறக்கவும். வரவு செலவு, நன்கொடையாளர் விவரங்கள், ரசீதுகள், மாத மற்றும் நிதியாண்டு அறிக்கைகளை அங்கு பராமரிக்கலாம். பழைய குறிப்பேட்டுப் பதிவுகளின் CSV முன்னோட்டத்தையும் இருப்பையும் சரிபார்த்த பிறகே ஏற்கவும்.",
-    "Open the latest encrypted .vault in Accounts on a trusted computer using its own passphrase. Record cash and bank entries, manage donors and print numbered donation receipts. Filter charts and reports by month or April–March financial year. Preview notebook CSV rows, resolve duplicates and reconcile totals before approval. Keep two encrypted backups. Never publish the ledger, donor list or financial exports."
+    "கணக்குகளில் சமீபத்திய கணக்குப் புத்தகத்தைத் திறக்கவும். வரவு செலவுகளைப் பதிவு செய்து ரசீதுகளை அச்சிடலாம். ஒவ்வொரு மாற்றத்திற்கும் பின் நகலைச் சேமித்து பாதுகாப்பாக வைக்கவும்.",
+    "Choose Accounts and open your latest book with its own password. Record income and expenses, manage donors and print receipts. Save a backup after every change and keep two copies in private places."
   ],
   [
     "பதிவுத் திருத்தமும் அறிக்கைகளும்",
     "Corrections, migration and reports",
-    "தவறான பதிவுக்கு காரணத்துடன் எதிர்ப் பதிவு செய்யவும். ரசீது அல்லது பில் படத்தை இணைத்து மறையாக்கப்பட்ட நகலைச் சேமிக்கவும். பழைய பதிவுகளை ஏற்கும் முன் ரொக்கம், வங்கி இருப்புகளைச் சரிபார்க்கவும். மாதம் அல்லது நிதியாண்டைத் தேர்ந்தெடுத்து PDF அல்லது Excel அறிக்கையைத் தனியாகச் சேமிக்கவும்.",
-    "In the private ledger, use Reverse with a reason to offset an incorrect entry. Attach a bill and save the encrypted backup to retain files and activity history. Compare projected cash and bank balances with the notebook before approving each CSV. Select a month or financial year and account, then print to PDF or export Excel with totals, categories and ledger entries. Store exports privately."
+    "தவறான பதிவுக்கு காரணத்துடன் எதிர்ப் பதிவு செய்யவும். ரசீது அல்லது பில் படத்தை இணைத்து பாதுகாப்பான நகலைச் சேமிக்கவும். பழைய பதிவுகளை ஏற்கும் முன் ரொக்கம், வங்கி இருப்புகளைச் சரிபார்க்கவும். மாதம் அல்லது நிதியாண்டைத் தேர்ந்தெடுத்து PDF அல்லது Excel அறிக்கையைத் தனியாகச் சேமிக்கவும்.",
+    "In the private ledger, use Reverse with a reason to offset an incorrect entry. Attach a bill and save the backup to retain files and activity history. Compare projected cash and bank balances with the notebook before approving each import. Select a month or financial year and account, then print to PDF or export Excel with totals, categories and ledger entries. Store exports privately."
   ],
   [
     "கைப்பேசி பயன்பாடு",
     "Mobile access",
-    "இணையத்தளத்தைக் கைப்பேசியின் முகப்புத் திரையில் சேர்க்கலாம். இணைய இணைப்பு இல்லாதபோது சேமித்த தகவல் பழையதாக இருக்கலாம். Android சோதனை APK இணைப்பு இணையத்தளத்தின் மேல் உள்ளது. புதிய தகவல்களுக்கு இணையத்தளத்தைப் பார்க்கவும்.",
-    "Install the web app from a supported browser. Cached information may be out of date offline. The website offers a test Android APK in the menu bar. The APK includes a snapshot of public content. Check the website for newer notices. Use Print on the website to save this guide as PDF."
+    "செயலியைப் பதிவிறக்க மேலே உள்ள பொத்தானைப் பயன்படுத்தவும். புதிய அறிவிப்புகளை இணையதளத்தில் பார்க்கவும்.",
+    "Use the App button to download the Android test app. Visit the website for the latest announcements."
   ]
 ]

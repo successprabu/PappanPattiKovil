@@ -22,7 +22,9 @@ import {
 import Ornament from "./Ornament";
 import { routes, type Slug } from "./routes";
 import { Capacitor } from "@capacitor/core";
-import Access, { Utility } from "./Access";
+import Access, { Utility, type Session } from "./Access";
+import useIdleLock from "./useIdleLock";
+import { useCallback } from "react";
 import PageArt from "./PageArt";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
@@ -54,7 +56,17 @@ const indiaDay = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(
     new Date(),
   );
-export default function Site({ slug }: { slug?: Slug }) {
+export default function Site({ slug: initialSlug }: { slug?: Slug }) {
+  const [slug, show] = useState<Slug | undefined>(initialSlug);
+  const [session, setSession] = useState<Session | null>(null);
+  const signed = !!session;
+  const [expired, setExpired] = useState(false);
+  const expire = useCallback(() => {
+    setSession(null);
+    setExpired(true);
+  }, []);
+  const warning = useIdleLock(signed, expire);
+
   const index = slug ? routes.indexOf(slug) : -1;
   const [native, setNative] = useState(false);
   const url = (page?: Slug) =>
@@ -87,6 +99,57 @@ export default function Site({ slug }: { slug?: Slug }) {
       .catch(() => setAlbum([]));
   }, [slug]);
   const [photo, setPhoto] = useState(0);
+  // Keep the authenticated workspace mounted while changing public pages in this tab.
+  useEffect(() => {
+    if (!signed && initialSlug !== "login") return;
+    function visit(path: string) {
+      const page = routes.find(
+        (route) =>
+          path === "/" + route + "/" || path === "/" + route + "/index.html",
+      );
+      if (!page && path !== "/" && path !== "/index.html") return false;
+      show(page);
+      M(false);
+      setGroup("");
+      setPhoto(0);
+      window.scrollTo(0, 0);
+      return true;
+    }
+    function follow(event: MouseEvent) {
+      if (
+        (!signed && !expired) ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const a =
+        event.target instanceof Element ? event.target.closest("a") : null;
+      if (
+        !a ||
+        a.target ||
+        a.hasAttribute("download") ||
+        a.origin !== location.origin ||
+        a.hash ||
+        a.search
+      )
+        return;
+      if (!visit(a.pathname)) return;
+      event.preventDefault();
+      if (a.pathname !== location.pathname)
+        history.pushState(null, "", a.pathname);
+    }
+    const back = () => visit(location.pathname);
+    document.addEventListener("click", follow);
+    window.addEventListener("popstate", back);
+    return () => {
+      document.removeEventListener("click", follow);
+      window.removeEventListener("popstate", back);
+    };
+  }, [signed, initialSlug, expired]);
   const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
   const live = events
     .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
@@ -154,7 +217,9 @@ export default function Site({ slug }: { slug?: Slug }) {
     slug === "guide"
       ? t("தலக் கையேடு", "Temple guide")
       : slug === "login"
-        ? t("உள்நுழைய", "Login")
+        ? signed
+          ? t("என் கணக்கு", "My account")
+          : t("உள்நுழைய", "Login")
         : slug
           ? title(index)
           : "";
@@ -239,7 +304,7 @@ export default function Site({ slug }: { slug?: Slug }) {
           <Globe size={17} />
           {t("English", "தமிழ்")}
         </button>
-        <Utility lang={lang} loginUrl={url("login")} />
+        <Utility signed={signed} lang={lang} loginUrl={url("login")} />
         <button
           className="mobile"
           aria-controls="primary-nav"
@@ -251,7 +316,38 @@ export default function Site({ slug }: { slug?: Slug }) {
         </button>
       </header>
       <main>
-        {!slug ? (
+        {warning && (
+          <div className="idleWarning" role="alert">
+            {t(
+              "5 நிமிடங்களில் தானாக வெளியேறுவீர்கள். மாற்றங்களைச் சேமிக்கவும்.",
+              "You’ll be signed out in five minutes. Save your changes.",
+            )}{" "}
+            <button>{t("தொடரவும்", "Stay signed in")}</button>
+          </div>
+        )}
+        {(signed || slug === "login") && (
+          <div className="accountView" hidden={slug !== "login"}>
+            <div className="crumb">
+              <a href="/">{t("முகப்பு", "Home")}</a>
+              <ChevronRight size={16} />
+              {heading}
+            </div>
+            <div className="pageSpread">
+              <Access
+                key={expired ? "expired" : "account"}
+                lang={lang}
+                session={session}
+                expired={expired}
+                setSession={(value) => {
+                  setExpired(false);
+                  setSession(value);
+                }}
+              />
+              {!signed && <PageArt page="login" lang={lang} />}
+            </div>
+          </div>
+        )}
+        {slug === "login" ? null : !slug ? (
           <>
             <section
               key={slide}
@@ -350,157 +446,150 @@ export default function Site({ slug }: { slug?: Slug }) {
               <div
                 className={slug === "gallery" ? "galleryPage" : "pageSpread"}
               >
-                {slug === "login" ? (
-                  <Access lang={lang} />
-                ) : (
-                  <article className="landing">
-                    <h1>{heading}</h1>
-                    {index === 3 ? (
-                      <>
-                        {groups.size > 1 && (
-                          <label className="titleFilter">
-                            {t("தலைப்பு", "Title")}
-                            <select
-                              value={group}
-                              onChange={(e) => {
-                                setGroup(e.target.value);
-                                setPhoto(0);
-                              }}
-                            >
-                              <option value="">
-                                {t("அனைத்துப் படங்களும்", "All photos")} (
-                                {gallery.length})
-                              </option>
-                              {[...groups].map(([key, text]) => (
-                                <option key={key} value={key}>
-                                  {text}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
-                        <img
-                          className="largePhoto"
-                          src={current.src}
-                          alt={(label(current) || title(3)) + " " + (photo + 1)}
-                        />
-                        {label(current) && (
-                          <strong className="galleryCaption" aria-live="polite">
-                            {label(current)}
-                          </strong>
-                        )}
-                        {photos.length > 1 && (
-                          <>
-                            <div className="pager">
-                              <button
-                                aria-label={t("முந்தைய", "Previous photo")}
-                                onClick={() =>
-                                  setPhoto(
-                                    (photo + photos.length - 1) % photos.length,
-                                  )
-                                }
-                              >
-                                <ChevronLeft />
-                              </button>
-                              {photo + 1} / {photos.length}
-                              <button
-                                aria-label={t("அடுத்த", "Next photo")}
-                                onClick={() =>
-                                  setPhoto((photo + 1) % photos.length)
-                                }
-                              >
-                                <ChevronRight />
-                              </button>
-                            </div>
-                            <div className="thumbs">
-                              {photos.map(({ src }, n) => (
-                                <button
-                                  key={n}
-                                  aria-pressed={n === photo}
-                                  onClick={() => {
-                                    setPhoto(n);
-                                    document
-                                      .querySelector(".galleryPage h1")
-                                      ?.scrollIntoView({ block: "start" });
-                                  }}
-                                >
-                                  <img
-                                    loading="lazy"
-                                    src={
-                                      src.startsWith("/album/")
-                                        ? src.replace(".jpg", "-small.jpg")
-                                        : src
-                                    }
-                                    alt={
-                                      (label(photos[n]) || title(3)) +
-                                      " " +
-                                      (n + 1)
-                                    }
-                                  />
-                                  {label(photos[n]) && (
-                                    <span>{label(photos[n])}</span>
-                                  )}
-                                </button>
-                              ))}
-                            </div>
-                          </>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {index === 2 && eventList(festivals)}
-                        {index === 7 && eventList(live)}
-                        {index === 8 && eventList(specials)}
-                        {(data[items[index][0]]?.[0] ||
-                          !(
-                            (index === 2 && festivals.length) ||
-                            (index === 8 && specials.length)
-                          )) && (
-                          <div className="reading">
-                            {content(items[index][0])
-                              .split(/\n\s*\n/)
-                              .map((block, n) => {
-                                const [head, ...lines] = block.split("\n");
-                                return lines.length && head.length <= 65 ? (
-                                  <div key={n}>
-                                    <h3>{head}</h3>
-                                    <p>{lines.join("\n")}</p>
-                                  </div>
-                                ) : (
-                                  <p key={n}>{block}</p>
-                                );
-                              })}
-                          </div>
-                        )}
-                        {index === 0 && (
-                          <a className="mapLink" href={url("guide")}>
-                            {t(
-                              "முழுத் தலக் கையேடு",
-                              "Read the full temple guide",
-                            )}
-                            <ArrowRight size={18} />
-                          </a>
-                        )}
-                        {index === 4 && (
-                          <a
-                            className="mapLink"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
+                <article className="landing">
+                  <h1>{heading}</h1>
+                  {index === 3 ? (
+                    <>
+                      {groups.size > 1 && (
+                        <label className="titleFilter">
+                          {t("தலைப்பு", "Title")}
+                          <select
+                            value={group}
+                            onChange={(e) => {
+                              setGroup(e.target.value);
+                              setPhoto(0);
+                            }}
                           >
-                            <MapPin size={18} />
-                            {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
-                          </a>
-                        )}
-                        {index === 7 && data.special[0] && (
-                          <a className="mapLink" href={link(8)}>
-                            {title(8)} →
-                          </a>
-                        )}
-                      </>
-                    )}
-                  </article>
-                )}
+                            <option value="">
+                              {t("அனைத்துப் படங்களும்", "All photos")} (
+                              {gallery.length})
+                            </option>
+                            {[...groups].map(([key, text]) => (
+                              <option key={key} value={key}>
+                                {text}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      <img
+                        className="largePhoto"
+                        src={current.src}
+                        alt={(label(current) || title(3)) + " " + (photo + 1)}
+                      />
+                      {label(current) && (
+                        <strong className="galleryCaption" aria-live="polite">
+                          {label(current)}
+                        </strong>
+                      )}
+                      {photos.length > 1 && (
+                        <>
+                          <div className="pager">
+                            <button
+                              aria-label={t("முந்தைய", "Previous photo")}
+                              onClick={() =>
+                                setPhoto(
+                                  (photo + photos.length - 1) % photos.length,
+                                )
+                              }
+                            >
+                              <ChevronLeft />
+                            </button>
+                            {photo + 1} / {photos.length}
+                            <button
+                              aria-label={t("அடுத்த", "Next photo")}
+                              onClick={() =>
+                                setPhoto((photo + 1) % photos.length)
+                              }
+                            >
+                              <ChevronRight />
+                            </button>
+                          </div>
+                          <div className="thumbs">
+                            {photos.map(({ src }, n) => (
+                              <button
+                                key={n}
+                                aria-pressed={n === photo}
+                                onClick={() => {
+                                  setPhoto(n);
+                                  document
+                                    .querySelector(".galleryPage h1")
+                                    ?.scrollIntoView({ block: "start" });
+                                }}
+                              >
+                                <img
+                                  loading="lazy"
+                                  src={
+                                    src.startsWith("/album/")
+                                      ? src.replace(".jpg", "-small.jpg")
+                                      : src
+                                  }
+                                  alt={
+                                    (label(photos[n]) || title(3)) +
+                                    " " +
+                                    (n + 1)
+                                  }
+                                />
+                                {label(photos[n]) && (
+                                  <span>{label(photos[n])}</span>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {index === 2 && eventList(festivals)}
+                      {index === 7 && eventList(live)}
+                      {index === 8 && eventList(specials)}
+                      {(data[items[index][0]]?.[0] ||
+                        !(
+                          (index === 2 && festivals.length) ||
+                          (index === 8 && specials.length)
+                        )) && (
+                        <div className="reading">
+                          {content(items[index][0])
+                            .split(/\n\s*\n/)
+                            .map((block, n) => {
+                              const [head, ...lines] = block.split("\n");
+                              return lines.length && head.length <= 65 ? (
+                                <div key={n}>
+                                  <h3>{head}</h3>
+                                  <p>{lines.join("\n")}</p>
+                                </div>
+                              ) : (
+                                <p key={n}>{block}</p>
+                              );
+                            })}
+                        </div>
+                      )}
+                      {index === 0 && (
+                        <a className="mapLink" href={url("guide")}>
+                          {t("முழுத் தலக் கையேடு", "Read the full temple guide")}
+                          <ArrowRight size={18} />
+                        </a>
+                      )}
+                      {index === 4 && (
+                        <a
+                          className="mapLink"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href="https://www.google.com/maps/search/?api=1&query=Ochandamman+Temple+Pappapatti+Usilampatti+Madurai"
+                        >
+                          <MapPin size={18} />
+                          {t("வரைபடத்தில் தேடுக", "Search Google Maps")}
+                        </a>
+                      )}
+                      {index === 7 && data.special[0] && (
+                        <a className="mapLink" href={link(8)}>
+                          {title(8)} →
+                        </a>
+                      )}
+                    </>
+                  )}
+                </article>
                 {slug !== "gallery" && <PageArt page={slug} lang={lang} />}
               </div>
             )}

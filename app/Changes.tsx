@@ -13,7 +13,6 @@ export default function Changes({ lang }: { lang: number }) {
         {lang
           ? "Temple website and accounts guide"
           : "கோயில் இணையதளம் மற்றும் கணக்குகள் கையேடு"}{" "}
-        · 1.5.1
       </p>
       {notes.map(([ta, en, bodyTa, bodyEn], i) => (
         <details key={en} open={i === 0}>

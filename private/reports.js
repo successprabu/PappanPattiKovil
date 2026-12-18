@@ -58,7 +58,7 @@ function attach(index) {
       "application/pdf": "pdf",
     }[file.type];
     if (!ext || file.size > 2 * 1024 * 1024 || !file.size)
-      return alert("Choose a PDF, JPG or PNG up to 2 MiB.");
+      return alert("Choose a bill photo or document up to 2 MB.");
     const reader = new FileReader();
     reader.onload = () => {
       if (index in bills) return;

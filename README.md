@@ -45,7 +45,7 @@ After updating, run `npm ci` and restart `npm run admin`. Open http://127.0.0.1:
 
 ### Local photo ZIP
 
-Under Website editor, first load your current public content.json. Choose an archive under **Choose photos from a ZIP**. Use trusted archives containing up to 100 JPG, PNG or WebP images, 160 MiB compressed and 240 MiB expanded. The editor creates still JPEGs up to 1800 pixels on the long edge with no camera metadata. Review each preview for private information. Use + headers or + gallery to select only publishable pictures. All selected pictures become public when you upload the exported content.json. Keep this file small for phone visitors. The archive and other files stay on your device.
+Under Website editor, first load your current public content.json. Choose an archive under **Choose photos from a saved archive**. Use trusted archives containing up to 100 JPG, PNG or WebP images, 160 MiB compressed and 240 MiB expanded. The editor creates still JPEGs up to 1800 pixels on the long edge with no camera metadata. Review each preview for private information. Use + headers or + gallery to select only publishable pictures. All selected pictures become public when you upload the exported content.json. Keep this file small for phone visitors. The archive and other files stay on your device.
 
 ### Android test build
 
@@ -55,7 +55,7 @@ Use `node phase3.cjs` with the same local test servers as the smoke test. It exe
 
 ### Role login and Android download
 
-Version 1.5 opens a workspace under Login. The admin role includes the content editor and ledger, editor includes the content editor, and treasurer includes the ledger. The profile name is stored locally. The workspace closes on sign-out, reload or navigation. Export before leaving. Only trust a deployment you control. Use the standalone private tool on a trusted computer for sensitive records. Never send your ledger or passwords to the host.
+Version 1.6 opens a workspace under Login. The admin role includes the content editor and ledger, editor includes the content editor, and treasurer includes the ledger. The profile name is stored locally. Use Account to return after browsing in the same tab. The workspace stays in memory only. Reloading, closing the page, signing out or an hour of inactivity clears the session and any unsaved edits. Save before leaving. Only trust a deployment you control. Use the standalone private tool on a trusted computer for sensitive records. Never send your ledger or passwords to the host.
 
 The static site serves password-encrypted tool bundles from public/roles. It has no server-enforced identity, revocation or permissions. Publishing needs hosting access and financial records need a separate encrypted vault. On a secure computer generate new strong passwords for each role in a JSON object keyed by admin, editor and treasurer outside the repository. Run `node scripts/roles.cjs /path/to/passwords.json` after changing tools or passwords. Rebuild the site and APK and publish all three .bin files. Previous downloads still accept previous passwords. The bundles include only interface code. Do not add personal data or secrets to the source files. Use desktop Chrome or Edge for file exports and printing.
 
@@ -91,3 +91,9 @@ Run `npm run admin` on the Windows computer and open Website editor → Gallery 
 Sign in as admin or editor and open Gallery. Enter the Tamil and English titles before selecting a batch, for example திருவிழா and Festival. One language is enough. The previews let you rename individual images. For ZIP imports the current title applies when you press + gallery. The public gallery groups identical title pairs, displays the available language and offers a title selector when there is more than one group.
 
 For individual images and ZIP selections export content.json after reviewing the current content. For a folder export gallery.zip and extract it at the site root. Keep all desired folder images in the folder export because it replaces the previous album listing. Uploads are prepared locally and publishing still requires Hostinger access. Existing untitled albums remain supported.
+
+### Session and photo checks • 1.6
+
+Run `node session.cjs` with ROLE_FILE set and the public export on port 4173. Activity in either embedded tool counts. A warning appears after 55 minutes of inactivity. Expiry clears both tools, including the open ledger. A suspended browser checks the deadline on resume. The standalone local utility runs separately from the website login.
+
+Individual gallery and header uploads accept JPEG, PNG or WebP files up to 20 MB. Files over 2 MB are converted to JPEG at up to 1800 pixels on the long edge. Transparent areas in converted files become white. Animated GIFs retain their 2 MB limit. Use folder albums for larger collections to avoid loading every image on every page. Download website changes produces content.json. Download album produces gallery.zip. Review both before deployment.

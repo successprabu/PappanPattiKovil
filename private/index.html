@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8" /><meta
   name="viewport"
   content="width=device-width, initial-scale=1"
-/><title>Kovil • Local administration</title>
+/><title>Kovil • Temple office</title>
 <style>
   body {
     background: #fff9ef;
@@ -96,29 +96,28 @@
     }
   }</style
 ><link rel="stylesheet" href="dashboard.css" />
-<h1>ஒச்சாண்டம்மன் • Local administration</h1>
+<h1>ஒச்சாண்டம்மன் • Temple office</h1>
 <div id="intro">
-  Use one trusted device. Only upload the public content file. Keep all
-  financial exports private.
+  Keep financial records private. Publish only approved temple information.
 </div>
 <details>
   <summary>Website editor • பொது தகவல்கள்</summary>
   <p>
-    Load the current public content.json before editing. Images are appended.
-    The special text below is permanent until cleared.
+    Review the current information or choose a saved copy. Special notices stay
+    visible until you clear them.
   </p>
   <input type="file" id="source" accept=".json" />
   <h3>Scheduled updates • நிகழ்வுகள்</h3>
   <p>
-    Use India dates, including the final day. Upcoming festivals display
-    immediately. Scheduled text is public in the file even before its display
-    date.
+    Use local dates, including the final day. Upcoming festivals appear
+    immediately. Only enter information approved for public viewing.
   </p>
   <div id="events"></div>
   <button id="newEvent">+ Add festival or announcement</button>
-  <h3>Standing information</h3>
+  <h3>Temple information</h3>
   <div id="fields"></div>
   <h3>Photos</h3>
+  <p>Choose photos up to 20 MB each. Animated GIFs can be up to 2 MB.</p>
   <label
     >Header images<input
       type="file"
@@ -151,46 +150,41 @@
   <fieldset>
     <legend>Gallery folder • படத்தொகுப்பு</legend>
     <p>
-      Choose a folder including subfolders. Review the selected photos before
-      publishing. The ZIP replaces the folder album and keeps the content.json
-      gallery.
+      Choose a folder and review the photos. Include any earlier folder photos
+      you want to keep.
     </p>
     <input id="folder" type="file" webkitdirectory multiple />
     <p id="folderStatus" role="status"></p>
     <div id="albumPreview"></div>
-    <button id="albumExport" disabled>Export gallery ZIP</button>
-    <p>
-      Extract the ZIP at the website root. Photos become public. Remove obsolete
-      files from the hosted album folder separately.
-    </p>
+    <button id="albumExport" disabled>Download album</button>
+    <p>Share the album with the website manager for publication.</p>
   </fieldset>
   <fieldset>
-    <legend>Choose photos from a ZIP</legend>
+    <legend>Choose photos from a saved archive</legend>
     <input type="file" id="archive" accept=".zip" />
     <p role="status" id="progress"></p>
     <div id="choices"></div>
   </fieldset>
   <div id="media"></div>
-  <button id="publish">Export public content.json</button>
+  <button id="publish">Download website changes</button>
 </details>
 <h2>Private ledger • வரவு செலவு</h2>
 <form id="login">
-  Open a saved .vault file or leave empty for a new ledger.<br />
+  Choose your saved account book. Leave this blank only to start a new one.<br />
   <input id="backup" type="file" accept=".vault" /><input
     type="password"
     required
     minlength="12"
     id="password"
-    placeholder="Passphrase (12+ chars)"
+    placeholder="Password (at least 12 characters)"
   /><button>Unlock / Create</button>
 </form>
 <div id="book" hidden>
   <p>
-    In memory only. Download a new encrypted backup after every change. Lost
-    passwords cannot be recovered.
+    Save a backup after each change. Unsaved entries will be lost when you leave
+    or sign out. Keep your password safe.
   </p>
-  <button id="save">Save encrypted backup</button
-  ><button id="lock">Lock</button>
+  <button id="save">Save backup</button><button id="lock">Lock</button>
   <details id="directory">
     <summary>Donors • நன்கொடையாளர்கள்</summary>
     <form id="person">
@@ -249,10 +243,9 @@
     /><button>Add entry</button>
   </form>
   <details>
-    <summary>Notebook import • CSV</summary>
-    UTF-8, one row per entry. Use YYYY-MM-DD, Cash or Bank, Income or Expense.
-    Exact duplicates rejected.<br /><button id="template">
-      Download template</button
+    <summary>Import notebook entries</summary>
+    Use the template below. Enter one transaction on each row. Check for
+    duplicates.<br /><button id="template">Download template</button
     ><input type="file" id="csv" accept=".csv" />
   </details>
   <div id="review" hidden>
@@ -314,7 +307,7 @@
     </table>
   </section>
   <button id="excel">Download Excel</button
-  ><button id="report">Export filtered CSV</button
+  ><button id="report">Download entries</button
   ><button onclick="print()">Print / PDF</button>
   <section>
     <table>

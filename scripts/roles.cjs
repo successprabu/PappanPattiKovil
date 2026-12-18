@@ -38,7 +38,7 @@ const editor =
         )
         .replace(
           ".then(editor);",
-          '.then(editor).catch(()=>alert("Load content.json before editing."));',
+          '.then(editor).catch(()=>alert("Please open a saved copy of the website information first."));',
         ) +
       part(dash, "function node(", "function listPeople(") +
       read("photos.js"),

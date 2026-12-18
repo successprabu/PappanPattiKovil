@@ -3,7 +3,7 @@ import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 
-type Session = { user: string; editor?: string; accounts?: string };
+export type Session = { user: string; editor?: string; accounts?: string };
 async function unlock(user: string, password: string): Promise<Session> {
   if (!["admin", "editor", "treasurer"].includes(user)) throw Error();
   const response = await fetch("/roles/" + user + ".bin", {
@@ -39,9 +39,19 @@ async function unlock(user: string, password: string): Promise<Session> {
   if (session.user !== user) throw Error();
   return session;
 }
-export default function Access({ lang }: { lang: number }) {
+export default function Access({
+  lang,
+  session,
+  setSession,
+  expired,
+}: {
+  lang: number;
+  session: Session | null;
+  setSession: (value: Session | null) => void;
+  expired: boolean;
+}) {
   const t = (ta: string, en: string) => (lang ? en : ta);
-  const [session, setSession] = useState<Session | null>(null);
+
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const [tab, setTab] = useState("profile"),
@@ -191,6 +201,14 @@ export default function Access({ lang }: { lang: number }) {
               autoComplete="current-password"
             />
           </label>
+          {expired && !message && (
+            <p role="status">
+              {t(
+                "ஒரு மணி நேரம் பயன்படுத்தாததால் மீண்டும் உள்நுழையவும்.",
+                "You were signed out after an hour of inactivity. Please sign in again.",
+              )}
+            </p>
+          )}
           {message && <p role="alert">{message}</p>}
           <button className="primary" disabled={busy}>
             {busy ? "…" : t("உள்நுழைய", "Login")}
@@ -227,7 +245,7 @@ export default function Access({ lang }: { lang: number }) {
                     )
                   : t(
                       "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
-                      "Export any changes first. Sign out now?",
+                      "Have you saved your changes? Sign out now?",
                     ),
               )
             )
@@ -306,16 +324,16 @@ export default function Access({ lang }: { lang: number }) {
       {editing && (
         <p>
           {t(
-            "மாற்றிய கோப்புகளைப் பதிவிறக்கி ஹோஸ்டிங்கில் பதிவேற்றவும்.",
-            "Export your changes and upload the public files to Hostinger.",
+            "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
+            "Save your changes and give them to the website manager for publication.",
           )}
         </p>
       )}
       {ledger && (
         <p>
           {t(
-            "சமீபத்திய .vault கோப்பைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
-            "Open your latest .vault with its separate passphrase. Leave the file blank only for a new ledger. Save an encrypted backup before leaving.",
+            "சமீபத்திய கணக்குப் பதிவைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
+            "Open your latest account book with its own password. Save a backup before leaving.",
           )}
         </p>
       )}
@@ -344,31 +362,36 @@ export default function Access({ lang }: { lang: number }) {
 export function Utility({
   lang,
   loginUrl,
+  signed,
 }: {
   lang: number;
   loginUrl: string;
+  signed: boolean;
 }) {
   const t = (ta: string, en: string) => (lang ? en : ta);
   const [native, setNative] = useState(false);
   useEffect(() => setNative(Capacitor.isNativePlatform()), []);
+  const accountLabel = signed ? t("கணக்கு", "Account") : t("உள்நுழைய", "Login");
   return (
     <div className="utility">
-      <a
-        href={loginUrl}
-        aria-label={t("உள்நுழைய", "Login")}
-        title={t("உள்நுழைய", "Login")}
-      >
-        <LogIn size={18} />
-        <span>{t("உள்நுழைய", "Login")}</span>
+      <a href={loginUrl} aria-label={accountLabel} title={accountLabel}>
+        {signed ? <UserRound size={18} /> : <LogIn size={18} />}
+        <span>{accountLabel}</span>
       </a>
       {!native && (
         <a
           href="/downloads/Ochandamman-test.apk"
           download
-          aria-label={t("ஆண்ட்ராய்டு APK (சோதனை)", "Download Android APK (test)")}
-          title={t("ஆண்ட்ராய்டு APK (சோதனை)", "Download Android APK (test)")}
+          aria-label={t(
+            "ஆண்ட்ராய்டு செயலியைப் பதிவிறக்கவும் (சோதனை)",
+            "Download Android app (test)",
+          )}
+          title={t(
+            "ஆண்ட்ராய்டு செயலியைப் பதிவிறக்கவும் (சோதனை)",
+            "Download Android app (test)",
+          )}
         >
-          <Download size={17} /> APK
+          <Download size={17} /> App
         </a>
       )}
     </div>

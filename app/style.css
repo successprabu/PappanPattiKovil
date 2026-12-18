@@ -1240,7 +1240,7 @@ header .language {
   }
 }
 @media print {
-  body:has(.changes)
+  body:has(.accountView:not([hidden]) .changes)
     :is(
       header,
       footer,
@@ -1253,8 +1253,8 @@ header .language {
     ) {
     display: none !important;
   }
-  body:has(.changes),
-  main:has(.changes) .pageSpread,
+  body:has(.accountView:not([hidden]) .changes),
+  main:has(.accountView:not([hidden]) .changes) .pageSpread,
   .access:has(.changes) {
     display: block;
     background: white;
@@ -1419,4 +1419,24 @@ header .language {
   padding: 10px;
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+.idleWarning {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: 94vw;
+  width: max-content;
+  padding: 16px;
+  background: #68162a;
+  color: #fff9ed;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px #38140855;
+}
+.idleWarning button {
+  padding: 8px;
+  background: #ffdf99;
+  color: #68162a;
+  border-radius: 8px;
 }

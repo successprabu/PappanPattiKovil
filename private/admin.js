@@ -83,20 +83,33 @@ for (const k of Object.keys(images))
     el("publish").disabled = true;
     try {
       for (const file of el(k).files) {
-        if (
-          !/^image\/(jpeg|png|gif|webp)$/.test(file.type) ||
-          file.size > 2000000
-        ) {
-          alert("Use JPG, PNG, WebP or GIF up to 2 MB each");
+        const animated = file.type === "image/gif";
+        if (!/^image\/(jpeg|png|gif|webp)$/.test(file.type) || !file.size) {
+          alert("Please choose a photo or an animated GIF.");
           continue;
         }
-        const src = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = () => resolve(r.result);
-          r.onerror = reject;
-          r.readAsDataURL(file);
-        });
-        images[k].push(k === "gallery" ? { src, ...title } : src);
+        if (file.size > (animated ? 2000000 : 20000000)) {
+          alert(
+            animated
+              ? "Choose a GIF up to 2 MB."
+              : "Choose a photo up to 20 MB.",
+          );
+          continue;
+        }
+        try {
+          const src =
+            file.size > 2000000
+              ? await photoURL(await file.arrayBuffer())
+              : await new Promise((resolve, reject) => {
+                  const reader = new FileReader();
+                  reader.onload = () => resolve(reader.result);
+                  reader.onerror = reject;
+                  reader.readAsDataURL(file);
+                });
+          images[k].push(k === "gallery" ? { src, ...title } : src);
+        } catch {
+          alert("This photo could not be opened. Please choose another.");
+        }
       }
     } finally {
       el(k).value = "";
@@ -116,7 +129,12 @@ function editor(data) {
   el("fields").replaceChildren();
   for (const key of keys) {
     let group = document.createElement("div");
-    group.textContent = key;
+    group.textContent =
+      {
+        notice: "Announcement",
+        special: "Special notice",
+        pooja: "Pooja times",
+      }[key] || key[0].toUpperCase() + key.slice(1);
     for (let i = 0; i < 2; i++) {
       let field = document.createElement("textarea");
       field.placeholder = i ? "English" : "தமிழ்";
@@ -146,7 +164,7 @@ el("source").onchange = async (e) => {
   try {
     editor(JSON.parse(await e.target.files[0].text()));
   } catch {
-    alert("Invalid file");
+    alert("Please choose a saved copy of the website information.");
   }
 };
 fetch("content.json")
@@ -240,7 +258,7 @@ el("login").onsubmit = async (e) => {
     el("login").hidden = true;
     el("book").hidden = false;
   } catch {
-    alert("Cannot open ledger. Check file and passphrase.");
+    alert("Unable to open the account book. Check the book and password.");
   } finally {
     el("password").value = "";
   }
@@ -388,7 +406,7 @@ el("csv").onchange = async (e) => {
     result.errors.length ||
     result.data.shift()?.join(",") !== columns.join(",")
   )
-    return alert("Check CSV template");
+    return alert("Please use the notebook template.");
   add(result.data, true);
 };
 function csv(rows) {

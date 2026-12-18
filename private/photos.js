@@ -23,7 +23,8 @@ el("archive").onchange = async (e) => {
   grid.replaceChildren();
   e.target.disabled = true;
   try {
-    if (file.size > 160 * 1024 ** 2) throw Error("Use a ZIP below 160 MiB.");
+    if (file.size > 160 * 1024 ** 2)
+      throw Error("Choose a smaller collection of photos.");
     status.textContent = "Reading archive…";
     let total = 0,
       count = 0;
@@ -37,9 +38,7 @@ el("archive").onchange = async (e) => {
           total > 240 * 1024 ** 2 ||
           f.originalSize > 32 * 1024 ** 2
         )
-          throw Error(
-            "Split into smaller archives of up to 100 photos and 240 MiB expanded.",
-          );
+          throw Error("Choose a smaller collection with up to 100 photos.");
         return true;
       },
     });
@@ -68,11 +67,13 @@ el("archive").onchange = async (e) => {
     }
     status.textContent =
       loaded +
-      " photos ready. Choose public photos, then export content.json. " +
+      " photos ready. Select the photos you want and download your changes. " +
       (count - loaded) +
       " skipped.";
   } catch (error) {
-    status.textContent = error.message;
+    status.textContent = error.message?.startsWith("Choose a smaller")
+      ? error.message
+      : "Unable to open the collection. Try another one.";
   } finally {
     e.target.value = "";
     e.target.disabled = false;
