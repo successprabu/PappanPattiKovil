@@ -253,32 +253,70 @@
     </section>
   </details>
   <form id="entry">
-    <h3>New transaction</h3>
-    <label
-      >Donation
-      <select id="donor">
-        <option value="">Regular entry</option>
-      </select></label
-    ><small>Select a donor to create a numbered receipt for new income.</small
+    <h3>New transaction • வரவு செலவு</h3>
+    <div id="voicePanel">
+      <label
+        >Voice • குரல்
+        <select id="speechLang">
+          <option value="ta-IN">தமிழ்</option>
+          <option value="en-IN">English</option>
+        </select></label
+      >
+      <p id="speechTip"></p>
+      <button type="button" id="dictate"></button>
+      <button type="button" id="recordNote"></button>
+      <p id="voiceStatus" role="status"></p>
+      <div id="voicePreview" hidden>
+        <audio controls id="voiceAudio"></audio
+        ><button type="button" id="discardNote"></button>
+      </div>
+    </div>
+    <div class="transactionFields">
+      <label
+        >Type • வகை<select name="type">
+          <option value="Income">Income • வரவு</option>
+          <option value="Expense">Expense • செலவு</option>
+        </select></label
+      >
+      <label
+        >Amount • தொகை ₹<input
+          type="number"
+          required
+          min=".01"
+          step=".01"
+          name="amount"
+          placeholder="0.00"
+      /></label>
+      <label>Date • தேதி<input type="date" required name="date" /></label>
+      <label
+        >Account • கணக்கு<select name="account">
+          <option value="Cash">Cash • ரொக்கம்</option>
+          <option value="Bank">Bank • வங்கி</option>
+        </select></label
+      >
+      <label
+        >Category • பிரிவு<input
+          required
+          name="category"
+          placeholder="Flowers / பூக்கள்"
+      /></label>
+      <label
+        >Donor • நன்கொடையாளர்<select id="donor">
+          <option value="">Regular entry</option>
+        </select></label
+      >
+      <label class="entryDescription"
+        >Description • விவரம்<textarea
+          required
+          rows="2"
+          name="description"
+          placeholder="Description / page"
+        ></textarea>
+      </label>
+    </div>
+    <small>Select a donor to create a numbered receipt for new income.</small
     ><br />
-    <input type="date" required name="date" /><select name="account">
-      <option>Cash</option>
-      <option>Bank</option></select
-    ><input required name="category" placeholder="Category" /><input
-      required
-      name="description"
-      placeholder="Description / page"
-    /><select name="type">
-      <option>Income</option>
-      <option>Expense</option></select
-    ><input
-      type="number"
-      required
-      min=".01"
-      step=".01"
-      name="amount"
-      placeholder="INR"
-    /><button>Add entry</button>
+    <button id="postEntry" type="submit">Add entry • சேர்க்கவும்</button>
   </form>
   <details>
     <summary>Import notebook entries</summary>
@@ -376,4 +414,5 @@
 <script src="admin.js"></script>
 <script src="dashboard.js"></script>
 <script src="reports.js"></script>
+<script src="voice.js"></script>
 <script src="photos.js"></script>

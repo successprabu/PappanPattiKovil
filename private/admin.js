@@ -379,12 +379,13 @@ el("login").onsubmit = async (e) => {
       donors = [];
       receipts = [];
     } else {
-      if (![3, 4].includes(ledger.version)) throw Error("Unknown ledger");
+      if (![3, 4, 5].includes(ledger.version)) throw Error("Unknown ledger");
       ({
         donors,
         receipts,
         activity = [],
         bills = {},
+        voiceNotes = {},
         offsets = {},
         ledger,
       } = ledger);
@@ -392,6 +393,7 @@ el("login").onsubmit = async (e) => {
     render();
     el("login").hidden = true;
     el("book").hidden = false;
+    todayForEntry();
   } catch {
     alert("Unable to open the account book. Check the book and password.");
   } finally {
@@ -515,14 +517,20 @@ function add(batch, review = false, donor = null, imported = false) {
       " to #" +
       (ledger.length + batch.length),
   );
+  if (!imported && pendingVoice) voiceNotes[ledger.length] = pendingVoice;
   ledger = ledger.concat(batch);
   dirty = true;
   render();
-  el("entry").reset();
+  if (!imported) {
+    el("entry").reset();
+    clearVoice();
+    todayForEntry();
+  }
 }
 el("entry").onsubmit = (e) => {
   e.preventDefault();
-  const row = [...new FormData(e.target).values()];
+  if (el("postEntry").disabled) return;
+  const row = columns.map((name) => e.target.elements.namedItem(name).value);
   const donor = donors.find((d) => d.id === el("donor").value);
   if (
     donor &&

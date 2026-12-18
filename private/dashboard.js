@@ -1,12 +1,14 @@
 let activity = [],
   bills = {},
+  voiceNotes = {},
   offsets = {};
 let donors = [],
   receipts = [],
   editing = null;
 const serializeBook = () =>
   JSON.stringify({
-    version: 4,
+    version: Object.keys(voiceNotes).length ? 5 : 4,
+    voiceNotes,
     activity,
     bills,
     offsets,

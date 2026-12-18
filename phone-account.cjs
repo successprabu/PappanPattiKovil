@@ -87,7 +87,7 @@ const { chromium } = require("playwright"),
           amount: "50",
         }))
           await frame.locator('#entry [name="' + field + '"]').fill(value);
-        await frame.locator("#entry button").click();
+        await frame.locator("#postEntry").click();
         await frame.locator("#rows tr").first().waitFor();
       }
       await p.goBack();

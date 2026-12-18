@@ -121,6 +121,7 @@ function financialReport(values) {
     const td = tr.insertCell();
     td.className = "tools";
     if (!link) action(td, "Reverse", () => reverse(index));
+    if (voiceNotes[index]) addVoicePlayer(td, voiceNotes[index]);
     const bill = bills[index];
     if (bill)
       action(td, "Bill", () =>

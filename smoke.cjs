@@ -40,7 +40,7 @@ const assert = require("assert");
       amount: "123.45",
     }))
       await p.fill("[name=" + name + "]", value);
-    await p.click("#entry button");
+    await p.click("#postEntry");
     const pending = p.waitForEvent("download");
     await p.click("#save");
     const file = await (await pending).path();

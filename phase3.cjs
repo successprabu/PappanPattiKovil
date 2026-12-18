@@ -59,7 +59,7 @@ const assert = require("assert");
     await p.fill("#entry [name=date]", "2025-04-12");
     await p.fill("#entry [name=description]", "Page 1");
     await p.fill("#entry [name=amount]", "25.50");
-    await p.click("#entry button");
+    await p.click("#postEntry");
     await p.click("#people button");
     await p.fill("#personName", "New name");
     await p.click("#person button");

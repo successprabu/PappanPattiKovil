@@ -9,7 +9,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 ## Publishing
 
 1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user must be able to create and write public_html/published/. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
-2. For an existing installation, extract releases/Hostinger-upgrade-1.9.1.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
+2. For an existing installation, extract releases/Hostinger-upgrade-1.10.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
 3. Sign in as admin. Edit both languages in Website or schedule events in Announcements. Open Gallery and choose a page. Home supports replacement, reordering and multiple photos. Removing all Home photos restores the original artwork. Choose Gallery for titled public albums. Obtain permission and remove location metadata before uploading.
 4. Choose Save & publish once for all changes. Check for confirmation and open a private browser window. Active visitors refresh within 30 seconds while online. The updated Android app reads the same site. The editor role can prepare a copy for the admin. Download a copy is optional and references uploaded images. Back up the whole published/ folder to preserve them. Removing an image removes it from display but its previous URL can still work. Delete unused files separately if necessary.
 5. Signed submissions use an encrypted admin key and the deployed roles/admin.pem public key. The host rejects unsigned writes and stale revisions. If a save conflicts, reopen and reapply edits to the latest version. Keep passwords strong and rotate any test credentials before public launch. Anyone with the admin password can publish.
@@ -115,3 +115,11 @@ On Hostinger the administrator publishes directly from the signed-in editor. Sta
 [Gallery previews and controls](docs/gallery/README.md)
 
 Run `node gallery-view.cjs` with the exported site on port 4173. It checks slideshow playback, keyboard and touch controls, full-screen viewing, title filters, reduced motion and mobile spacing. The test uses local sample photos.
+
+## Income and expense voice entry • 1.10
+
+Admin and Treasurer can open Accounts, unlock the book, and use the [transaction form](docs/voice-entry.png). Choose Tamil or English beside Voice. Dictate a single transaction with the type, amount, account and category. Review every field before Add entry. The date defaults to today in India. If the device returns an amount in words or several numbers, enter the amount manually. If speech recognition is unavailable, type or use keyboard dictation.
+
+Dictation uses browser or Android speech recognition. The device may process speech online. Record message is a separate local microphone action. It accepts up to 30 seconds per message, 1 MiB per recording and approximately 10 MiB total per book. Listen to the preview and remove it if necessary. After Add entry, save the encrypted backup. Audio is excluded from spreadsheets, receipts and public content. Keep the original book when upgrading. Books with audio require version 1.10 or later. Playback support depends on the recording format and browser.
+
+For testing serve out/ at 127.0.0.1 port 4173 and run `node voice-entry.cjs` with ROLE_FILE set. The test uses simulated transcripts and a synthetic microphone. Account-only updates can use `node scripts/roles.cjs /path/to/passwords.json --accounts-only` with the existing role passwords to preserve the deployed publishing key and editor.

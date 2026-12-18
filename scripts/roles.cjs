@@ -53,8 +53,12 @@ const accounts =
       dash +
       "\n" +
       read("reports.js") +
-      "\nwindow.hasChanges=()=>dirty;",
+      "\n" +
+      read("voice.js") +
+      "\nwindow.hasChanges=()=>dirty||!!pendingVoice;",
   );
+// Account-only updates retain the deployed editor and publishing identity.
+const accountsOnly = process.argv.includes("--accounts-only");
 // Each release of the role files rotates the signing pair. Deploy admin.pem and admin.bin together.
 const pair = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
 const pem = pair.publicKey.export({ type: "spki", format: "pem" });
@@ -75,6 +79,25 @@ for (const [user, tools] of Object.entries({
   const password = passwords[user];
   if (typeof password !== "string" || password.length < 16)
     throw Error("Use a strong password for " + user);
+  if (accountsOnly) {
+    if (user === "editor") continue;
+    const old = fs.readFileSync("public/roles/" + user + ".bin");
+    const decipher = crypto.createDecipheriv(
+      "aes-256-gcm",
+      crypto.pbkdf2Sync(password, old.subarray(0, 16), 600000, 32, "sha256"),
+      old.subarray(16, 28),
+    );
+    decipher.setAuthTag(old.subarray(-16));
+    const existing = JSON.parse(
+      Buffer.concat([decipher.update(old.subarray(28, -16)), decipher.final()]),
+    );
+    if (existing.user !== user || !existing.accounts)
+      throw Error("Unexpected role");
+    if (user === "admin") {
+      if (!existing.editor) throw Error("Missing editor");
+      tools.editor = existing.editor;
+    }
+  }
   const salt = crypto.randomBytes(16),
     iv = crypto.randomBytes(12);
   const key = crypto.pbkdf2Sync(password, salt, 600000, 32, "sha256");
@@ -86,4 +109,4 @@ for (const [user, tools] of Object.entries({
   );
 }
 
-fs.writeFileSync("public/roles/admin.pem", pem);
+if (!accountsOnly) fs.writeFileSync("public/roles/admin.pem", pem);

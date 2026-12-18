@@ -6,12 +6,6 @@
     "Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out."
   ],
   [
-    "புதிய அடிக்குறிப்பு",
-    "Updated footer",
-    "ஒவ்வொரு பக்கத்தின் கீழும் எட்டு இணைப்புகள் இரண்டு பிரிவுகளில் உள்ளன. தங்க நிறத்தில் தற்போதைய பக்கம் குறிக்கப்பட்டுள்ளது. மேலே செல்ல அம்புக்குறியை அழுத்தவும். MySuccessAI.in இணைப்பும் இங்கே உள்ளது.",
-    "Every page now ends with eight links grouped under Plan your visit and Explore the temple. Gold highlights the current link. The up arrow returns to the top. The MySuccessAI.in credit remains below the menu."
-  ],
-  [
     "மொழியும் வழிசெலுத்தலும்",
     "Language and navigation",
     "முதலில் தமிழில் தளம் திறக்கும். English பொத்தானால் மொழியை மாற்றலாம். உங்கள் தேர்வை உலாவி நினைவில் வைக்கும். மேல்பட்டி திரையில் நிலைத்திருக்கும். ஒவ்வொரு பக்கத்தின் இணைய முகவரியையும் பகிரலாம்.",
@@ -40,6 +34,12 @@
     "Private accounts and receipts",
     "கணக்குகளில் சமீபத்திய கணக்குப் புத்தகத்தைத் திறக்கவும். வரவு செலவுகளைப் பதிவு செய்து ரசீதுகளை அச்சிடலாம். ஒவ்வொரு மாற்றத்திற்கும் பின் நகலைச் சேமித்து பாதுகாப்பாக வைக்கவும்.",
     "Choose Accounts and open your latest book with its own password. Record income and expenses, manage donors and print receipts. Save a backup after every change and keep two copies in private places."
+  ],
+  [
+    "குரல் மூலம் வரவு செலவு",
+    "Voice entry and messages",
+    "கணக்குப் புத்தகத்தைத் திறந்து புதிய பதிவில் மொழியைத் தேர்ந்தெடுக்கவும். ‘செலவு 500 ரூபாய் ரொக்கம் பூக்கள்’ என்று சொல்லவும். தொகை, வகை, தேதி, விவரங்களைச் சரிபார்த்து பதிவைச் சேர்க்கவும். குரல் செய்தியைத் தனியாகப் பதிவு செய்து கேட்கலாம். பதிவைச் சேர்த்த பிறகு காப்புப் பிரதியைச் சேமிக்கவும்.",
+    "Unlock Accounts and choose the language in New transaction. Tap Dictate and say “Expense 500 rupees cash flowers”. Check the type, amount, account, date and details before choosing Add entry. To keep audio, use Record message separately. Listen or remove it before adding the entry, then save the encrypted backup."
   ],
   [
     "பதிவுத் திருத்தமும் அறிக்கைகளும்",

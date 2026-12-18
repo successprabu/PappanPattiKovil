@@ -2,7 +2,10 @@ import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
 import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
+const speech = registerPlugin<{
+  listen(options: { language: string }): Promise<{ text: string }>;
+}>("LedgerSpeech");
 
 export type Session = { user: string; editor?: string; accounts?: string };
 async function unlock(user: string, password: string): Promise<Session> {
@@ -416,7 +419,18 @@ export default function Access({
           hidden={!ledger}
           ref={accounts}
           srcDoc={session.accounts}
-          onLoad={() => ledger && focusTool()}
+          allow="microphone 'self'"
+          onLoad={() => {
+            const frame = accounts.current?.contentWindow as
+              | (Window & {
+                  ledgerDictation?: (language: string) => Promise<string>;
+                })
+              | null;
+            if (frame && Capacitor.getPlatform() === "android")
+              frame.ledgerDictation = async (language) =>
+                (await speech.listen({ language })).text;
+            if (ledger) focusTool();
+          }}
         />
       )}
     </article>
