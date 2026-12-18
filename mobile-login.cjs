@@ -32,10 +32,20 @@ const assert = require("node:assert/strict");
       await page.evaluate(() => scrollTo(0, 480));
       await login.tap();
       await page.waitForURL("**/login/index.html");
-      await page.fill("[name=user]", "demo");
-      await page.fill("[name=password]", "Kovil123");
+      await page.fill("[name=user]", "admin");
+      await page.fill(
+        "[name=password]",
+        JSON.parse(require("fs").readFileSync(process.env.ROLE_FILE, "utf8"))
+          .admin,
+      );
       await page.tap(".access .primary");
+      await page.tap('[data-tool="help"]');
       await page.waitForSelector(".changes");
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       console.log("Touch login passed", width);
     }
   } finally {

@@ -1,0 +1,84 @@
+// Run offline with a private JSON file outside the repository. Only encrypted tool bundles are published.
+const fs = require("node:fs"),
+  crypto = require("node:crypto");
+const read = (name) => fs.readFileSync("private/" + name, "utf8");
+const html = read("index.html"),
+  js = read("admin.js"),
+  dash = read("dashboard.js");
+function part(text, from, to) {
+  const start = text.indexOf(from),
+    end = text.indexOf(to, start + 1);
+  if (start < 0 || end < 0) throw Error("Missing module boundary " + from);
+  return text.slice(start, end);
+}
+const head =
+  html.slice(0, html.indexOf('<link rel="stylesheet"')) +
+  "<style>" +
+  read("dashboard.css") +
+  "</style>";
+const common = part(js, "const el =", "const keys =");
+function script(source) {
+  return (
+    "<script>" + source.replace(/<\/script/gi, "<\\/script") + "\n</script>"
+  );
+}
+const editor =
+  head +
+  part(html, "<details>", "<h2>Private ledger").replace(
+    "<details>",
+    "<details open>",
+  ) +
+  script(read("fflate.min.js")) +
+  script(
+    common +
+      part(js, "const keys =", "const columns =")
+        .replace(
+          'fetch("content.json")',
+          'fetch("/content.json",{cache:"no-store"})',
+        )
+        .replace(
+          ".then(editor);",
+          '.then(editor).catch(()=>alert("Load content.json before editing."));',
+        ) +
+      part(dash, "function node(", "function listPeople(") +
+      read("photos.js"),
+  );
+const accounts =
+  head +
+  part(html, "<h2>Private ledger", '<script src="papaparse') +
+  part(html, "<dialog", '<script src="fflate') +
+  script(read("papaparse.min.js")) +
+  script(read("fflate.min.js")) +
+  script(
+    common +
+      js
+        .slice(js.indexOf("const columns ="))
+        .replace(
+          "() => location.reload()",
+          '() => window.parent.postMessage("lock-book","*")',
+        ) +
+      "\n" +
+      dash +
+      "\n" +
+      read("reports.js") +
+      "\nwindow.hasChanges=()=>dirty;",
+  );
+const passwords = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+for (const [user, tools] of Object.entries({
+  admin: { editor, accounts },
+  editor: { editor },
+  treasurer: { accounts },
+})) {
+  const password = passwords[user];
+  if (typeof password !== "string" || password.length < 16)
+    throw Error("Use a strong password for " + user);
+  const salt = crypto.randomBytes(16),
+    iv = crypto.randomBytes(12);
+  const key = crypto.pbkdf2Sync(password, salt, 600000, 32, "sha256");
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const body = cipher.update(JSON.stringify({ user, ...tools }));
+  fs.writeFileSync(
+    "public/roles/" + user + ".bin",
+    Buffer.concat([salt, iv, body, cipher.final(), cipher.getAuthTag()]),
+  );
+}

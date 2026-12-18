@@ -1,5 +1,5 @@
 # அருள்மிகு ஒச்சாண்டம்மன் கோயில்
-See [version 1.4 changes](CHANGES.md) for implemented features and the distinction between the public demo and the private ledger.
+See [version 1.5 changes](CHANGES.md) for the role menus and ledger workflow.
 ## Pappanpatti temple website and accounts plan
 
 The public website should open in Tamil, remember the English selection, and run on static Hostinger hosting. Keep the Next.js App Router export free of server routes, databases and subscription dependencies. Use TypeScript, locally bundled Tamil typefaces, a maroon and gold palette, a gopuram emblem and restrained animation. Respect reduced motion. Use approved photographs, festival GIFs and captions once available. Verify temple spelling, place, history, timings and donation instructions with the committee before launch.

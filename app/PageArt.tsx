@@ -32,7 +32,6 @@ export default function PageArt({
   return (
     <figure className="pageArt">
       <img src={"/" + src + ".webp"} alt={lang ? en : ta} />
-      <figcaption>{lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}</figcaption>
     </figure>
   );
 }

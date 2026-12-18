@@ -1,94 +1,342 @@
 import Changes from "./Changes";
-import { Download, LogIn, LogOut } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 
+type Session = { user: string; editor?: string; accounts?: string };
+async function unlock(user: string, password: string): Promise<Session> {
+  if (!["admin", "editor", "treasurer"].includes(user)) throw Error();
+  const response = await fetch("/roles/" + user + ".bin", {
+    cache: "no-store",
+  });
+  if (!response.ok) throw Error("unavailable");
+  const data = new Uint8Array(await response.arrayBuffer());
+  const material = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  const key = await crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      hash: "SHA-256",
+      iterations: 600000,
+      salt: data.slice(0, 16),
+    },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"],
+  );
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: data.slice(16, 28) },
+    key,
+    data.slice(28),
+  );
+  const session = JSON.parse(new TextDecoder().decode(plain));
+  if (session.user !== user) throw Error();
+  return session;
+}
 export default function Access({ lang }: { lang: number }) {
   const t = (ta: string, en: string) => (lang ? en : ta);
-  const [signed, setSigned] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [gifts, setGifts] = useState([500, 250]);
-
-  function reset() {
-    setSigned(false);
-    setFailed(false);
-    setGifts([500, 250]);
+  const [session, setSession] = useState<Session | null>(null);
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState("");
+  const [tab, setTab] = useState("profile"),
+    [name, setName] = useState("");
+  const editor = useRef<HTMLIFrameElement>(null),
+    accounts = useRef<HTMLIFrameElement>(null);
+  const [lock, setLock] = useState(0);
+  const bookDirty = () =>
+    (
+      accounts.current?.contentWindow as
+        (Window & { hasChanges?: () => boolean }) | null
+    )?.hasChanges?.();
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      if (
+        event.source === accounts.current?.contentWindow &&
+        event.data === "lock-book" &&
+        (!bookDirty() ||
+          confirm(
+            t("சேமிக்காத பதிவுகளை நீக்கவா?", "Discard unsaved ledger changes?"),
+          ))
+      )
+        setLock((n) => n + 1);
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) location.reload();
+    }
+    window.addEventListener("message", onMessage);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, [lang]);
+  const tools = [
+    ...(session?.editor
+      ? [
+          ["fields", t("தளத் தகவல்", "Website")],
+          ["newEvent", t("அறிவிப்புகள்", "Announcements")],
+          ["folder", t("படத்தொகுப்பு", "Gallery")],
+        ]
+      : []),
+    ...(session?.accounts
+      ? [
+          ["entry", t("கணக்குகள்", "Accounts")],
+          ["directory", t("நன்கொடையாளர்கள்", "Donors & receipts")],
+          ["csv", t("பழைய பதிவுகள்", "Import")],
+          ["period", t("அறிக்கைகள்", "Reports")],
+        ]
+      : []),
+  ];
+  const editing = ["fields", "newEvent", "folder"].includes(tab);
+  const ledger = tools.some(([id]) => id === tab) && !editing;
+  function focusTool() {
+    if (!editing && !ledger) return;
+    const doc = (editing ? editor : accounts).current?.contentDocument;
+    if (!doc) return;
+    const target = doc.getElementById(tab);
+    if (!target) return;
+    const details = target.closest("details");
+    if (details) details.open = true;
+    if (doc.getElementById("book")?.hidden) return;
+    const top =
+      (tab === "folder"
+        ? target.closest("fieldset")
+        : details && tab === "csv"
+          ? details
+          : target) || target;
+    doc.defaultView?.scrollTo(
+      0,
+      top.getBoundingClientRect().top + (doc.defaultView?.scrollY || 0) - 20,
+    );
+  }
+  useEffect(() => {
+    focusTool();
+    const frame = accounts.current;
+    let observer: MutationObserver | undefined;
+    function listen() {
+      const book = frame?.contentDocument?.getElementById("book");
+      if (book) {
+        observer = new MutationObserver(focusTool);
+        observer.observe(book, {
+          attributes: true,
+          attributeFilter: ["hidden"],
+        });
+      }
+    }
+    listen();
+    frame?.addEventListener("load", listen);
+    return () => {
+      observer?.disconnect();
+      frame?.removeEventListener("load", listen);
+    };
+  }, [tab, lock, session]);
+  if (!session)
+    return (
+      <article className="access">
+        <img className="emblem" src="/logo.svg" alt="" />
+        <h2>{t("உள்நுழைய", "Login")}</h2>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget,
+              fields = new FormData(form);
+            const user = String(fields.get("user")).trim().toLowerCase();
+            setBusy(true);
+            setMessage("");
+            try {
+              const s = await unlock(user, String(fields.get("password")));
+              form.reset();
+              setName(localStorage.getItem("display." + user) || user);
+              setTab("profile");
+              setSession(s);
+            } catch (error) {
+              setMessage(
+                error instanceof TypeError ||
+                  (error instanceof Error && error.message === "unavailable")
+                  ? t(
+                      "அணுக முடியவில்லை. மீண்டும் முயலவும்.",
+                      "Could not load tools. Check your connection and try again.",
+                    )
+                  : t(
+                      "பயனர் பெயர் அல்லது கடவுச்சொல் தவறு.",
+                      "Incorrect username or password.",
+                    ),
+              );
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            {t("பயனர் பெயர்", "Username")}
+            <input
+              required
+              name="user"
+              autoCapitalize="none"
+              autoComplete="username"
+            />
+          </label>
+          <label>
+            {t("கடவுச்சொல்", "Password")}
+            <input
+              required
+              type="password"
+              name="password"
+              autoComplete="current-password"
+            />
+          </label>
+          {message && <p role="alert">{message}</p>}
+          <button className="primary" disabled={busy}>
+            {busy ? "…" : t("உள்நுழைய", "Login")}
+          </button>
+        </form>
+      </article>
+    );
+  const role =
+    session.user === "admin"
+      ? t("நிர்வாகி", "Administrator")
+      : session.editor
+        ? t("தள ஆசிரியர்", "Editor")
+        : t("பொருளாளர்", "Treasurer");
+  function choose(id: string) {
+    setMessage("");
+    setTab(id);
+    if (id === tab) focusTool();
   }
   return (
-    <article className="access">
-      <img className="emblem" src="/logo.svg" alt="" />
-      <h2 id="access-title">
-        {signed
-          ? t("மாதிரி கணக்கு", "Demo account")
-          : t("சோதனை உள்நுழைவு", "Demo login")}
-      </h2>
-      <p>
-        {t(
-          "பயிற்சிக்கான மாதிரித் தரவுகள் மட்டுமே. உண்மையான கோயில் கணக்குகளை இங்கு அணுக முடியாது.",
-          "Practice with sample data only. This demo has no access to temple records.",
-        )}
-      </p>
-      {signed ? (
-        <>
-          <Changes lang={lang} />
-          <strong>
-            {t("நன்கொடைகள்", "Donations")} · ₹
-            {gifts.reduce((a, b) => a + b, 0).toLocaleString("en-IN")}
-          </strong>
-          <ol>
-            {gifts.map((amount, i) => (
-              <li key={i}>
-                PK-DEMO-{i + 1} · ₹{amount}
-              </li>
-            ))}
-          </ol>
-          <button className="primary" onClick={() => setGifts([...gifts, 100])}>
-            {t("மாதிரி நன்கொடை சேர்க்க", "Add sample donation")} + ₹100
-          </button>
-          <button className="exit" onClick={reset}>
-            <LogOut size={17} />
-            {t("வெளியேறு", "Log out")}
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="sample">
-            {t("பயனர்", "Username")} <b>demo</b> · {t("கடவுச்சொல்", "Password")}{" "}
-            <b>Kovil123</b>
-          </div>
-          <form
-            autoComplete="off"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const fields = new FormData(e.currentTarget);
-              if (
-                fields.get("user") === "demo" &&
-                fields.get("password") === "Kovil123"
-              ) {
-                setFailed(false);
-                setSigned(true);
-              } else setFailed(true);
-            }}
+    <article className="access workspace">
+      <div className="deskTop">
+        <div>
+          <strong>{name}</strong> · {role}
+        </div>
+        <button
+          className="exit"
+          onClick={() => {
+            if (
+              !confirm(
+                bookDirty()
+                  ? t(
+                      "சேமிக்காத பதிவுகளை இழந்து வெளியேறவா?",
+                      "Discard unsaved ledger changes and sign out?",
+                    )
+                  : t(
+                      "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
+                      "Export any changes first. Sign out now?",
+                    ),
+              )
+            )
+              return;
+            setMessage("");
+            setName("");
+            setSession(null);
+            window.scrollTo(0, 0);
+          }}
+        >
+          <LogOut size={18} />
+          {t("வெளியேறு", "Sign out")}
+        </button>
+      </div>
+      <div className="deskMenu" role="group" aria-label={t("செயல்கள்", "Tools")}>
+        {tools.map(([id, label]) => (
+          <button
+            key={id}
+            data-tool={id}
+            aria-pressed={tab === id}
+            onClick={() => choose(id)}
           >
-            <label>
-              {t("பயனர் பெயர்", "Username")}
-              <input name="user" autoCapitalize="none" required />
-            </label>
-            <label>
-              {t("கடவுச்சொல்", "Password")}
-              <input name="password" type="password" required />
-            </label>
-            {failed && (
-              <p role="alert">
-                {t(
-                  "மேலே உள்ள மாதிரி விவரங்களைப் பயன்படுத்தவும்.",
-                  "Use the sample credentials shown above.",
-                )}
-              </p>
+            {label}
+          </button>
+        ))}
+        <button
+          aria-pressed={tab === "profile"}
+          onClick={() => choose("profile")}
+        >
+          <UserRound size={17} />
+          {t("சுயவிவரம்", "Profile")}
+        </button>
+        <button
+          data-tool="help"
+          aria-pressed={tab === "help"}
+          onClick={() => choose("help")}
+        >
+          <CircleHelp size={17} />
+          {t("உதவி", "Help")}
+        </button>
+      </div>
+      {tab === "profile" && (
+        <form
+          className="profile"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = String(
+              new FormData(e.currentTarget).get("name"),
+            ).trim();
+            if (value) {
+              localStorage.setItem("display." + session.user, value);
+              setName(value);
+              setMessage(t("சேமிக்கப்பட்டது", "Profile saved"));
+            }
+          }}
+        >
+          <h2>{t("சுயவிவரம்", "Profile")}</h2>
+          <p>
+            {session.user} · {role}
+          </p>
+          <label>
+            {t("இந்தச் சாதனத்தில் காட்டும் பெயர்", "Display name on this device")}
+            <input name="name" maxLength={48} required defaultValue={name} />
+          </label>
+          <button className="primary">{t("சேமி", "Save profile")}</button>
+          <p role="status">{message}</p>
+          <p>
+            {t(
+              "மேலே ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
+              "Select a tool above. Open Help for step-by-step instructions.",
             )}
-            <button className="primary">{t("உள்நுழைய", "Login")}</button>
-          </form>
-        </>
+          </p>
+        </form>
+      )}
+      {tab === "help" && <Changes lang={lang} />}
+      {editing && (
+        <p>
+          {t(
+            "மாற்றிய கோப்புகளைப் பதிவிறக்கி ஹோஸ்டிங்கில் பதிவேற்றவும்.",
+            "Export your changes and upload the public files to Hostinger.",
+          )}
+        </p>
+      )}
+      {ledger && (
+        <p>
+          {t(
+            "சமீபத்திய .vault கோப்பைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
+            "Open your latest .vault with its separate passphrase. Leave the file blank only for a new ledger. Save an encrypted backup before leaving.",
+          )}
+        </p>
+      )}
+      {session.editor && (
+        <iframe
+          title="Website editor"
+          hidden={!editing}
+          ref={editor}
+          srcDoc={session.editor}
+          onLoad={() => editing && focusTool()}
+        />
+      )}
+      {session.accounts && (
+        <iframe
+          key={lock}
+          title="Ledger"
+          hidden={!ledger}
+          ref={accounts}
+          srcDoc={session.accounts}
+          onLoad={() => ledger && focusTool()}
+        />
       )}
     </article>
   );

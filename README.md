@@ -53,13 +53,15 @@ Install JDK 21 and Android SDK 35 with Build Tools 35.0.0. Set ANDROID_HOME and 
 
 Use `node phase3.cjs` with the same local test servers as the smoke test. It exercises a synthetic older ledger, ZIP selection, receipt generation, donor changes, encrypted restore, report filters and import checks.
 
-### Public demo login and Android download
+### Role login and Android download
 
-The Login button at the right of the menu bar opens a public practice account. Use **demo** and **Kovil123**. These values are intentionally visible in the page. Anyone can simulate a donation. Logging out or refreshing clears the practice entries. This page has no access to the local editor or encrypted records. Never enter real passwords or donor information in the demo.
+Version 1.5 opens a workspace under Login. The admin role includes the content editor and ledger, editor includes the content editor, and treasurer includes the ledger. The profile name is stored locally. The workspace closes on sign-out, reload or navigation. Export before leaving. Only trust a deployment you control. Use the standalone private tool on a trusted computer for sensitive records. Never send your ledger or passwords to the host.
+
+The static site serves password-encrypted tool bundles from public/roles. It has no server-enforced identity, revocation or permissions. Publishing needs hosting access and financial records need a separate encrypted vault. On a secure computer generate new strong passwords for each role in a JSON object keyed by admin, editor and treasurer outside the repository. Run `node scripts/roles.cjs /path/to/passwords.json` after changing tools or passwords. Rebuild the site and APK and publish all three .bin files. Previous downloads still accept previous passwords. The bundles include only interface code. Do not add personal data or secrets to the source files. Use desktop Chrome or Edge for file exports and printing.
 
 The web export includes downloads/Ochandamman-test.apk. This is a test build signed with the development key. The native app hides its own download button. Serve .apk files with application/vnd.android.package-archive. For a public store release use your own permanent signing key and replace the test package and labels. Rebuild the APK separately whenever bundling new site content. The Android Gradle assets filter excludes APK files to avoid recursive packaging.
 
-Run node access.cjs against the static test server to verify login, logout and the downloaded file.
+Set ROLE_FILE to the private password JSON path and run node access.cjs against the static test server to verify login, logout and the downloaded file.
 
 ## Menu pages
 
@@ -67,9 +69,9 @@ All public menu links use static directories. Upload the full out/ tree, includi
 
 Run node navigation.cjs against the local static server for desktop and mobile navigation checks.
 
-## Version 1.4
+## Version 1.5
 
-Read the [bilingual change guide](CHANGES.md) or open Login and sign in with the demo account. The guide appears above the sample donations. Switch languages to change the document language. Print / Save PDF on the website includes all nine sections and excludes practice records. The notes are public information. Demo login controls their display and provides no access to the local ledger.
+Read the [bilingual guide](CHANGES.md) or open Help after login. Switch languages to change the document language. Print / Save PDF on the website includes all nine sections.
 
 ## Phases 4–7 • Private tools
 

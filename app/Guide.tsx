@@ -98,7 +98,6 @@ export default function Guide({ lang }: { lang: number }) {
                     alt={captions[i][lang]}
                     loading="lazy"
                   />
-                  <span>{lang ? "Illustrative artwork" : "மாதிரி ஓவியம்"}</span>
                 </div>
               </div>{" "}
             </details>

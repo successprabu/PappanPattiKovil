@@ -1316,3 +1316,74 @@ header .language {
     display: none;
   }
 }
+.pageSpread:has(.workspace) {
+  display: block;
+}
+.pageSpread:has(.workspace) .pageArt {
+  display: none;
+}
+.pageSpread .workspace {
+  padding: clamp(14px, 3vw, 46px);
+  text-align: left;
+}
+.deskTop,
+.deskMenu,
+.deskTop button,
+.deskMenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.deskTop {
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+.deskTop .exit {
+  margin: 0;
+  font-size: 15px;
+}
+.deskMenu {
+  border-block: 1px solid #efd5a8;
+  padding: 14px 0;
+  margin-bottom: 20px;
+}
+.deskMenu button {
+  padding: 11px 15px;
+  background: #fff0d4;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.deskMenu button[aria-pressed="true"],
+.deskMenu button:hover {
+  background: #73172e;
+  color: #fff7de;
+}
+.workspace iframe {
+  width: 100%;
+  height: 78svh;
+  min-height: 440px;
+  border: 1px solid #e4c295;
+  border-radius: 14px;
+  background: #fff9ee;
+}
+.workspace .profile {
+  max-width: 620px;
+  background: #fff9ee;
+  padding: clamp(16px, 3vw, 40px);
+  border-radius: 14px;
+  margin: 24px auto;
+}
+@media (max-width: 600px) {
+  .deskMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .deskMenu button {
+    font-size: 12px;
+    padding: 10px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

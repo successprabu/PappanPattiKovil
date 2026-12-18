@@ -162,7 +162,7 @@ export default function Site({ slug }: { slug?: Slug }) {
   const banners = data.headers.length ? data.headers : ["/temple.webp"];
   const photos =
     data.gallery.length || album.length ? [...data.gallery, ...album] : banners;
-  const art = t("மாதிரி ஓவியம்", "Illustrative artwork");
+
   const content = (key: string) =>
     data[key]?.[lang] ||
     data[key]?.[0] ||
@@ -260,29 +260,27 @@ export default function Site({ slug }: { slug?: Slug }) {
                   </a>
                 </div>
               </div>
-              <aside>
-                {!data.headers.length
-                  ? art
-                  : banners.length > 1 && (
-                      <>
-                        <button
-                          aria-label="Previous"
-                          onClick={() =>
-                            S((slide + banners.length - 1) % banners.length)
-                          }
-                        >
-                          <ChevronLeft />
-                        </button>
-                        {slide + 1} / {banners.length}
-                        <button
-                          aria-label="Next"
-                          onClick={() => S((slide + 1) % banners.length)}
-                        >
-                          <ChevronRight />
-                        </button>
-                      </>
-                    )}
-              </aside>
+              {banners.length > 1 && (
+                <aside>
+                  <>
+                    <button
+                      aria-label="Previous"
+                      onClick={() =>
+                        S((slide + banners.length - 1) % banners.length)
+                      }
+                    >
+                      <ChevronLeft />
+                    </button>
+                    {slide + 1} / {banners.length}
+                    <button
+                      aria-label="Next"
+                      onClick={() => S((slide + 1) % banners.length)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </>
+                </aside>
+              )}
             </section>
             <a className="news" href={link(7)}>
               <b>
@@ -391,10 +389,6 @@ export default function Site({ slug }: { slug?: Slug }) {
                             </div>
                           </>
                         )}
-                        {!album.length &&
-                          !data.gallery.length &&
-                          !data.headers.length &&
-                          art}
                       </>
                     ) : (
                       <>
