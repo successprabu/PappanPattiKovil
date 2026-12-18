@@ -25,7 +25,7 @@ const groups = [
   { title: ["தரிசனமும் பயணமும்", "Visiting the temple"], fields: [20, 19, 18] },
 ];
 export default function Guide({ lang }: { lang: number }) {
-  const [opened, setOpened] = useState<number[]>([]);
+  const [opened, setOpened] = useState(() => groups.map((_, i) => i));
 
   const all = opened.length === groups.length;
   return (

@@ -29,8 +29,7 @@ const assert = require("assert");
         assert.equal(await p.locator("#guide figure, summary img").count(), 0);
         await p.waitForURL("**/guide/");
         await p.waitForSelector("html[lang=" + lang + "]");
-        for (const s of await p.locator(".chapters details summary").all())
-          if (!(await s.evaluate((e) => e.parentElement.open))) await s.click();
+        assert.equal(await p.locator("#guide details[open]").count(), 6);
         await p.locator("#guide dd:visible").nth(20).waitFor();
         assert.equal(await p.locator(".chapterArt img").count(), 6);
         await p.evaluate(() =>
