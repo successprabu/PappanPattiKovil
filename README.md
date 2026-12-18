@@ -101,3 +101,7 @@ Individual gallery and header uploads accept JPEG, PNG or WebP files up to 20 MB
 ## Android 1.7
 
 [View the mobile layout and navigation instructions](docs/android/README.md). Run mobile-login.cjs and session.cjs with ROLE_FILE set to exercise the bundled routes in Chromium.
+
+## Android 1.8
+
+[Preview the account screens](docs/android/README.md#my-account). With the static test server running and ROLE_FILE set, run `node phone-account.cjs` to verify role menus, profile edits, navigation between sessions and sign-out using synthetic entries.

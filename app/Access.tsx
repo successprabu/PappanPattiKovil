@@ -1,3 +1,4 @@
+import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
 import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -44,7 +45,11 @@ export default function Access({
   session,
   setSession,
   expired,
+  mobileTab,
+  openTool,
 }: {
+  mobileTab?: string;
+  openTool: (id: string) => void;
   lang: number;
   session: Session | null;
   setSession: (value: Session | null) => void;
@@ -54,8 +59,9 @@ export default function Access({
 
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
-  const [tab, setTab] = useState("profile"),
+  const [webTab, setTab] = useState("profile"),
     [name, setName] = useState("");
+  const tab = mobileTab ?? webTab;
   const editor = useRef<HTMLIFrameElement>(null),
     accounts = useRef<HTMLIFrameElement>(null);
   const [lock, setLock] = useState(0);
@@ -224,101 +230,136 @@ export default function Access({
         : t("பொருளாளர்", "Treasurer");
   function choose(id: string) {
     setMessage("");
-    setTab(id);
+    if (mobileTab) openTool(id);
+    else setTab(id);
     if (id === tab) focusTool();
+  }
+  function signOut() {
+    setMessage("");
+    setName("");
+    setSession(null);
+    window.scrollTo(0, 0);
+  }
+  function saveName(value: string) {
+    if (!session) return;
+    localStorage.setItem("display." + session.user, value);
+    setName(value);
   }
   return (
     <article className="access workspace">
-      <div className="deskTop">
-        <div>
-          <strong>{name}</strong> · {role}
-        </div>
-        <button
-          className="exit"
-          onClick={() => {
-            if (
-              !confirm(
-                bookDirty()
-                  ? t(
-                      "சேமிக்காத பதிவுகளை இழந்து வெளியேறவா?",
-                      "Discard unsaved ledger changes and sign out?",
-                    )
-                  : t(
-                      "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
-                      "Have you saved your changes? Sign out now?",
-                    ),
-              )
-            )
-              return;
-            setMessage("");
-            setName("");
-            setSession(null);
-            window.scrollTo(0, 0);
-          }}
-        >
-          <LogOut size={18} />
-          {t("வெளியேறு", "Sign out")}
-        </button>
-      </div>
-      <div className="deskMenu" role="group" aria-label={t("செயல்கள்", "Tools")}>
-        {tools.map(([id, label]) => (
-          <button
-            key={id}
-            data-tool={id}
-            aria-pressed={tab === id}
-            onClick={() => choose(id)}
+      {mobileTab ? (
+        <PhoneAccount
+          lang={lang}
+          user={session.user}
+          role={role}
+          name={name}
+          tab={tab}
+          canEdit={!!session.editor}
+          canBook={!!session.accounts}
+          choose={choose}
+          saveName={saveName}
+          signOut={signOut}
+          dirty={bookDirty}
+        />
+      ) : (
+        <>
+          <div className="deskTop">
+            <div>
+              <strong>{name}</strong> · {role}
+            </div>
+            <button
+              className="exit"
+              onClick={() => {
+                if (
+                  !confirm(
+                    bookDirty()
+                      ? t(
+                          "சேமிக்காத பதிவுகளை இழந்து வெளியேறவா?",
+                          "Discard unsaved ledger changes and sign out?",
+                        )
+                      : t(
+                          "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
+                          "Have you saved your changes? Sign out now?",
+                        ),
+                  )
+                )
+                  return;
+                signOut();
+              }}
+            >
+              <LogOut size={18} />
+              {t("வெளியேறு", "Sign out")}
+            </button>
+          </div>
+          <div
+            className="deskMenu"
+            role="group"
+            aria-label={t("செயல்கள்", "Tools")}
           >
-            {label}
-          </button>
-        ))}
-        <button
-          aria-pressed={tab === "profile"}
-          onClick={() => choose("profile")}
-        >
-          <UserRound size={17} />
-          {t("சுயவிவரம்", "Profile")}
-        </button>
-        <button
-          data-tool="help"
-          aria-pressed={tab === "help"}
-          onClick={() => choose("help")}
-        >
-          <CircleHelp size={17} />
-          {t("உதவி", "Help")}
-        </button>
-      </div>
-      {tab === "profile" && (
-        <form
-          className="profile"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = String(
-              new FormData(e.currentTarget).get("name"),
-            ).trim();
-            if (value) {
-              localStorage.setItem("display." + session.user, value);
-              setName(value);
-              setMessage(t("சேமிக்கப்பட்டது", "Profile saved"));
-            }
-          }}
-        >
-          <h2>{t("சுயவிவரம்", "Profile")}</h2>
-          <p>
-            {session.user} · {role}
-          </p>
-          <label>
-            {t("இந்தச் சாதனத்தில் காட்டும் பெயர்", "Display name on this device")}
-            <input name="name" maxLength={48} required defaultValue={name} />
-          </label>
-          <button className="primary">{t("சேமி", "Save profile")}</button>
-          <p role="status">{message}</p>
-          <p>
-            {t(
-              "மேலே ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
-              "Select a tool above. Open Help for step-by-step instructions.",
-            )}
-          </p>
-        </form>
+            {tools.map(([id, label]) => (
+              <button
+                key={id}
+                data-tool={id}
+                aria-pressed={tab === id}
+                onClick={() => choose(id)}
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              aria-pressed={tab === "profile"}
+              onClick={() => choose("profile")}
+            >
+              <UserRound size={17} />
+              {t("சுயவிவரம்", "Profile")}
+            </button>
+            <button
+              data-tool="help"
+              aria-pressed={tab === "help"}
+              onClick={() => choose("help")}
+            >
+              <CircleHelp size={17} />
+              {t("உதவி", "Help")}
+            </button>
+          </div>
+          {tab === "profile" && (
+            <form
+              className="profile"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const value = String(
+                  new FormData(e.currentTarget).get("name"),
+                ).trim();
+                if (value) {
+                  saveName(value);
+                  setMessage(t("சேமிக்கப்பட்டது", "Profile saved"));
+                }
+              }}
+            >
+              <h2>{t("சுயவிவரம்", "Profile")}</h2>
+              <p>
+                {session.user} · {role}
+              </p>
+              <label>
+                {t("இந்தச் சாதனத்தில் காட்டும் பெயர்", "Display name on this device")}
+                <input
+                  name="name"
+                  maxLength={48}
+                  required
+                  defaultValue={name}
+                />
+              </label>
+              <button className="primary">{t("சேமி", "Save profile")}</button>
+              <p role="status">{message}</p>
+              <p>
+                {t(
+                  "மேலே ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
+                  "Select a tool above. Open Help for step-by-step instructions.",
+                )}
+              </p>
+            </form>
+          )}
+        </>
       )}
       {tab === "help" && <Changes lang={lang} />}
       {editing && (

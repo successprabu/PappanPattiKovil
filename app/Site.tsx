@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Globe,
   MapPin,
@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   Bell,
 } from "lucide-react";
+import { accountTitle } from "./PhoneAccount";
 import { PhoneBar, PhoneHome, PhoneMenu } from "./Phone";
 import Ornament from "./Ornament";
 import { routes, type Slug } from "./routes";
@@ -70,6 +71,9 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
 
   const index = slug ? routes.indexOf(slug) : -1;
   const [native, setNative] = useState(false);
+  // Navigation entries from an earlier sign-in must not select tools for the next user.
+  const accountVisit = useRef("");
+  const [accountTool, setAccountTool] = useState("hub");
   const [more, setMore] = useState(false);
   const url = (page?: Slug) =>
     page
@@ -115,6 +119,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           path === "/" + route + "/" || path === "/" + route + "/index.html",
       );
       if (!page && path !== "/" && path !== "/index.html") return false;
+      setAccountTool("hub");
       setMore(openMore);
       show(page);
       M(false);
@@ -145,19 +150,38 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
         (a.search && (!native || a.search !== "?more=1"))
       )
         return;
+      if (
+        native &&
+        slug === "login" &&
+        accountTool !== "hub" &&
+        a.pathname === location.pathname
+      ) {
+        event.preventDefault();
+        history.back();
+        return;
+      }
       if (!visit(a.pathname, a.search)) return;
       event.preventDefault();
       if (a.pathname + a.search !== location.pathname + location.search)
         history.pushState({ templeVisit: true }, "", a.pathname + a.search);
     }
-    const back = () => visit(location.pathname, location.search);
+    const back = () => {
+      visit(location.pathname, location.search);
+      if (
+        native &&
+        signed &&
+        history.state?.accountVisit === accountVisit.current &&
+        history.state.accountTool
+      )
+        setAccountTool(history.state.accountTool);
+    };
     document.addEventListener("click", follow);
     window.addEventListener("popstate", back);
     return () => {
       document.removeEventListener("click", follow);
       window.removeEventListener("popstate", back);
     };
-  }, [signed, initialSlug, expired, native]);
+  }, [signed, initialSlug, expired, native, slug, accountTool]);
   const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
   const live = events
     .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
@@ -273,7 +297,11 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           more={more}
           slug={slug}
           signed={signed}
-          heading={heading}
+          heading={
+            signed && slug === "login"
+              ? accountTitle(accountTool, lang) || heading
+              : heading
+          }
           back={() => {
             if (history.state?.templeVisit) history.back();
             else {
@@ -369,9 +397,27 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
               <Access
                 key={expired ? "expired" : "account"}
                 lang={lang}
+                mobileTab={native ? accountTool : undefined}
+                openTool={(id) => {
+                  history.pushState(
+                    {
+                      templeVisit: true,
+                      accountTool: id,
+                      accountVisit: accountVisit.current,
+                    },
+                    "",
+                    location.href,
+                  );
+                  setAccountTool(id);
+                  window.scrollTo(0, 0);
+                }}
                 session={session}
                 expired={expired}
                 setSession={(value) => {
+                  if (native)
+                    accountVisit.current = value ? crypto.randomUUID() : "";
+                  setAccountTool("hub");
+                  if (native) window.scrollTo(0, 0);
                   setExpired(false);
                   setSession(value);
                 }}

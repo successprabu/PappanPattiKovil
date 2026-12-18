@@ -411,3 +411,271 @@ body:has(.phoneBar) {
     height: 38px;
   }
 }
+
+/* Account and role tools */
+.phoneMain .pageSpread .workspace {
+  padding: 6px 16px 16px;
+}
+.phoneAccount {
+  color: #482421;
+  font-size: 15px;
+}
+.phoneAccount button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  line-height: 1.55;
+}
+.phoneAccount svg {
+  flex: none;
+}
+.phoneAccount .accountCard {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 13px;
+  min-height: 100px;
+  padding: 18px 16px;
+  border-radius: 21px;
+  background: linear-gradient(110deg, #580b21, #881732 72%, #ac3344);
+  color: #fff8eb;
+  text-align: left;
+  box-shadow: 0 5px 14px #65172b17;
+}
+.accountCard:before,
+.accountCard:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 144px;
+  height: 144px;
+  right: -36px;
+  top: -42px;
+  border: 1px solid #f9d27d48;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 13px #ffdc940c,
+    0 0 0 26px #ffdc940e,
+    0 0 0 39px #ffdc940c;
+}
+.accountCard:after {
+  top: 24px;
+  right: -50px;
+}
+.accountAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f3cd80;
+  border-radius: 50%;
+  width: 53px;
+  height: 53px;
+  background: #fff0d0;
+  color: #772035;
+}
+.accountIdentity {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.5;
+}
+.accountIdentity strong {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.accountIdentity span {
+  font-weight: 400;
+  color: #ffe0a4;
+  font-size: 13px;
+}
+.viewProfile {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  border-radius: 22px;
+  padding: 7px 10px;
+  background: #fff7eb1a;
+  border: 1px solid #ffe2aa77;
+  font-size: 12px;
+}
+.accountGroup h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #821c33;
+  margin: 17px 4px 6px;
+  letter-spacing: 0.01em;
+}
+.accountGroup > div,
+.editAccount,
+.accountActions {
+  border-radius: 18px;
+  border: 1px solid #f0ddc5;
+  background: #fffefb;
+  box-shadow: 0 3px 12px #73311a05;
+}
+.accountGroup button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 53px;
+  padding: 8px 14px;
+  gap: 13px;
+  text-align: left;
+  font-size: 14px;
+}
+.accountGroup button + button {
+  border-top: 1px solid #f6ebdc;
+}
+.accountGroup button > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #f9e6e3;
+  color: #8c1b36;
+}
+.accountGroup button:nth-child(2) > span {
+  background: #ffefce;
+  color: #ab5e12;
+}
+.accountGroup button:nth-child(3) > span {
+  background: #e1f1e9;
+  color: #226655;
+}
+.accountGroup button:nth-child(4) > span {
+  background: #efebf7;
+  color: #624c8c;
+}
+.accountGroup button > svg {
+  margin-left: auto;
+  color: #9e7662;
+}
+.accountActions {
+  display: flex;
+  padding: 4px;
+  margin: 18px 0 0;
+}
+.accountActions button {
+  flex: 1;
+  font-size: 14px;
+  position: relative;
+}
+.accountActions .signOut {
+  color: #a51a2c;
+}
+.accountActions .signOut:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 24px;
+  border-left: 1px solid #f0ddc5;
+}
+.editAccount {
+  margin-top: 18px;
+  padding: 18px;
+}
+.editAccount > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  border-bottom: 1px solid #efdfcf;
+  font-size: 14px;
+  color: #805345;
+}
+.editAccount b {
+  margin-left: auto;
+  color: #482421;
+  text-align: right;
+  font-weight: 600;
+}
+.editAccount label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.editAccount input {
+  color: #482421;
+  background: #fffdfa;
+  font-weight: 400;
+}
+.editAccount small {
+  font-size: 12px;
+  color: #795848;
+}
+.editAccount .primary:disabled {
+  background: #efdfd1;
+  color: #694333;
+}
+.phoneAccount .signSheet {
+  width: min(92vw, 410px);
+  border: 0;
+  border-radius: 24px;
+  padding: 24px;
+  color: #71152f;
+  text-align: center;
+  background: #fffaf3;
+}
+.signSheet::backdrop {
+  background: #27041088;
+}
+.signSheet h3 {
+  margin: 6px 0;
+  font-size: 19px;
+}
+.phoneMain .signSheet p {
+  font-size: 14px;
+  margin: 6px 0 20px;
+  color: #69463a;
+}
+.signSheet div {
+  display: flex;
+  gap: 12px;
+}
+.signSheet button {
+  flex: 1;
+  background: #f6e5d7;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.signSheet button:last-child {
+  background: #88162f;
+  color: white;
+}
+@media (max-width: 360px) {
+  .phoneAccount .accountCard {
+    gap: 8px;
+    padding: 13px 11px;
+  }
+  .accountAvatar {
+    width: 43px;
+    height: 43px;
+  }
+  .accountIdentity strong {
+    font-size: 15px;
+  }
+  .viewProfile {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .accountGroup button {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phoneAccount,
+  .signSheet[open] {
+    animation: phoneEnter 0.22s ease-out;
+  }
+}

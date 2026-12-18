@@ -69,6 +69,7 @@ const { chromium } = require("playwright"),
         (mobile ? ".phoneTabs" : "header") + ' a[href="/login/' + suffix + '"]',
       );
       await p.waitForSelector(".workspace");
+      if (mobile) await p.tap('[data-tool="folder"]');
       assert.equal(
         await frame.locator("#titleEn").inputValue(),
         "Unsaved title",
