@@ -393,7 +393,7 @@ el("login").onsubmit = async (e) => {
     render();
     el("login").hidden = true;
     el("book").hidden = false;
-    todayForEntry();
+    el("postEntry").textContent = "Add entry • சேர்க்கவும்";
   } catch {
     alert("Unable to open the account book. Check the book and password.");
   } finally {
@@ -527,9 +527,49 @@ function add(batch, review = false, donor = null, imported = false) {
     todayForEntry();
   }
 }
+window.addEventListener("load", todayForEntry);
+el("rekey").onsubmit = async (e) => {
+  e.preventDefault();
+  const value = el("newBookPass").value;
+  if (value !== el("repeatBookPass").value)
+    return alert("Passwords do not match");
+  const previous = { salt, key };
+  try {
+    const material = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(value),
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+    const fresh = random(16);
+    const next = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: fresh, iterations: 600000, hash: "SHA-256" },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
+    salt = fresh;
+    key = next;
+    await el("save").onclick();
+    el("rekey").reset();
+    el("keyStatus").textContent =
+      "Keep the new backup. Earlier backups still use the old password.";
+  } catch {
+    salt = previous.salt;
+    key = previous.key;
+    alert("Unable to save. Please try again.");
+  }
+};
 el("entry").onsubmit = (e) => {
   e.preventDefault();
   if (el("postEntry").disabled) return;
+  if (el("book").hidden) {
+    el("login").scrollIntoView();
+    el("password").focus();
+    return;
+  }
   const row = columns.map((name) => e.target.elements.namedItem(name).value);
   const donor = donors.find((d) => d.id === el("donor").value);
   if (

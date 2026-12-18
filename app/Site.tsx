@@ -124,7 +124,11 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const [group, setGroup] = useState("");
   useEffect(() => {
     if (slug !== "gallery") return;
-    fetch("/album.json", { cache: "no-store" })
+    const albumHost =
+      Capacitor.isNativePlatform() && !location.port
+        ? "https://buoyant-khaki-leopard-78.hostingersite.com"
+        : "";
+    fetch(albumHost + "/album.json", { cache: "no-store" })
       .then((r) => r.json())
       .then((list) => {
         if (Array.isArray(list))
@@ -133,7 +137,13 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
               const id = typeof item === "string" ? item : item?.id;
               if (typeof id !== "string" || !/^[a-f0-9]{64}$/.test(id))
                 return [];
-              return [galleryItem("/album/" + id + ".jpg", item.ta, item.en)];
+              return [
+                galleryItem(
+                  albumHost + "/album/" + id + ".jpg",
+                  item.ta,
+                  item.en,
+                ),
+              ];
             }),
           );
       })
@@ -274,11 +284,18 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           if (!result.revision || !result.content) throw Error();
         } catch {
           if (loaded) return;
+          const local = await fetch(host + "/published/content.json", {
+            cache: "no-store",
+          })
+            .then((r) => r.json())
+            .catch(() => null);
           result = {
             revision: "",
-            content: await (
-              await fetch("/content.json", { cache: "no-store" })
-            ).json(),
+            content:
+              local ||
+              (await (
+                await fetch("/content.json", { cache: "no-store" })
+              ).json()),
           };
         }
         if (disposed || id !== request) return;

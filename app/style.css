@@ -1386,3 +1386,47 @@ header .language {
 .customSlides .pauseSlides {
   left: 12px;
 }
+.passwordTools {
+  max-width: 560px;
+  margin: 18px auto;
+  overflow-wrap: anywhere;
+}
+.passwordTools summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px;
+  color: #78162a;
+}
+.passwordTools form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #fff7ea;
+  border-radius: 14px;
+}
+.passwordTools button {
+  padding: 10px;
+  background: #77152b;
+  color: white;
+  border-radius: 10px;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passwordTools[open] form {
+    animation: enter 0.25s ease-out;
+  }
+}
+.access .nameMic {
+  display: inline-flex;
+  justify-content: center;
+  padding: 10px;
+  background: #ffedca;
+  color: #70132a;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+}
+.access .nameMic:disabled {
+  background: #a33;
+  color: white;
+}

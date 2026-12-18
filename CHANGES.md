@@ -1,10 +1,16 @@
-# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.10
+# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.11
 
 ## உங்கள் பணிகள் · Your workspace
 
 மேலே உள்ள கணக்கு பொத்தானால் உங்கள் பணிகளுக்குத் திரும்பலாம். ஒரு மணி நேரம் பயன்படுத்தாவிட்டால் தானாக வெளியேறுவீர்கள். பக்கத்தைப் புதுப்பிக்கும் முன்பும் வெளியேறும் முன்பும் மாற்றங்களைச் சேமிக்கவும்.
 
 Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out.
+
+## கடவுச்சொல் பாதுகாப்பு · Passwords and recovery
+
+சுயவிவரத்தில் கடவுச்சொல்லை மாற்றி மீட்புக் குறியீட்டைப் பாதுகாக்கவும். கணக்குப் புத்தகத்திற்குத் தனிக் கடவுச்சொல் தேவை.
+
+Change your sign-in password in Profile and keep the recovery code somewhere private. Use Reset password with that code. Open the book to change its separate password and save a new backup. Older copies keep their original password.
 
 ## மொழியும் வழிசெலுத்தலும் · Language and navigation
 
@@ -34,13 +40,13 @@ Edit both languages in Website. In Gallery, choose a page. Pick Home to add, rep
 
 கணக்குகளில் சமீபத்திய கணக்குப் புத்தகத்தைத் திறக்கவும். வரவு செலவுகளைப் பதிவு செய்து ரசீதுகளை அச்சிடலாம். ஒவ்வொரு மாற்றத்திற்கும் பின் நகலைச் சேமித்து பாதுகாப்பாக வைக்கவும்.
 
-Choose Accounts and open your latest book with its own password. Record income and expenses, manage donors and print receipts. Save a backup after every change and keep two copies in private places.
+Choose New transaction and open your latest book with its own password. Record income and expenses, manage donors and print receipts. Save a backup after every change and keep two copies in private places.
 
 ## குரல் மூலம் வரவு செலவு · Voice entry and messages
 
 கணக்குப் புத்தகத்தைத் திறந்து புதிய பதிவில் மொழியைத் தேர்ந்தெடுக்கவும். ‘செலவு 500 ரூபாய் ரொக்கம் பூக்கள்’ என்று சொல்லவும். தொகை, வகை, தேதி, விவரங்களைச் சரிபார்த்து பதிவைச் சேர்க்கவும். குரல் செய்தியைத் தனியாகப் பதிவு செய்து கேட்கலாம். பதிவைச் சேர்த்த பிறகு காப்புப் பிரதியைச் சேமிக்கவும்.
 
-Unlock Accounts and choose the language in New transaction. Tap Dictate and say “Expense 500 rupees cash flowers”. Check the type, amount, account, date and details before choosing Add entry. To keep audio, use Record message separately. Listen or remove it before adding the entry, then save the encrypted backup.
+Select New transaction. Choose a language and dictate a draft. Open your book before adding it. Tap Dictate and say “Expense 500 rupees cash flowers”. Check the type, amount, account, date and details before choosing Add entry. To keep audio, use Record message separately. Listen or remove it before adding the entry, then save the encrypted backup.
 
 ## பதிவுத் திருத்தமும் அறிக்கைகளும் · Corrections, migration and reports
 

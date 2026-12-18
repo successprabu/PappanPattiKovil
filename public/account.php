@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+ini_set('display_errors','0');
+header('Cache-Control: private, no-store');
+header('Content-Type: application/json');
+if(($_SERVER['HTTP_ORIGIN']??'')==='https://localhost'){
+ header('Access-Control-Allow-Origin: https://localhost');
+ header('Access-Control-Allow-Headers: Content-Type');
+ header('Access-Control-Allow-Methods: POST, OPTIONS');
+}
+function deny(int $status=403):never{http_response_code($status);exit('{}');}
+if($_SERVER['REQUEST_METHOD']==='OPTIONS')exit;
+if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['CONTENT_TYPE']??'')!=='application/json'||($_SERVER['CONTENT_LENGTH']??0)>8192)deny();
+$d=json_decode(file_get_contents('php://input'),true);
+$user=$d['user']??'';
+if(!in_array($user,['admin','editor','treasurer'],true))deny();
+$dir=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__);
+if(!is_dir($dir)&&!mkdir($dir,0700)&&!is_dir($dir))deny(503);
+$file="$dir/$user.json";
+$lock=fopen("$file.lock","c");
+if(!$lock||!flock($lock,LOCK_EX))deny(503);
+function derive($secret,$salt){return hash_pbkdf2('sha256',$secret,$salt,600000,32,true);}
+function wrap($text,$secret){
+ $salt=random_bytes(16);$iv=random_bytes(12);
+ $cipher=openssl_encrypt($text,'aes-256-gcm',derive($secret,$salt),OPENSSL_RAW_DATA,$iv,$tag);
+ return base64_encode($salt.$iv.$cipher.$tag);
+}
+function unwrap($data,$secret){
+ if(strlen($data)<45)deny();
+ $value=openssl_decrypt(substr($data,28,-16),'aes-256-gcm',derive($secret,substr($data,0,16)),OPENSSL_RAW_DATA,substr($data,16,12),substr($data,-16));
+ if($value===false)deny();
+ return $value;
+}
+$secret=$d['password']??'';
+$op=$d['op']??'login';
+if(!is_string($secret)||!$secret)deny();
+if(is_file($file)){
+ $state=json_decode(file_get_contents($file),true);
+ $original=unwrap(base64_decode($state[$op==='reset'?'recovery':'login']??''),$secret);
+}else{
+ if($op==='reset')deny();
+ $original=$secret;
+}
+$plain=unwrap(file_get_contents(__DIR__."/roles/$user.bin"),$original);
+if($op==='login')exit($plain);
+$new=$d['next']??'';
+if(!in_array($op,['reset','change'],true)||!is_string($new)||strlen($new)<16||$new===$secret)deny();
+$code=bin2hex(random_bytes(20));
+$json=json_encode(['login'=>wrap($original,$new),'recovery'=>wrap($original,$code)]);
+$tmp=tempnam($dir,'pass');
+if(file_put_contents($tmp,$json)!==strlen($json)||!rename($tmp,$file))deny(503);
+echo json_encode(['code'=>$code]);

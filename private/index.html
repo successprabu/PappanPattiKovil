@@ -207,8 +207,77 @@
   <button id="publish">Download a copy</button>
 </details>
 <h2>Private ledger • வரவு செலவு</h2>
+<form id="entry">
+  <h3>New transaction • வரவு செலவு</h3>
+  <div id="voicePanel">
+    <label
+      >Voice • குரல்
+      <select id="speechLang">
+        <option value="ta-IN">தமிழ்</option>
+        <option value="en-IN">English</option>
+      </select></label
+    >
+    <p id="speechTip"></p>
+    <button type="button" id="dictate"></button>
+    <button type="button" id="recordNote"></button>
+    <p id="voiceStatus" role="status"></p>
+    <div id="voicePreview" hidden>
+      <audio controls id="voiceAudio"></audio
+      ><button type="button" id="discardNote"></button>
+    </div>
+  </div>
+  <div class="transactionFields">
+    <label
+      >Type • வகை<select name="type">
+        <option value="Income">Income • வரவு</option>
+        <option value="Expense">Expense • செலவு</option>
+      </select></label
+    >
+    <label
+      >Amount • தொகை ₹<input
+        type="number"
+        required
+        min=".01"
+        step=".01"
+        name="amount"
+        placeholder="0.00"
+    /></label>
+    <label>Date • தேதி<input type="date" required name="date" /></label>
+    <label
+      >Account • கணக்கு<select name="account">
+        <option value="Cash">Cash • ரொக்கம்</option>
+        <option value="Bank">Bank • வங்கி</option>
+      </select></label
+    >
+    <label
+      >Category • பிரிவு<input
+        required
+        name="category"
+        placeholder="Flowers / பூக்கள்"
+    /></label>
+    <label
+      >Donor • நன்கொடையாளர்<select id="donor">
+        <option value="">Regular entry</option>
+      </select></label
+    >
+    <label class="entryDescription"
+      >Description • விவரம்<textarea
+        required
+        rows="2"
+        name="description"
+        placeholder="Description / page"
+      ></textarea>
+    </label>
+  </div>
+  <small>Select a donor to create a numbered receipt for new income.</small
+  ><br />
+  <button id="postEntry" type="submit">
+    Open book to add • புத்தகத்தைத் திறக்கவும்
+  </button>
+</form>
 <form id="login">
-  Choose your saved account book. Leave this blank only to start a new one.<br />
+  Open your latest backup or leave the file empty and set a password for a new
+  book.<br />
   <input id="backup" type="file" accept=".vault" /><input
     type="password"
     required
@@ -222,6 +291,24 @@
     Save a backup after each change. Unsaved entries will be lost when you leave
     or sign out. Keep your password safe.
   </p>
+  <details>
+    <summary>Change book password • கடவுச்சொல் மாற்றம்</summary>
+    <form id="rekey">
+      <label
+        >New book password<input
+          type="password"
+          required
+          minlength="12"
+          id="newBookPass" /></label
+      ><label
+        >Confirm password<input
+          required
+          type="password"
+          id="repeatBookPass" /></label
+      ><button>Save new protected backup</button>
+      <p id="keyStatus" role="status"></p>
+    </form>
+  </details>
   <button id="save">Save backup</button><button id="lock">Lock</button>
   <details id="directory">
     <summary>Donors • நன்கொடையாளர்கள்</summary>
@@ -252,72 +339,7 @@
       </table>
     </section>
   </details>
-  <form id="entry">
-    <h3>New transaction • வரவு செலவு</h3>
-    <div id="voicePanel">
-      <label
-        >Voice • குரல்
-        <select id="speechLang">
-          <option value="ta-IN">தமிழ்</option>
-          <option value="en-IN">English</option>
-        </select></label
-      >
-      <p id="speechTip"></p>
-      <button type="button" id="dictate"></button>
-      <button type="button" id="recordNote"></button>
-      <p id="voiceStatus" role="status"></p>
-      <div id="voicePreview" hidden>
-        <audio controls id="voiceAudio"></audio
-        ><button type="button" id="discardNote"></button>
-      </div>
-    </div>
-    <div class="transactionFields">
-      <label
-        >Type • வகை<select name="type">
-          <option value="Income">Income • வரவு</option>
-          <option value="Expense">Expense • செலவு</option>
-        </select></label
-      >
-      <label
-        >Amount • தொகை ₹<input
-          type="number"
-          required
-          min=".01"
-          step=".01"
-          name="amount"
-          placeholder="0.00"
-      /></label>
-      <label>Date • தேதி<input type="date" required name="date" /></label>
-      <label
-        >Account • கணக்கு<select name="account">
-          <option value="Cash">Cash • ரொக்கம்</option>
-          <option value="Bank">Bank • வங்கி</option>
-        </select></label
-      >
-      <label
-        >Category • பிரிவு<input
-          required
-          name="category"
-          placeholder="Flowers / பூக்கள்"
-      /></label>
-      <label
-        >Donor • நன்கொடையாளர்<select id="donor">
-          <option value="">Regular entry</option>
-        </select></label
-      >
-      <label class="entryDescription"
-        >Description • விவரம்<textarea
-          required
-          rows="2"
-          name="description"
-          placeholder="Description / page"
-        ></textarea>
-      </label>
-    </div>
-    <small>Select a donor to create a numbered receipt for new income.</small
-    ><br />
-    <button id="postEntry" type="submit">Add entry • சேர்க்கவும்</button>
-  </form>
+
   <details>
     <summary>Import notebook entries</summary>
     Use the template below. Enter one transaction on each row. Check for

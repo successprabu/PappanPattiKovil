@@ -1,15 +1,22 @@
+import Passwords, { accountRequest } from "./Passwords";
 import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
 import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Capacitor, registerPlugin } from "@capacitor/core";
-const speech = registerPlugin<{
-  listen(options: { language: string }): Promise<{ text: string }>;
-}>("LedgerSpeech");
-
+import { Capacitor } from "@capacitor/core";
+import NameMic, { speech, dictate } from "./NameMic";
 export type Session = { user: string; editor?: string; accounts?: string };
 async function unlock(user: string, password: string): Promise<Session> {
   if (!["admin", "editor", "treasurer"].includes(user)) throw Error();
+  if (
+    !["localhost", "127.0.0.1"].includes(location.hostname) ||
+    !location.port ||
+    location.port === "4193"
+  ) {
+    const session = await accountRequest(user, password);
+    if (session.user !== user) throw Error();
+    return session;
+  }
   const response = await fetch("/roles/" + user + ".bin", {
     cache: "no-store",
   });
@@ -121,7 +128,7 @@ export default function Access({
       : []),
     ...(session?.accounts
       ? [
-          ["entry", t("கணக்குகள்", "Accounts")],
+          ["entry", t("புதிய பதிவு", "New transaction")],
           ["directory", t("நன்கொடையாளர்கள்", "Donors & receipts")],
           ["csv", t("பழைய பதிவுகள்", "Import")],
           ["period", t("அறிக்கைகள்", "Reports")],
@@ -138,7 +145,11 @@ export default function Access({
     if (!target) return;
     const details = target.closest("details");
     if (details) details.open = true;
-    if (doc.getElementById("book")?.hidden) return;
+    if (doc.getElementById("book")?.hidden) {
+      const item = doc.getElementById(tab === "entry" ? "entry" : "login");
+      if (item) doc.defaultView?.scrollTo(0, item.offsetTop - 10);
+      return;
+    }
     const top =
       (tab === "folder"
         ? doc.getElementById("imageStart")
@@ -239,6 +250,7 @@ export default function Access({
             {busy ? "…" : t("உள்நுழைய", "Login")}
           </button>
         </form>
+        <Passwords lang={lang} />
       </article>
     );
   const role =
@@ -367,6 +379,7 @@ export default function Access({
                   required
                   defaultValue={name}
                 />
+                <NameMic />
               </label>
               <button className="primary">{t("சேமி", "Save profile")}</button>
               <p role="status">{message}</p>
@@ -380,6 +393,7 @@ export default function Access({
           )}
         </>
       )}
+      {tab === "profile" && <Passwords user={session.user} lang={lang} />}
       {tab === "help" && <Changes lang={lang} />}
       {editing && (
         <p>
@@ -398,7 +412,7 @@ export default function Access({
         <p>
           {t(
             "சமீபத்திய கணக்குப் பதிவைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
-            "Open your latest account book with its own password. Save a backup before leaving.",
+            "Enter the transaction below. Open or create your account book before posting.",
           )}
         </p>
       )}
@@ -409,7 +423,11 @@ export default function Access({
           hidden={!editing}
           ref={editor}
           srcDoc={session.editor}
-          onLoad={() => editing && focusTool()}
+          onLoad={() => {
+            const win = editor.current?.contentWindow;
+            if (win) setupMic(win, lang);
+            if (editing) focusTool();
+          }}
         />
       )}
       {session.accounts && (
@@ -426,6 +444,7 @@ export default function Access({
                   ledgerDictation?: (language: string) => Promise<string>;
                 })
               | null;
+            if (frame) setupMic(frame, lang);
             if (frame && Capacitor.getPlatform() === "android")
               frame.ledgerDictation = async (language) =>
                 (await speech.listen({ language })).text;
@@ -473,4 +492,122 @@ export function Utility({
       )}
     </div>
   );
+}
+
+function setupMic(win: Window, lang: number) {
+  const doc = win.document;
+  const style = doc.createElement("style");
+  style.textContent = `
+ button.fieldMic{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;background:#fff3d9;color:#74162d;border:1px solid #dcb580;margin:3px;vertical-align:middle}
+ .transactionFields label:has(.fieldMic){position:relative;padding-right:43px}
+ .transactionFields .fieldMic{position:absolute;right:0;bottom:4px}
+ button.fieldMic:disabled{background:#982445;color:white}
+ #entry:focus-within{border-color:#be853c}
+ @media(prefers-reduced-motion:no-preference){
+ @keyframes listenPulse{to{box-shadow:0 0 0 6px #a5264220}}
+ button.fieldMic:disabled,#recordNote[aria-pressed=true]{animation:listenPulse .8s infinite alternate}
+ @keyframes appearEntry{from{opacity:0;transform:translateY(5px)}}
+ #entry,#rows tr:last-child,#voicePreview{animation:appearEntry .28s ease-out}
+ }`;
+  doc.head.append(style);
+  function attach() {
+    doc
+      .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        "input,textarea",
+      )
+      .forEach((field) => {
+        if (
+          field.dataset.mic ||
+          field.readOnly ||
+          ![
+            "text",
+            "textarea",
+            "search",
+            "tel",
+            "number",
+            "date",
+            "month",
+          ].includes(field.type)
+        )
+          return;
+        field.dataset.mic = "1";
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.className = "fieldMic";
+        b.title =
+          (lang ? "Dictate " : "பேசி நிரப்பவும் ") +
+          (field.placeholder || field.name || field.id);
+        b.setAttribute("aria-label", b.title);
+        b.innerHTML =
+          '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg>';
+        field.after(b);
+        b.onclick = async (e) => {
+          e.preventDefault();
+          b.disabled = true;
+          const language =
+            field.placeholder === "தமிழ்" || field.id.endsWith("Ta")
+              ? "ta-IN"
+              : field.placeholder === "English" || field.id.endsWith("En")
+                ? "en-IN"
+                : doc.querySelector<HTMLSelectElement>("#speechLang")?.value ||
+                  (document.documentElement.lang === "ta" ? "ta-IN" : "en-IN");
+          try {
+            const text = await dictate(language);
+            let value = text
+              .trim()
+              .replace(/[௦-௯]/g, (c) => String(c.charCodeAt(0) - 0xbe6));
+            if (field.type === "number")
+              value = value
+                .replace(/[,₹]/g, "")
+                .replace(/rupees?|ரூபாய்/gi, "")
+                .trim();
+            if (["date", "month"].includes(field.type)) {
+              if (!/^\d{4}-\d\d(-\d\d)?$/.test(value)) {
+                if (
+                  !/[a-z]{3}/i.test(value) ||
+                  !Number.isFinite(Date.parse(value))
+                )
+                  throw Error();
+                value = new Intl.DateTimeFormat("sv-SE").format(
+                  new Date(value),
+                );
+              }
+              if (field.type === "month") value = value.slice(0, 7);
+            }
+            if (
+              !value ||
+              (field.type === "number" && !/^-?\d+(\.\d+)?$/.test(value))
+            )
+              throw Error();
+            if (
+              !field.value ||
+              confirm((lang ? "Replace with " : "மாற்றவா? ") + value)
+            ) {
+              const old = field.value;
+              field.value = value;
+              if (!field.value) {
+                field.value = old;
+                throw Error();
+              }
+              field.dispatchEvent(new Event("input", { bubbles: true }));
+              field.dispatchEvent(new Event("change", { bubbles: true }));
+              field.focus();
+            }
+          } catch {
+            alert(
+              lang
+                ? "Could not fill this field. Try again or type the value."
+                : "மீண்டும் பேசவும் அல்லது தட்டச்சு செய்யவும்.",
+            );
+          } finally {
+            b.disabled = false;
+          }
+        };
+      });
+  }
+  attach();
+  new MutationObserver(attach).observe(doc.body, {
+    childList: true,
+    subtree: true,
+  });
 }

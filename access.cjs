@@ -83,14 +83,20 @@ const assert = require("assert");
     }
     assert.deepEqual(errors, []);
     await p.click('[data-tool="help"]');
-    assert.equal(await p.locator(".changes details").count(), 9);
+    assert.equal(
+      await p.locator(".changes details").count(),
+      require("./app/changes.json").length,
+    );
     await p.click(".language");
     await p.waitForSelector("html[lang=ta]");
     assert.match(await p.innerText(".changes h3"), /உதவியும் மாற்றங்களும்/);
     await p.click(".language");
     await p.waitForSelector("html[lang=en]");
     await p.emulateMedia({ media: "print" });
-    assert.equal(await p.locator(".printCopy h4:visible").count(), 9);
+    assert.equal(
+      await p.locator(".printCopy h4:visible").count(),
+      require("./app/changes.json").length,
+    );
     assert(!(await p.isVisible(".access ol")));
     await p.pdf({
       path: require("path").join(require("os").tmpdir(), "changes-test.pdf"),

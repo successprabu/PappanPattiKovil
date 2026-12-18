@@ -1,3 +1,4 @@
+import NameMic from "./NameMic";
 import { useRef, useState } from "react";
 import {
   BookOpen,
@@ -18,7 +19,7 @@ import {
 } from "lucide-react";
 
 const finance = [
-  ["entry", BookOpen, "வரவு செலவு", "Income & expenses"],
+  ["entry", BookOpen, "புதிய பதிவு", "New transaction"],
   ["directory", UsersRound, "நன்கொடையாளர்கள் மற்றும் ரசீதுகள்", "Donors & receipts"],
   ["period", ChartColumn, "நிதி அறிக்கைகள்", "Financial reports"],
   ["csv", FileInput, "பழைய கணக்குகள் இறக்குமதி", "Import past entries"],
@@ -129,6 +130,7 @@ export default function PhoneAccount({
                   setSaved(false);
                 }}
               />
+              <NameMic />
             </label>
             <small>
               {t(

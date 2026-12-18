@@ -43,7 +43,7 @@ const fs = require("node:fs");
         abort() {}
       };
     });
-    async function open(file) {
+    async function open(file, pass = "synthetic-book-only") {
       await p.goto("http://127.0.0.1:4173/login/", {
         waitUntil: "networkidle",
       });
@@ -61,10 +61,20 @@ const fs = require("node:fs");
       assert(help.includes("குரல் மூலம் வரவு செலவு"));
       await p.click('[data-tool="entry"]');
       const frame = p.frameLocator('iframe[title="Ledger"]');
+      await frame.locator("#entry").waitFor();
+      assert(await frame.locator("#book").isHidden());
+      if (!file) {
+        await frame.locator("#entry [name=category] + button.fieldMic").click();
+        assert.match(
+          await frame.locator("#entry [name=category]").inputValue(),
+          /பூக்கள்/,
+        );
+        await frame.locator("#entry [name=category]").fill("");
+      }
       if (file) await frame.locator("#backup").setInputFiles(file);
-      await frame.locator("#password").fill("synthetic-book-only");
+      await frame.locator("#password").fill(pass);
       await frame.locator("#login button").click();
-      await frame.locator("#dictate").waitFor();
+      await frame.locator("#book").waitFor();
       return frame;
     }
     let frame = await open();
@@ -110,6 +120,15 @@ const fs = require("node:fs");
       await row.locator("audio").evaluate((audio) => audio.error),
       null,
     );
+    await input("#rekey").evaluate((f) => (f.closest("details").open = true));
+    const replacement = "synthetic-replacement";
+    await input("#newBookPass").fill(replacement);
+    await input("#repeatBookPass").fill(replacement);
+    const renewed = p.waitForEvent("download");
+    await input("#rekey button").click();
+    frame = await open(await (await renewed).path(), replacement);
+    assert.equal(await input("#rows tr").count(), 2);
+    assert.equal(await input("#rows .voicePlayer").count(), 1);
     assert.deepEqual(errors, []);
     console.log(
       "Tamil and English drafts, manual posting, audio capture and encrypted playback passed",

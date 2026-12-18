@@ -17,10 +17,33 @@ function fail(int $status): never {
 }
 $dir = __DIR__ . '/published';
 $file = "$dir/content.json";
+// The upgrade package excludes live data. Keep an additional copy outside public_html.
+$archive=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__).'/gallery';
+if(!is_dir($archive)) @mkdir($archive,0700,true);
+function preserveMedia(string $text):void{
+ global $archive,$dir;
+ if(!is_dir($archive))return;
+ preg_match_all('~/published/([a-f0-9]{64}\.(?:jpg|png|webp|gif))~',str_replace('\\/','/',$text),$matches);
+ foreach(array_unique($matches[1]) as $name){
+  $live="$dir/$name";$copy="$archive/$name";
+  if(is_file($live)&&!is_file($copy))storeFile($copy,file_get_contents($live));
+  elseif(!is_file($live)&&is_file($copy))storeFile($live,file_get_contents($copy));
+ }
+}
 function currentContent(): string {
-    global $file;
+    global $file,$archive,$dir;
+    if(!is_file($file)&&is_file("$archive/content.json")){
+      if(!is_dir($dir))@mkdir($dir,0755);
+      $restore=file_get_contents("$archive/content.json");
+      preserveMedia($restore);
+      if(!is_file($file))storeFile($file,$restore);
+    }
     $text = file_get_contents(is_file($file) ? $file : __DIR__.'/content.json');
     if ($text === false) fail(500);
+    if(is_file($file)&&is_dir($archive)&&!isset($_GET['since'])){
+      preserveMedia($text);
+      if(!is_file("$archive/content.json")) storeFile("$archive/content.json",$text);
+    }
     return $text;
 }
 $method = $_SERVER['REQUEST_METHOD'];
@@ -114,5 +137,10 @@ foreach($d['events'] as $e){
 // A fresh generation prevents replay even after restoring previous text.
 $out['generation']=bin2hex(random_bytes(16));
 $json=json_encode($out,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+if(is_dir($archive)){
+ preserveMedia($json);
+ storeFile("$archive/previous.json",currentContent());
+ storeFile("$archive/content.json",$json);
+}
 storeFile($file,$json);
 echo json_encode(['ok'=>true,'revision'=>hash('sha256',$json)]);
