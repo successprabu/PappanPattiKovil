@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   Bell,
 } from "lucide-react";
+import { PhoneBar, PhoneHome, PhoneMenu } from "./Phone";
 import Ornament from "./Ornament";
 import { routes, type Slug } from "./routes";
 import { Capacitor } from "@capacitor/core";
@@ -69,8 +70,13 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
 
   const index = slug ? routes.indexOf(slug) : -1;
   const [native, setNative] = useState(false);
+  const [more, setMore] = useState(false);
   const url = (page?: Slug) =>
-    page ? "/" + page + "/" + (native ? "index.html" : "") : "/";
+    page
+      ? "/" + page + "/" + (native ? "index.html" : "")
+      : native
+        ? "/index.html"
+        : "/";
   const link = (i: number) => url(routes[i]);
 
   const [lang, L] = useState(0),
@@ -101,13 +107,15 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const [photo, setPhoto] = useState(0);
   // Keep the authenticated workspace mounted while changing public pages in this tab.
   useEffect(() => {
-    if (!signed && initialSlug !== "login") return;
-    function visit(path: string) {
+    if (!native && !signed && initialSlug !== "login") return;
+    function visit(path: string, search: string) {
+      const openMore = native && search === "?more=1";
       const page = routes.find(
         (route) =>
           path === "/" + route + "/" || path === "/" + route + "/index.html",
       );
       if (!page && path !== "/" && path !== "/index.html") return false;
+      setMore(openMore);
       show(page);
       M(false);
       setGroup("");
@@ -117,7 +125,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
     }
     function follow(event: MouseEvent) {
       if (
-        (!signed && !expired) ||
+        (!native && !signed && !expired) ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -134,22 +142,22 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
         a.hasAttribute("download") ||
         a.origin !== location.origin ||
         a.hash ||
-        a.search
+        (a.search && (!native || a.search !== "?more=1"))
       )
         return;
-      if (!visit(a.pathname)) return;
+      if (!visit(a.pathname, a.search)) return;
       event.preventDefault();
-      if (a.pathname !== location.pathname)
-        history.pushState(null, "", a.pathname);
+      if (a.pathname + a.search !== location.pathname + location.search)
+        history.pushState({ templeVisit: true }, "", a.pathname + a.search);
     }
-    const back = () => visit(location.pathname);
+    const back = () => visit(location.pathname, location.search);
     document.addEventListener("click", follow);
     window.addEventListener("popstate", back);
     return () => {
       document.removeEventListener("click", follow);
       window.removeEventListener("popstate", back);
     };
-  }, [signed, initialSlug, expired]);
+  }, [signed, initialSlug, expired, native]);
   const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
   const live = events
     .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
@@ -177,6 +185,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const t = (a: string, b: string) => (lang ? b : a);
   useEffect(() => {
     setNative(Capacitor.isNativePlatform());
+    setMore(Capacitor.isNativePlatform() && location.search === "?more=1");
     L(Number(localStorage.lang === "en"));
     fetch("/content.json", { cache: "no-store" })
       .then((r) => r.json())
@@ -257,65 +266,89 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   return (
     <>
       <div id="home" />
-      <header>
-        <a className="brand" href="/" onClick={() => M(false)}>
-          <img src="/logo.svg" alt="" />
-          <span>
-            {t("அருள்மிகு", "Arulmigu")}
-            <br />
-            {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
-          </span>
-        </a>
-        <nav id="primary-nav" className={menu ? "open" : ""}>
-          {[
-            undefined,
-            "history",
-            "guide",
-            "pooja",
-            "festivals",
-            "gallery",
-            "contact",
-          ].map((name) => {
-            const target = name as Slug | undefined;
-            return (
-              <a
-                key={name || "home"}
-                className={name === "guide" ? "guideLink" : undefined}
-                aria-current={slug === target ? "page" : undefined}
-                href={url(target)}
-                onClick={() => M(false)}
-              >
-                {!target
-                  ? t("முகப்பு", "Home")
-                  : target === "guide"
-                    ? t("தலக் கையேடு", "Temple guide")
-                    : title(routes.indexOf(target))}
-              </a>
-            );
-          })}
-        </nav>
-        <button
-          className="language"
-          onClick={() => {
+      {native ? (
+        <PhoneBar
+          t={t}
+          url={url}
+          more={more}
+          slug={slug}
+          signed={signed}
+          heading={heading}
+          back={() => {
+            if (history.state?.templeVisit) history.back();
+            else {
+              show(undefined);
+              setMore(false);
+              history.replaceState(null, "", url());
+              window.scrollTo(0, 0);
+            }
+          }}
+          switchLanguage={() => {
             localStorage.lang = lang ? "ta" : "en";
             L(1 - lang);
           }}
-        >
-          <Globe size={17} />
-          {t("English", "தமிழ்")}
-        </button>
-        <Utility signed={signed} lang={lang} loginUrl={url("login")} />
-        <button
-          className="mobile"
-          aria-controls="primary-nav"
-          aria-expanded={menu}
-          aria-label="Menu"
-          onClick={() => M(!menu)}
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
-      </header>
-      <main>
+        />
+      ) : (
+        <header>
+          <a className="brand" href="/" onClick={() => M(false)}>
+            <img src="/logo.svg" alt="" />
+            <span>
+              {t("அருள்மிகு", "Arulmigu")}
+              <br />
+              {t("ஒச்சாண்டம்மன் கோயில்", "Ochandamman Temple")}
+            </span>
+          </a>
+          <nav id="primary-nav" className={menu ? "open" : ""}>
+            {[
+              undefined,
+              "history",
+              "guide",
+              "pooja",
+              "festivals",
+              "gallery",
+              "contact",
+            ].map((name) => {
+              const target = name as Slug | undefined;
+              return (
+                <a
+                  key={name || "home"}
+                  className={name === "guide" ? "guideLink" : undefined}
+                  aria-current={slug === target ? "page" : undefined}
+                  href={url(target)}
+                  onClick={() => M(false)}
+                >
+                  {!target
+                    ? t("முகப்பு", "Home")
+                    : target === "guide"
+                      ? t("தலக் கையேடு", "Temple guide")
+                      : title(routes.indexOf(target))}
+                </a>
+              );
+            })}
+          </nav>
+          <button
+            className="language"
+            onClick={() => {
+              localStorage.lang = lang ? "ta" : "en";
+              L(1 - lang);
+            }}
+          >
+            <Globe size={17} />
+            {t("English", "தமிழ்")}
+          </button>
+          <Utility signed={signed} lang={lang} loginUrl={url("login")} />
+          <button
+            className="mobile"
+            aria-controls="primary-nav"
+            aria-expanded={menu}
+            aria-label="Menu"
+            onClick={() => M(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </header>
+      )}
+      <main className={native ? "phoneMain" : undefined}>
         {warning && (
           <div className="idleWarning" role="alert">
             {t(
@@ -347,7 +380,30 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
             </div>
           </div>
         )}
-        {slug === "login" ? null : !slug ? (
+        {slug === "login" ? null : native && more ? (
+          <PhoneMenu url={url} t={t} title={title} />
+        ) : native && !slug ? (
+          <PhoneHome
+            t={t}
+            url={url}
+            banners={banners}
+            slide={slide}
+            setSlide={S}
+            news={live.length ? description(live[0]) : content("notice")}
+            special={
+              specials.length
+                ? description(specials[0])
+                : data.special[lang] || ""
+            }
+            festival={
+              festivals.length
+                ? dateLabel(festivals[0].start) +
+                  " · " +
+                  description(festivals[0])
+                : ""
+            }
+          />
+        ) : !slug ? (
           <>
             <section
               key={slide}
@@ -513,7 +569,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                                 onClick={() => {
                                   setPhoto(n);
                                   document
-                                    .querySelector(".galleryPage h1")
+                                    .querySelector(".galleryPage")
                                     ?.scrollIntoView({ block: "start" });
                                 }}
                               >
@@ -596,73 +652,75 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           </>
         )}
       </main>
-      <footer>
-        <div className="footerMain">
-          <div className="footerIdentity">
-            <Ornament name="lamp" />
-            <h2>
-              {t("அருள்மிகு ஒச்சாண்டம்மன் கோயில்", "Arulmigu Ochandamman Temple")}
-            </h2>
-            <span>
-              {t(
-                "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
-                "Pappapatti, Madurai District, Tamil Nadu",
-              )}
+      {!native && (
+        <footer>
+          <div className="footerMain">
+            <div className="footerIdentity">
+              <Ornament name="lamp" />
+              <h2>
+                {t("அருள்மிகு ஒச்சாண்டம்மன் கோயில்", "Arulmigu Ochandamman Temple")}
+              </h2>
+              <span>
+                {t(
+                  "பாப்பாபட்டி, மதுரை மாவட்டம், தமிழ்நாடு",
+                  "Pappapatti, Madurai District, Tamil Nadu",
+                )}
+              </span>
+            </div>
+            <div
+              className="cards"
+              role="navigation"
+              aria-label={t("கோயில் தகவல்கள்", "Temple information")}
+            >
+              {[
+                [1, 2, 5, 4],
+                [0, 6, 3, 7],
+              ].map((links, n) => (
+                <div key={n}>
+                  <h3>
+                    {n
+                      ? t("கோயிலை அறிய", "Explore the temple")
+                      : t("தரிசன வழிகாட்டி", "Plan your visit")}
+                  </h3>
+                  {links.map((i) => {
+                    const Icon = items[i][3];
+                    return (
+                      <a
+                        key={i}
+                        href={link(i)}
+                        aria-current={index === i ? "page" : undefined}
+                      >
+                        <Icon size={19} aria-hidden />
+                        {title(i)}
+                      </a>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+            <a
+              className="topLink"
+              href="#home"
+              aria-label={t("மேலே செல்ல", "Back to top")}
+            >
+              <ArrowUp size={20} />
+            </a>
+          </div>
+          <div className="credit">
+            <span>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</span>
+            <span lang="en">
+              Website by{" "}
+              <a
+                href="https://mysuccessai.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                MySuccessAI.in
+              </a>
             </span>
           </div>
-          <div
-            className="cards"
-            role="navigation"
-            aria-label={t("கோயில் தகவல்கள்", "Temple information")}
-          >
-            {[
-              [1, 2, 5, 4],
-              [0, 6, 3, 7],
-            ].map((links, n) => (
-              <div key={n}>
-                <h3>
-                  {n
-                    ? t("கோயிலை அறிய", "Explore the temple")
-                    : t("தரிசன வழிகாட்டி", "Plan your visit")}
-                </h3>
-                {links.map((i) => {
-                  const Icon = items[i][3];
-                  return (
-                    <a
-                      key={i}
-                      href={link(i)}
-                      aria-current={index === i ? "page" : undefined}
-                    >
-                      <Icon size={19} aria-hidden />
-                      {title(i)}
-                    </a>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-          <a
-            className="topLink"
-            href="#home"
-            aria-label={t("மேலே செல்ல", "Back to top")}
-          >
-            <ArrowUp size={20} />
-          </a>
-        </div>
-        <div className="credit">
-          <span>✦　{t("ஓம் சக்தி பராசக்தி", "Om Sakthi Parasakthi")}　✦</span>
-          <span lang="en">
-            Website by{" "}
-            <a
-              href="https://mysuccessai.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              MySuccessAI.in
-            </a>
-          </span>
-        </div>
-      </footer>
+        </footer>
+      )}
     </>
   );
 }

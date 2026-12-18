@@ -97,3 +97,7 @@ For individual images and ZIP selections export content.json after reviewing the
 Run `node session.cjs` with ROLE_FILE set and the public export on port 4173. Activity in either embedded tool counts. A warning appears after 55 minutes of inactivity. Expiry clears both tools, including the open ledger. A suspended browser checks the deadline on resume. The standalone local utility runs separately from the website login.
 
 Individual gallery and header uploads accept JPEG, PNG or WebP files up to 20 MB. Files over 2 MB are converted to JPEG at up to 1800 pixels on the long edge. Transparent areas in converted files become white. Animated GIFs retain their 2 MB limit. Use folder albums for larger collections to avoid loading every image on every page. Download website changes produces content.json. Download album produces gallery.zip. Review both before deployment.
+
+## Android 1.7
+
+[View the mobile layout and navigation instructions](docs/android/README.md). Run mobile-login.cjs and session.cjs with ROLE_FILE set to exercise the bundled routes in Chromium.

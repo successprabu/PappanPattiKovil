@@ -56,14 +56,18 @@ const { chromium } = require("playwright"),
         .locator('#media img[src^="data:image/jpeg"]')
         .first()
         .waitFor();
-      if (mobile) await p.tap("header .mobile");
-      await p.click('nav a[href="/history/' + suffix + '"]');
+      if (mobile) await p.tap(".phoneTabs a:last-child");
+      await p.click(
+        (mobile ? ".phoneMenu" : "nav") + ' a[href="/history/' + suffix + '"]',
+      );
       await p.waitForSelector(".landing");
-      await p.click(".brand");
+      await p.click(mobile ? ".phoneTabs a:first-child" : ".brand");
       await p.waitForSelector(".place");
       await p.goBack();
       await p.waitForSelector(".landing");
-      await p.click('header a[href="/login/' + suffix + '"]');
+      await p.click(
+        (mobile ? ".phoneTabs" : "header") + ' a[href="/login/' + suffix + '"]',
+      );
       await p.waitForSelector(".workspace");
       assert.equal(
         await frame.locator("#titleEn").inputValue(),
@@ -100,11 +104,16 @@ const { chromium } = require("playwright"),
           await ledger.locator("#password").click();
           await p.waitForSelector(".idleWarning", { state: "hidden" });
         }
-        await p.click(".brand");
+        await p.click(mobile ? ".phoneTabs a:first-child" : ".brand");
         await p.waitForSelector(".place");
         await p.clock.fastForward(61 * 60000);
         await p.waitForSelector(".workspace", { state: "detached" });
-        await p.click('header a[href="/login/' + suffix + '"]');
+        await p.click(
+          (mobile ? ".phoneTabs" : "header") +
+            ' a[href="/login/' +
+            suffix +
+            '"]',
+        );
         await p.waitForSelector("[name=user]");
         console.log(user, "idle sign-out from home passed", mobile);
       }

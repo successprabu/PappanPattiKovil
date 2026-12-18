@@ -1,0 +1,413 @@
+/* Android shell. Keep public web styles independent. */
+body:has(.phoneBar) {
+  --header-height: 64px;
+  background: #fff9ef;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+.phoneBar {
+  padding: 0 max(12px, calc(50% - 380px));
+  gap: 8px;
+  border: 0;
+  background: #fff9ef;
+  z-index: 5;
+  white-space: normal;
+}
+.phoneBar > img {
+  width: 39px;
+}
+.phoneBar strong {
+  margin-right: auto;
+  font:
+    700 clamp(13px, 3.7vw, 19px)/1.45 "Noto Serif Tamil",
+    Georgia;
+  overflow-wrap: anywhere;
+}
+.phoneBar button,
+.phoneBar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 44px;
+  flex: none;
+}
+.phoneBar .language {
+  font-size: 13px;
+  padding: 0 10px;
+  min-height: 36px;
+  gap: 4px;
+}
+.phoneBar .language svg {
+  display: block;
+}
+.phoneBar .ornament img {
+  height: 39px;
+  width: 39px;
+}
+.phoneTabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px max(3px, calc(50% - 380px))
+    calc(6px + env(safe-area-inset-bottom));
+  background: #fffdf7;
+  z-index: 6;
+  box-shadow: 0 -2px 15px #59182b12;
+  border-top: 1px solid #efdcc5;
+}
+.phoneTabs a {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  font-size: clamp(10px, 2.7vw, 13px);
+  color: #76504b;
+}
+.phoneTabs span {
+  display: grid;
+  place-items: center;
+  padding: 5px 15px;
+  border-radius: 22px;
+}
+.phoneTabs a[aria-current] {
+  color: #84122c;
+}
+.phoneTabs a[aria-current] span {
+  background: #871831;
+  color: #ffdf93;
+  animation: tabIn 0.26s ease-out;
+}
+.phoneMain {
+  max-width: 780px;
+  margin: auto;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
+}
+.phoneMain .idleWarning {
+  bottom: 85px;
+}
+.phoneMain .crumb,
+.phoneMain .landing h1,
+.phoneMain #guide > h2,
+.phoneMain #guide > .guideMark {
+  display: none;
+}
+.phoneMain .pageSpread,
+.phoneMain .galleryPage {
+  min-height: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+}
+.phoneMain .pageArt {
+  position: relative;
+  order: -1;
+  top: 0;
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  border-radius: 22px;
+  height: clamp(165px, 28svh, 290px);
+}
+.phoneMain .pageSpread article,
+.phoneMain .galleryPage .landing {
+  padding: 20px 18px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.phoneMain .accountView .pageArt,
+.phoneMain .access .emblem {
+  display: none;
+}
+.phoneMain .access:not(.workspace) {
+  margin: 6svh auto auto;
+  width: 91%;
+  border: 1px solid #ecd2b5;
+  background: #fffef9;
+  border-radius: 22px;
+  box-shadow: 0 10px 32px #5c132009;
+}
+.phoneMain #guide {
+  padding: 4px 12px;
+}
+.phoneMain .chapters summary {
+  padding: 16px 12px;
+  font-size: 14px;
+  gap: 8px;
+}
+.phoneMain .guideTools {
+  padding: 14px 10px;
+}
+.phoneMain .workspace iframe {
+  height: 62svh;
+  min-height: 360px;
+}
+.phoneHome,
+.phoneMenu {
+  padding: 4px 16px;
+}
+.phoneHero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  height: clamp(218px, 63vw, 320px);
+  background: #56101b;
+  color: #fff9e8;
+  box-shadow: 0 8px 22px #5307161a;
+}
+.phoneHero > img,
+.phoneHero:before {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 81% 50%;
+  z-index: -2;
+}
+.phoneHero:before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    #29040dfa 0%,
+    #380611aa 30%,
+    transparent 70%
+  );
+}
+.phoneHero > div {
+  padding: 18px;
+  width: 100%;
+}
+.phoneHero h1 {
+  font:
+    700 clamp(17px, 4.65vw, 31px)/1.55 "Noto Serif Tamil",
+    Georgia;
+  margin: 0 0 6px;
+  color: inherit;
+  text-align: left;
+}
+:lang(en) .phoneHero h1 {
+  font-size: clamp(23px, 6vw, 34px);
+  line-height: 1.22;
+}
+.phoneHero .place {
+  margin: 0;
+  color: #ffe09d;
+  font-size: 12px;
+  gap: 5px;
+  justify-content: flex-start;
+}
+.phoneHero button {
+  position: absolute;
+  right: 8px;
+  top: 30%;
+  padding: 10px;
+  background: #29040d99;
+  border-radius: 50%;
+}
+.phoneQuick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 20px -6px;
+}
+.phoneQuick a {
+  flex-direction: column;
+  font-size: clamp(10px, 2.75vw, 14px);
+  gap: 7px;
+}
+.phoneQuick span {
+  padding: 13px;
+  display: grid;
+  place-items: center;
+  background: #fce7d8;
+  color: #9e2833;
+  border-radius: 18px;
+}
+.phoneQuick a:nth-child(2) span {
+  color: #aa5405;
+  background: #ffedc3;
+}
+.phoneQuick a:nth-child(3) span {
+  color: #973452;
+  background: #f8dfdf;
+}
+.phoneQuick a:nth-child(4) span {
+  color: #2a6658;
+  background: #deeee5;
+}
+.phoneNotice,
+.phoneFestival {
+  padding: 14px 12px;
+  gap: 10px;
+  background: #fff0d1;
+  border: 1px solid #efce95;
+  border-radius: 18px;
+  font-size: 14px;
+}
+.phoneNotice p {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #552d24;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.phoneNotice svg,
+.phoneFestival svg:last-child,
+.phoneMenu svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.phoneFestival {
+  margin-top: 10px;
+  background: #fffcf4;
+}
+.phoneExplore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 23px 0 12px;
+  font:
+    700 17px "Noto Serif Tamil",
+    Georgia;
+}
+.phoneExplore a {
+  gap: 2px;
+  font:
+    600 12px "Noto Sans Tamil",
+    Arial;
+}
+.phoneFeatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.phoneFeatures a {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  color: white;
+  background: #480413;
+  isolation: isolate;
+}
+.phoneFeatures img {
+  width: 100%;
+  height: clamp(120px, 34vw, 180px);
+  object-fit: cover;
+}
+.phoneFeatures span {
+  position: absolute;
+  padding: 36px 10px 12px;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(transparent, #28020af5);
+  font-size: clamp(12px, 3.15vw, 17px);
+}
+.phoneMenu a {
+  padding: 14px 10px;
+  min-height: 55px;
+  border-bottom: 1px solid #eedcc0;
+  gap: 16px;
+  color: #631327;
+}
+.phoneMenu svg {
+  color: #ac5811;
+}
+.menuMark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font:
+    700 16px "Noto Serif Tamil",
+    Georgia;
+  padding: 12px;
+  background: #ffefce;
+  border-radius: 18px;
+}
+.phoneMenu .phoneCredit {
+  justify-content: center;
+  font-size: 12px;
+  border: 0;
+}
+.phoneMain :is(a, button):active,
+.phoneTabs a:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+@keyframes tabIn {
+  from {
+    transform: scale(0.76);
+    opacity: 0.6;
+  }
+}
+@keyframes phoneEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes templeZoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phoneHero > img {
+    animation: templeZoom 3s ease-out;
+  }
+  .phoneMain
+    :is(
+      .phoneHome,
+      .phoneMenu,
+      #guide,
+      .pageSpread,
+      .galleryPage,
+      .largePhoto
+    ) {
+    animation: phoneEnter 0.26s ease-out;
+  }
+  .phoneQuick a,
+  .phoneMenu a {
+    animation: phoneEnter 0.32s both;
+  }
+  .phoneQuick a:nth-child(2),
+  .phoneMenu a:nth-child(3) {
+    animation-delay: 0.05s;
+  }
+  .phoneQuick a:nth-child(3),
+  .phoneMenu a:nth-child(4) {
+    animation-delay: 0.1s;
+  }
+  .phoneQuick a:nth-child(4),
+  .phoneMenu a:nth-child(n + 5) {
+    animation-delay: 0.15s;
+  }
+}
+@media (max-width: 365px) {
+  .phoneBar {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .phoneBar .language {
+    padding: 0 6px;
+  }
+  .phoneBar .language svg {
+    display: none;
+  }
+  .phoneHome {
+    padding: 2px 12px;
+  }
+  .phoneQuick span {
+    padding: 11px;
+  }
+  .phoneNotice .ornament img {
+    width: 38px;
+    height: 38px;
+  }
+}

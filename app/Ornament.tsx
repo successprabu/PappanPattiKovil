@@ -1,4 +1,8 @@
-export default function Ornament({ name }: { name: "lotus" | "lamp" }) {
+export default function Ornament({
+  name,
+}: {
+  name: "lotus" | "lamp" | "bell" | "kolam";
+}) {
   return (
     <picture className="ornament" aria-hidden="true">
       <source
