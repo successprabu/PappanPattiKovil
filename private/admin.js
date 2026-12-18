@@ -348,7 +348,7 @@ el("login").onsubmit = async (e) => {
   e.preventDefault();
   try {
     const file = el("backup").files[0],
-      saved = file ? JSON.parse(await file.text()) : readDevice();
+      saved = file ? JSON.parse(await file.text()) : await readDevice();
     salt = saved ? bytes(saved.salt) : random(16);
     const material = await crypto.subtle.importKey(
       "raw",

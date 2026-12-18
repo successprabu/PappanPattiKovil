@@ -275,6 +275,7 @@
   <button id="postEntry" type="submit">Save entry • சேமி</button>
 </form>
 <form id="login">
+  <p id="sharing" role="status" hidden></p>
   <h3>Open account book • கணக்குப் புத்தகம்</h3>
   <label
     >Account book
@@ -299,6 +300,10 @@
   <div id="entries">
     <h3>Entries • பதிவுகள்</h3>
     <button id="startEntry">+ New transaction • புதிய பதிவு</button>
+    <button type="button" hidden id="shareBook">
+      Share this book • பகிரவும்</button
+    ><button type="button" hidden id="retryBook">Retry sync</button>
+    <p id="syncState" role="status" hidden></p>
     <button id="save">Download backup</button><button id="lock">Lock</button>
     <p id="storageState" role="status">
       Keep a separate backup before changing devices or clearing browser data.

@@ -27,8 +27,90 @@ el("books").onchange = () => (el("backup").value = "");
 el("backup").onchange = () => {
   if (el("backup").files.length) el("books").value = "";
 };
-function readDevice() {
+let cloudCall,
+  cloudRevision = 0,
+  cloudReady = false,
+  shared = false,
+  conflict = false;
+window.connectBook = async (call) => {
+  const message = el("sharing");
+  message.hidden = false;
+  message.textContent = "Checking for a shared book…";
+  const button = el("login").querySelector("button");
+  button.disabled = true;
+  try {
+    const state = await call({ op: "status" });
+    cloudCall = call;
+    cloudReady = true;
+    cloudRevision = state.revision;
+    if (cloudRevision) {
+      el("books").add(
+        new Option("Shared temple book • பொதுக் கணக்கு", "shared"),
+        0,
+      );
+      if (!el("backup").files.length) el("books").value = "shared";
+      message.textContent =
+        "Use the shared book password to open the latest entries.";
+    } else
+      message.textContent =
+        "Open your existing book first, then choose Share this book.";
+  } catch {
+    message.textContent =
+      "Shared book unavailable. Local books are still available.";
+  } finally {
+    button.disabled = false;
+  }
+};
+el("shareBook").onclick = () => {
+  if (!ledger.length)
+    return alert("Add an entry or open your existing book before sharing.");
+  if (
+    !confirm(
+      "Share this encrypted book with temple administrators and treasurers? They will need the book password.",
+    )
+  )
+    return;
+  shared = true;
+  el("shareBook").hidden = true;
+  dirty = true;
+  storeDevice();
+};
+el("retryBook").onclick = () => storeDevice();
+async function saveShared(book) {
+  const status = el("syncState");
+  status.hidden = false;
+  el("retryBook").hidden = true;
+  try {
+    if (conflict) throw Error("409");
+    const result = await cloudCall({
+      op: "save",
+      revision: cloudRevision,
+      book,
+    });
+    if (result.revision !== cloudRevision + 1) throw Error();
+    cloudRevision = result.revision;
+    status.textContent = "Saved to shared book • பகிரப்பட்ட கணக்கில் சேமிக்கப்பட்டது";
+    return true;
+  } catch (e) {
+    conflict = e.message === "409";
+    el("retryBook").hidden = conflict;
+    status.textContent = conflict
+      ? "Another copy was saved first. Download your backup, reopen the shared book and reapply your changes."
+      : "Shared save failed. Download a backup before leaving. Retry or sign in again.";
+    return false;
+  }
+}
+async function readDevice() {
   const k = el("books").value;
+  if (k === "shared") {
+    const result = await cloudCall({ op: "open" });
+    if (!result.book) throw Error();
+    cloudRevision = result.revision;
+    return {
+      ...result.book,
+      data: Uint8Array.from(atob(result.book.data), (c) => c.charCodeAt(0)),
+    };
+  }
   if (!k) return null;
   const data = JSON.parse(localStorage.getItem(k));
   bookRevision = data.version;
@@ -39,6 +121,13 @@ function readDevice() {
 }
 function beginBook(file) {
   storageKey = el("books").value;
+  shared = !file && storageKey === "shared";
+  el("shareBook").hidden = !cloudReady || !!cloudRevision || shared;
+  if (shared) {
+    el("storageState").textContent =
+      "Shared book • Reopen to see changes from other devices.";
+    return;
+  }
   if (file || !storageKey) {
     storageKey = prefix + Date.now() + "." + crypto.randomUUID();
     bookRevision = "";
@@ -50,6 +139,7 @@ function storeDevice() {
     secret = key,
     s = [...salt],
     status = el("storageState");
+  const remote = shared;
   status.textContent = "Saving…";
   queue = queue
     .then(async () => {
@@ -76,6 +166,16 @@ function storeDevice() {
         if ((stored?.version || "") !== bookRevision) throw Error();
         localStorage.setItem(storageKey, value);
         bookRevision = version;
+      }
+      if (remote) {
+        const ok = await saveShared(JSON.parse(value));
+        if (state === serializeBook() && secret === key) {
+          dirty = !ok;
+          status.textContent = ok
+            ? "Reopen to see changes from other devices."
+            : "Changes pending • மாற்றங்கள் சேமிக்கப்படவில்லை";
+        }
+        return;
       }
       if (navigator.locks) await navigator.locks.request(storageKey, write);
       else write();

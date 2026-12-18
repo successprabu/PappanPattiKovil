@@ -1,11 +1,16 @@
-import Passwords, { accountRequest } from "./Passwords";
+import Passwords, { accountRequest, accountHost } from "./Passwords";
 import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
 import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import NameMic, { speech, dictate } from "./NameMic";
-export type Session = { user: string; editor?: string; accounts?: string };
+export type Session = {
+  user: string;
+  editor?: string;
+  accounts?: string;
+  bookToken?: string;
+};
 async function unlock(user: string, password: string): Promise<Session> {
   if (!["admin", "editor", "treasurer"].includes(user)) throw Error();
   if (
@@ -449,7 +454,25 @@ export default function Access({
                   ledgerDictation?: (language: string) => Promise<string>;
                 })
               | null;
-            if (frame) setupMic(frame, lang);
+            if (frame) {
+              setupMic(frame, lang);
+              const token = session.bookToken;
+              if (token)
+                (frame as any).connectBook?.(async (body: unknown) => {
+                  const response = await fetch(accountHost() + "/books.php", {
+                    method: "POST",
+                    redirect: "error",
+                    cache: "no-store",
+                    headers: {
+                      "Content-Type": "application/json",
+                      "X-Book-Token": token,
+                    },
+                    body: JSON.stringify(body),
+                  });
+                  if (!response.ok) throw Error(String(response.status));
+                  return response.json();
+                });
+            }
             if (frame && Capacitor.getPlatform() === "android")
               frame.ledgerDictation = async (language) =>
                 (await speech.listen({ language })).text;

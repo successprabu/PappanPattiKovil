@@ -42,7 +42,15 @@ if(is_file($file)){
  $original=$secret;
 }
 $plain=unwrap(file_get_contents(__DIR__."/roles/$user.bin"),$original);
-if($op==='login')exit($plain);
+if($op==='login'){
+ if($user==='editor'||!is_file(dirname(__DIR__).'/kovil-db.json'))exit($plain);
+ $result=json_decode($plain,true);
+ $token=bin2hex(random_bytes(32));
+ $stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',__DIR__."/roles/$user.bin"));
+ foreach(glob("$dir/book-*")?:[] as $old)if(filemtime($old)<time()-3600)@unlink($old);
+ if(file_put_contents("$dir/book-".hash('sha256',$token),json_encode(['role'=>$user,'stamp'=>$stamp]),LOCK_EX))$result['bookToken']=$token;
+ exit(json_encode($result));
+}
 $new=$d['next']??'';
 if(!in_array($op,['reset','change'],true)||!is_string($new)||strlen($new)<16||$new===$secret)deny();
 $code=bin2hex(random_bytes(20));

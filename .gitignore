@@ -8,3 +8,4 @@ out/
 *.zip
 next-env.d.ts
 tsconfig.tsbuildinfo
+/**/kovil-db.json

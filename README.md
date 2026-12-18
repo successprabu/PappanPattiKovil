@@ -1,6 +1,6 @@
 # Pappanpatti Kovil
 
-Next.js website, Android app and local bookkeeping. Admin publishing uses one PHP endpoint and files on Hostinger. No database or separate service is required.
+Next.js website, Android app and local bookkeeping. Admin publishing uses PHP and files on Hostinger. Optional MySQL storage shares one encrypted account book. See the installation steps below.
 
 ## Windows setup
 
@@ -9,7 +9,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 ## Publishing
 
 1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user must be able to create and write public_html/published/. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
-2. For an existing installation, extract releases/Hostinger-upgrade-1.12.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
+2. For an existing installation, extract releases/Hostinger-upgrade-1.13.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
 3. Sign in as admin. Edit both languages in Website or schedule events in Announcements. Open Gallery and choose a page. Home supports replacement, reordering and multiple photos. Removing all Home photos restores the original artwork. Choose Gallery for titled public albums. Obtain permission and remove location metadata before uploading.
 4. Choose Save & publish once for all changes. Check for confirmation and open a private browser window. Active visitors refresh within 30 seconds while online. The updated Android app reads the same site. The editor role can prepare a copy for the admin. Download a copy is optional and references uploaded images. Back up the whole published/ folder to preserve them. Removing an image removes it from display but its previous URL can still work. Delete unused files separately if necessary.
 5. Signed submissions use an encrypted admin key and the deployed roles/admin.pem public key. The host rejects unsigned writes and stale revisions. If a save conflicts, reopen and reapply edits to the latest version. Keep passwords strong and rotate any test credentials before public launch. Anyone with the admin password can publish.
@@ -142,3 +142,13 @@ On the hosted website and Android app, Profile → Change password creates a one
 4. Sign in, change your password, save the recovery code and check the new login. Check the gallery in a second browser. Keep ledger backups separately. If photos disappeared before this upgrade, restore the missing files from the most recent intact hosting backup.
 
 The private directory also stores encrypted role credential wrappers. Password changes apply to current hosted sign-ins. Old downloaded bundles and existing sessions cannot be revoked by changing a password. If a signing credential is compromised, rotate the signing key and role bundles and migrate the private credential state. Never deploy the localhost static test server as a login service. Test account changes only on a disposable PHP instance with account-test.cjs.
+
+## MySQL shared account book
+
+1. Back up the hosting files, database and latest account book. Rotate any previously shared database password in hPanel. Confirm the database belongs to the same hosting server. The PHP endpoint uses 127.0.0.1 port 3306 with PDO MySQL. Enable PHP 8.1+, OpenSSL, HTTPS and PDO MySQL.
+2. Copy [the configuration template](deploy/kovil-db.example.json) to **kovil-db.json one directory above public_html**. Use the new actual password as a JSON string, without URL encoding. Limit access to the hosting account. Never put this file inside public_html, a release archive or Git. Use a database user restricted to this database. The first authenticated connection creates kovil_shared_book and requires CREATE, SELECT, INSERT and UPDATE. Existing tables are left alone.
+3. Extract the 1.13 upgrade over the existing public_html files. Preserve existing data directories. Sign out and back in as Admin or Treasurer. Open Entries. On the device containing the latest complete records, unlock the existing local book or open a downloaded backup. Verify balances, then select Share this book once. This creates the shared book only when none exists. It never merges separate books.
+4. On another device, sign in and select Shared temple book in Entries. Use the same book password. Verify the entries and totals. Reopen the shared book to refresh changes from other users. Save a separate encrypted backup regularly. Local books stay separate and do not automatically receive changes from the shared book.
+5. A stale revision is rejected. Download a backup of pending changes, reopen the shared book and reapply them. For connection failures use Retry sync. Book access expires after an hour without a book request. Sign in again if necessary. If attachments make a book large, check PHP post_max_size and MySQL max_allowed_packet. A failed shared save stays in memory until leaving the page.
+
+MySQL holds the current and previous encrypted snapshots, revision, last role and update time. The server does not receive the book password. Gallery photos and public content retain their existing storage. Removing the configuration disables shared access. Test mysql-test.cjs only with an empty disposable MariaDB or MySQL database on a PHP test host at 127.0.0.1 port 4195.
