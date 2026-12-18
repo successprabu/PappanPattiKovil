@@ -9,7 +9,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 ## Publishing
 
 1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user must be able to create and write public_html/published/. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
-2. For an existing installation, extract releases/Hostinger-upgrade-1.9.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
+2. For an existing installation, extract releases/Hostinger-upgrade-1.9.1.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
 3. Sign in as admin. Edit both languages in Website or schedule events in Announcements. Open Gallery and choose a page. Home supports replacement, reordering and multiple photos. Removing all Home photos restores the original artwork. Choose Gallery for titled public albums. Obtain permission and remove location metadata before uploading.
 4. Choose Save & publish once for all changes. Check for confirmation and open a private browser window. Active visitors refresh within 30 seconds while online. The updated Android app reads the same site. The editor role can prepare a copy for the admin. Download a copy is optional and references uploaded images. Back up the whole published/ folder to preserve them. Removing an image removes it from display but its previous URL can still work. Delete unused files separately if necessary.
 5. Signed submissions use an encrypted admin key and the deployed roles/admin.pem public key. The host rejects unsigned writes and stale revisions. If a save conflicts, reopen and reapply edits to the latest version. Keep passwords strong and rotate any test credentials before public launch. Anyone with the admin password can publish.
@@ -109,3 +109,9 @@ Individual gallery and header uploads accept JPEG, PNG or WebP files up to 20 MB
 Admin and Editor can choose Preview gallery or use the Gallery navigation link in the same signed-in tab. Show published photos compares the draft with the public content loaded in that session. In the Android app this is the bundled copy. Unsaved previews end on refresh, sign-out or session expiry.
 
 On Hostinger the administrator publishes directly from the signed-in editor. Static previews and the standalone offline tool can only export drafts.
+
+## Gallery 1.9.1
+
+[Gallery previews and controls](docs/gallery/README.md)
+
+Run `node gallery-view.cjs` with the exported site on port 4173. It checks slideshow playback, keyboard and touch controls, full-screen viewing, title filters, reduced motion and mobile spacing. The test uses local sample photos.

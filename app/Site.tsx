@@ -28,6 +28,7 @@ import Access, { Utility, type Session } from "./Access";
 import useIdleLock from "./useIdleLock";
 import { useCallback } from "react";
 import { useSlides } from "./Slides";
+import Gallery from "./Gallery";
 import PageArt from "./PageArt";
 import Guide from "./Guide";
 import defaults from "../public/content.json";
@@ -389,7 +390,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
         (p) => !group || !groups.has(group) || groupKey(p) === group,
       )
     : banners.map((src) => galleryItem(src, "", ""));
-  const current = photos[photo] || photos[0];
+
   const content = (key: string) =>
     data[key]?.[lang] ||
     data[key]?.[0] ||
@@ -759,78 +760,15 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
                               </select>
                             </label>
                           )}
-                          <img
-                            className="largePhoto"
-                            src={current.src}
-                            alt={
-                              (label(current) || title(3)) + " " + (photo + 1)
-                            }
+                          <Gallery
+                            key={group}
+                            photos={photos}
+                            index={photos[photo] ? photo : 0}
+                            onSelect={setPhoto}
+                            lang={lang}
+                            label={label}
+                            title={title(3)}
                           />
-                          {label(current) && (
-                            <strong
-                              className="galleryCaption"
-                              aria-live="polite"
-                            >
-                              {label(current)}
-                            </strong>
-                          )}
-                          {photos.length > 1 && (
-                            <>
-                              <div className="pager">
-                                <button
-                                  aria-label={t("முந்தைய", "Previous photo")}
-                                  onClick={() =>
-                                    setPhoto(
-                                      (photo + photos.length - 1) %
-                                        photos.length,
-                                    )
-                                  }
-                                >
-                                  <ChevronLeft />
-                                </button>
-                                {photo + 1} / {photos.length}
-                                <button
-                                  aria-label={t("அடுத்த", "Next photo")}
-                                  onClick={() =>
-                                    setPhoto((photo + 1) % photos.length)
-                                  }
-                                >
-                                  <ChevronRight />
-                                </button>
-                              </div>
-                              <div className="thumbs">
-                                {photos.map(({ src }, n) => (
-                                  <button
-                                    key={n}
-                                    aria-pressed={n === photo}
-                                    onClick={() => {
-                                      setPhoto(n);
-                                      document
-                                        .querySelector(".galleryPage")
-                                        ?.scrollIntoView({ block: "start" });
-                                    }}
-                                  >
-                                    <img
-                                      loading="lazy"
-                                      src={
-                                        src.startsWith("/album/")
-                                          ? src.replace(".jpg", "-small.jpg")
-                                          : src
-                                      }
-                                      alt={
-                                        (label(photos[n]) || title(3)) +
-                                        " " +
-                                        (n + 1)
-                                      }
-                                    />
-                                    {label(photos[n]) && (
-                                      <span>{label(photos[n])}</span>
-                                    )}
-                                  </button>
-                                ))}
-                              </div>
-                            </>
-                          )}
                         </>
                       )}
                     </>

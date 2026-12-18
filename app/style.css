@@ -379,54 +379,6 @@ p {
 .event p {
   margin: 6px 0;
 }
-.largePhoto {
-  max-height: 45vh;
-  object-fit: contain;
-}
-.pager {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 10px 0;
-  flex-wrap: wrap;
-}
-.pager button {
-  padding: 9px;
-  background: #ffecc8;
-  border-radius: 100%;
-}
-.galleryPage h1 {
-  scroll-margin-top: var(--header-height);
-}
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, clamp(125px, 21vw, 280px)), 1fr)
-  );
-  gap: clamp(10px, 1vw, 20px);
-  margin: 24px 0;
-}
-.thumbs button {
-  padding: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #ffefd5;
-}
-.thumbs img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4/3;
-  height: auto;
-  object-fit: cover;
-  margin: 0;
-  border-radius: 5px;
-}
-.thumbs button[aria-pressed="true"] {
-  outline: 2px solid #961233;
-  outline-offset: 2px;
-}
 .reading {
   text-align: start;
   overflow-wrap: anywhere;
@@ -1022,21 +974,6 @@ header .language {
   font-size: 12px;
   padding: 5px 9px;
 }
-.galleryPage .landing {
-  text-align: center;
-  padding: 2.5vw 3vw;
-}
-.galleryPage h1:after {
-  margin-inline: auto;
-}
-.landing .largePhoto {
-  width: 100%;
-  max-height: 76svh;
-  object-fit: contain;
-  display: block;
-  margin-bottom: 12px;
-  border-radius: 12px;
-}
 .pageSpread .access :is(p, form) {
   font-size: inherit;
 }
@@ -1386,39 +1323,6 @@ header .language {
     min-height: 44px;
     justify-content: center;
   }
-}
-.titleFilter {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 0 auto 24px;
-  font-weight: 600;
-}
-.titleFilter select {
-  font: inherit;
-  max-width: 100%;
-  color: #75152a;
-  border: 1px solid #d6ad77;
-  border-radius: 8px;
-  padding: 10px;
-  background: #fff9ee;
-}
-.galleryCaption {
-  display: block;
-  font-size: 1.15em;
-  margin-block: 14px;
-}
-.thumbs button {
-  align-self: start;
-  min-width: 0;
-}
-.thumbs span {
-  display: block;
-  padding: 10px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
 }
 .idleWarning {
   position: fixed;

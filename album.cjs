@@ -21,7 +21,10 @@ const { chromium } = require("playwright"),
     await p.fill("#titleEn", "Festival");
     await p.setInputFiles("#folder", dir);
     await p.waitForSelector("#albumExport:enabled");
-    assert.equal(await p.locator("#albumPreview label").count(), 3);
+    assert.equal(
+      await p.locator("#albumPreview input[type=checkbox]").count(),
+      3,
+    );
     await p.locator("#albumPreview input[type=checkbox]").last().uncheck();
     await p.locator("#albumPreview .photoTitles input").nth(2).fill("");
     await p.locator("#albumPreview .photoTitles input").nth(3).fill("Temple");
