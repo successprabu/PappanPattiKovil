@@ -800,20 +800,92 @@ main article {
 .utility {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 24px;
-  padding: 9px 4%;
-  background: #651329;
-  color: #fff0cc;
+  gap: 8px;
+  white-space: nowrap;
   font-size: 13px;
 }
-.utility :is(a, button) {
-  gap: 7px;
+.utility a {
+  justify-content: center;
+  gap: 6px;
+  border-radius: 24px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: #ffedce;
 }
-.utility :is(a, button):hover {
-  color: #ffcc65;
+.utility a[download] {
+  color: #fff4dd;
+  background: #80162e;
 }
-
+.utility a:hover {
+  background: #f6ce80;
+  color: #591025;
+}
+header .language {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+@media (min-width: 1151px) {
+  header {
+    padding: 0 1.5vw;
+    gap: 0.8vw;
+  }
+  header .brand {
+    font-size: 1.08vw;
+    margin-right: auto;
+  }
+  header nav {
+    font-size: clamp(12px, 0.94vw, 19px);
+    gap: 1vw;
+  }
+}
+@media (max-width: 1599px) and (min-width: 1151px), (max-width: 760px) {
+  .utility a:not([download]) {
+    width: 40px;
+    padding: 0;
+  }
+  .utility a span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    gap: 5px;
+    padding: 0 2vw;
+  }
+  .utility {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .utility a {
+    padding: 0 8px;
+    gap: 3px;
+  }
+  header .language svg {
+    display: none;
+  }
+  header .language {
+    padding: 8px 5px;
+  }
+}
+@media (max-width: 480px) {
+  header .brand {
+    font-size: clamp(10px, 2.65vw, 12px);
+    line-height: 1.5;
+  }
+  header .brand img {
+    width: 30px;
+  }
+  .utility a {
+    flex-direction: column;
+    font-size: 10px;
+    gap: 1px;
+    border-radius: 12px;
+    width: 40px;
+    padding: 0;
+  }
+}
 .access .emblem {
   width: 55px;
   margin: 0 auto;
@@ -867,16 +939,6 @@ main article {
   .chapterBody {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-  }
-  .utility {
-    justify-content: center;
-    font-size: 11px;
-    gap: 12px;
-    padding: 10px 4px;
-    flex-wrap: wrap;
-  }
-  .utility :is(a, button) {
-    gap: 4px;
   }
 }
 .crumb {
@@ -1212,5 +1274,45 @@ main article {
   .changes .printCopy p {
     font-size: 11pt !important;
     line-height: 1.5;
+  }
+}
+
+@media (min-width: 1151px) and (max-width: 1350px) {
+  header {
+    gap: 0.55vw;
+    padding: 0 1vw;
+  }
+  header .brand img {
+    width: 44px;
+  }
+  header nav {
+    gap: 0.75vw;
+  }
+  header .language {
+    padding: 9px;
+  }
+}
+@media (hover: none), (max-width: 760px) {
+  header .utility a {
+    min-width: 44px;
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+  header .utility a:only-child {
+    width: auto;
+    min-width: 54px;
+    padding: 4px 6px;
+    border-radius: 12px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  header .utility a:only-child span {
+    display: block;
+    font-size: 10px;
+  }
+}
+@media (max-width: 350px) {
+  header:has(a[download]) .brand img {
+    display: none;
   }
 }

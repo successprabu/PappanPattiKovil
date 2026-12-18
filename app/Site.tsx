@@ -169,9 +169,7 @@ export default function Site({ slug }: { slug?: Slug }) {
     t("விவரங்கள் விரைவில் வெளியிடப்படும்.", "Details will be available here soon.");
   return (
     <>
-      <div id="home">
-        <Utility lang={lang} loginUrl={url("login")} />
-      </div>
+      <div id="home" />
       <header>
         <a className="brand" href="/" onClick={() => M(false)}>
           <img src="/logo.svg" alt="" />
@@ -219,6 +217,7 @@ export default function Site({ slug }: { slug?: Slug }) {
           <Globe size={17} />
           {t("English", "தமிழ்")}
         </button>
+        <Utility lang={lang} loginUrl={url("login")} />
         <button
           className="mobile"
           aria-controls="primary-nav"

@@ -38,7 +38,7 @@ const assert = require("assert");
     await p.waitForSelector(".access form");
     await p.click(".crumb a");
     const download = p.waitForEvent("download");
-    await p.click(".utility a");
+    await p.click("header .utility a[download]");
     const file = await (await download).path();
     const fs = require("node:fs");
     assert(

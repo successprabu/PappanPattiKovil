@@ -105,16 +105,24 @@ export function Utility({
   useEffect(() => setNative(Capacitor.isNativePlatform()), []);
   return (
     <div className="utility">
+      <a
+        href={loginUrl}
+        aria-label={t("உள்நுழைய", "Login")}
+        title={t("உள்நுழைய", "Login")}
+      >
+        <LogIn size={18} />
+        <span>{t("உள்நுழைய", "Login")}</span>
+      </a>
       {!native && (
-        <a href="/downloads/Ochandamman-test.apk" download>
-          <Download size={16} />
-          {t("ஆண்ட்ராய்டு APK (சோதனை)", "Download Android APK (test)")}
+        <a
+          href="/downloads/Ochandamman-test.apk"
+          download
+          aria-label={t("ஆண்ட்ராய்டு APK (சோதனை)", "Download Android APK (test)")}
+          title={t("ஆண்ட்ராய்டு APK (சோதனை)", "Download Android APK (test)")}
+        >
+          <Download size={17} /> APK
         </a>
       )}
-      <a href={loginUrl}>
-        <LogIn size={16} />
-        {t("உள்நுழைய", "Login")}
-      </a>
     </div>
   );
 }

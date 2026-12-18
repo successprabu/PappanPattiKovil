@@ -1,0 +1,44 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({
+      isMobile: true,
+      hasTouch: true,
+      serviceWorkers: "block",
+    });
+    // Exercise the Android-specific bundled HTML routes in a touch browser.
+    await page.addInitScript(() => {
+      window.androidBridge = {};
+    });
+    page.setDefaultTimeout(10000);
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 760 });
+      await page.goto("http://127.0.0.1:4173/index.html");
+      const login = page.locator('header a[href="/login/index.html"]');
+      await login.waitFor();
+      if (width === 390) await page.tap(".language");
+      assert.equal(await page.locator("header [download]").count(), 0);
+      assert((await login.boundingBox()).height >= 48);
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.evaluate(() => scrollTo(0, 480));
+      await login.tap();
+      await page.waitForURL("**/login/index.html");
+      await page.fill("[name=user]", "demo");
+      await page.fill("[name=password]", "Kovil123");
+      await page.tap(".access .primary");
+      await page.waitForSelector(".changes");
+      console.log("Touch login passed", width);
+    }
+  } finally {
+    await browser.close();
+  }
+})();
