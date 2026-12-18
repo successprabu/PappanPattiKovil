@@ -1,4 +1,4 @@
-# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.5
+# ஒச்சாண்டம்மன் கோயில் • Website and accounts guide 1.5.1
 
 ## உங்கள் பணிகள் · Your workspace
 
@@ -32,9 +32,9 @@ Visiting hours are 7–9 am and 5–7 pm. Confirm ritual times with the temple. 
 
 ## தளம் மற்றும் படங்கள் · Website and gallery
 
-தளத் தகவல் பகுதியில் இரு மொழிகளிலும் திருத்தலாம். அறிவிப்புகளில் விழா மற்றும் தேதிகளைச் சேர்க்கவும். படத்தொகுப்பில் கோப்புறையைத் தேர்ந்தெடுத்து படங்களைச் சரிபார்க்கவும். ZIP கோப்பைப் பதிவிறக்கி தளத்தின் முதன்மைக் கோப்புறையில் பிரித்தெடுக்கவும். உரை மாற்றத்திற்கு content.json கோப்பை மட்டும் பதிவேற்றவும்.
+தளத் தகவல் பகுதியில் இரு மொழிகளிலும் திருத்தலாம். அறிவிப்புகளில் விழா மற்றும் தேதிகளைச் சேர்க்கவும். படத்தொகுப்பில் கோப்புறையைத் தேர்ந்தெடுத்து படங்களைச் சரிபார்க்கவும். ZIP கோப்பைப் பதிவிறக்கி தளத்தின் முதன்மைக் கோப்புறையில் பிரித்தெடுக்கவும். உரை மாற்றத்திற்கு content.json கோப்பை மட்டும் பதிவேற்றவும். படங்களைத் தேர்வு செய்யும் முன் தமிழ் அல்லது ஆங்கிலத்தில் தலைப்பை உள்ளிடவும். ஒவ்வொரு படத்தின் தலைப்பையும் மாற்றலாம்.
 
-Open Website to edit Tamil and English. Open Announcements to schedule festivals or notices. Export content.json and upload it to Hostinger. For a folder of photos choose Gallery, select the folder, review the images and export the gallery ZIP. Extract it at the website root. This replaces the previous folder album. Only publish approved images.
+Open Website to edit Tamil and English. Open Announcements to schedule festivals or notices. Export content.json and upload it to Hostinger. For a folder of photos choose Gallery, select the folder, review the images and export the gallery ZIP. Extract it at the website root. This replaces the previous folder album. Only publish approved images. Enter a Tamil or English title before selecting photos. Edit individual titles in the preview. Visitors can filter the gallery by title.
 
 ## கோயில் கணக்குகள் · Private accounts and receipts
 

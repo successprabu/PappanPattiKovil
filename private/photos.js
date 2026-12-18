@@ -58,7 +58,10 @@ el("archive").onchange = async (e) => {
       node("small", name, card);
       for (const group of ["headers", "gallery"])
         action(card, "+ " + group, () => {
-          if (!images[group].includes(url)) images[group].push(url);
+          if (group === "gallery") {
+            if (!images.gallery.some((p) => p.src === url))
+              images.gallery.push({ src: url, ...batchTitle() });
+          } else if (!images.headers.includes(url)) images.headers.push(url);
           preview();
         });
       loaded++;
@@ -96,6 +99,7 @@ el("folder").onchange = async (event) => {
   grid.replaceChildren();
   albumFiles.clear();
   const skipped = [];
+  const title = batchTitle();
   try {
     for (const [i, file] of files.entries()) {
       status.textContent = "Preparing " + (i + 1) + " / " + files.length;
@@ -109,13 +113,16 @@ el("folder").onchange = async (event) => {
         ).join("");
         if (albumFiles.has(id)) throw Error();
         const small = await photoURL(bytes, 480);
-        const label = node("label", "", grid);
+        const card = node("div", "", grid);
+        const label = node("label", "", card);
         node("img", "", label).src = small;
         const check = node("input", "", label);
         check.type = "checkbox";
         check.checked = true;
         label.append(file.name);
-        albumFiles.set(id, { full, small: jpegBytes(small), check });
+        const item = { full, small: jpegBytes(small), check, ...title };
+        editTitle(card, item);
+        albumFiles.set(id, item);
       } catch {
         skipped.push(file.name);
       }
@@ -135,9 +142,9 @@ el("folder").onchange = async (event) => {
 el("albumExport").onclick = () => {
   const ids = [],
     files = {};
-  for (const [id, { full, small, check }] of albumFiles) {
+  for (const [id, { full, small, check, ta, en }] of albumFiles) {
     if (!check.checked) continue;
-    ids.push(id);
+    ids.push(ta || en ? { id, ta, en } : id);
     files["album/" + id + ".jpg"] = full;
     files["album/" + id + "-small.jpg"] = small;
   }

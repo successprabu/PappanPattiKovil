@@ -1387,3 +1387,36 @@ header .language {
     justify-content: center;
   }
 }
+.titleFilter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 auto 24px;
+  font-weight: 600;
+}
+.titleFilter select {
+  font: inherit;
+  max-width: 100%;
+  color: #75152a;
+  border: 1px solid #d6ad77;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fff9ee;
+}
+.galleryCaption {
+  display: block;
+  font-size: 1.15em;
+  margin-block: 14px;
+}
+.thumbs button {
+  align-self: start;
+  min-width: 0;
+}
+.thumbs span {
+  display: block;
+  padding: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

@@ -85,3 +85,9 @@ Run `npm run admin` on the trusted machine. Use the editor to update both transl
 ## Gallery folder
 
 Run `npm run admin` on the Windows computer and open Website editor → Gallery folder in Chrome or Edge. Select the images folder. Subfolders are included. JPEG, PNG, WebP and GIF files are converted to still JPEGs. Review skipped files and uncheck private pictures. Export gallery ZIP. The ZIP contains only selected pictures, thumbnails and album.json. Extract it at the website root after deploying the updated site. Keep the live album.json and album/ during future site upgrades. Each ZIP replaces the folder listing. Delete obsolete hosted photos separately since unlisted files remain publicly accessible. Existing content.json gallery images appear first. For Android, extract the ZIP into public/ before rebuilding. Run node album.cjs with the two local test servers to test the folder export.
+
+### Gallery titles • 1.5.1
+
+Sign in as admin or editor and open Gallery. Enter the Tamil and English titles before selecting a batch, for example திருவிழா and Festival. One language is enough. The previews let you rename individual images. For ZIP imports the current title applies when you press + gallery. The public gallery groups identical title pairs, displays the available language and offers a title selector when there is more than one group.
+
+For individual images and ZIP selections export content.json after reviewing the current content. For a folder export gallery.zip and extract it at the site root. Keep all desired folder images in the folder export because it replaces the previous album listing. Uploads are prepared locally and publishing still requires Hostinger access. Existing untitled albums remain supported.

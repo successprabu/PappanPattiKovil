@@ -106,7 +106,7 @@ export default function Access({ lang }: { lang: number }) {
     if (doc.getElementById("book")?.hidden) return;
     const top =
       (tab === "folder"
-        ? target.closest("fieldset")
+        ? doc.getElementById("galleryStart")
         : details && tab === "csv"
           ? details
           : target) || target;

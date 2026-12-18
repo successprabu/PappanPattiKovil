@@ -37,6 +37,11 @@ const items = [
   ["notice", "அறிவிப்புகள்", "Announcements", Megaphone],
   ["special", "சிறப்பு அறிவிப்பு", "Special notice", Bell],
 ] as const;
+type GalleryItem = { src: string; ta: string; en: string };
+function galleryItem(src: string, ta: unknown, en: unknown): GalleryItem {
+  const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  return { src, ta: clean(ta), en: clean(en) };
+}
 type Data = Record<string, string[]>;
 type EventItem = {
   kind: "festival" | "notice" | "special";
@@ -62,7 +67,8 @@ export default function Site({ slug }: { slug?: Slug }) {
     [slide, S] = useState(0);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [day, setDay] = useState("");
-  const [album, setAlbum] = useState<string[]>([]);
+  const [album, setAlbum] = useState<GalleryItem[]>([]);
+  const [group, setGroup] = useState("");
   useEffect(() => {
     if (slug !== "gallery") return;
     fetch("/album.json", { cache: "no-store" })
@@ -70,11 +76,12 @@ export default function Site({ slug }: { slug?: Slug }) {
       .then((list) => {
         if (Array.isArray(list))
           setAlbum(
-            list
-              .filter(
-                (id) => typeof id === "string" && /^[a-f0-9]{64}$/.test(id),
-              )
-              .map((id) => "/album/" + id + ".jpg"),
+            list.flatMap((item) => {
+              const id = typeof item === "string" ? item : item?.id;
+              if (typeof id !== "string" || !/^[a-f0-9]{64}$/.test(id))
+                return [];
+              return [galleryItem("/album/" + id + ".jpg", item.ta, item.en)];
+            }),
           );
       })
       .catch(() => setAlbum([]));
@@ -160,9 +167,24 @@ export default function Site({ slug }: { slug?: Slug }) {
       .join(" | ");
   }, [heading, lang]);
   const banners = data.headers.length ? data.headers : ["/temple.webp"];
-  const photos =
-    data.gallery.length || album.length ? [...data.gallery, ...album] : banners;
-
+  const gallery =
+    slug === "gallery"
+      ? [
+          ...data.gallery.map((src, i) =>
+            galleryItem(src, data.galleryTa?.[i], data.galleryEn?.[i]),
+          ),
+          ...album,
+        ]
+      : [];
+  const label = (p: GalleryItem) => t(p.ta, p.en) || p.ta || p.en;
+  const groupKey = (p: GalleryItem) => JSON.stringify([p.ta, p.en]);
+  const groups = new Map(
+    gallery.map((p) => [groupKey(p), label(p) || t("மற்றவை", "Other")]),
+  );
+  const photos = gallery.length
+    ? gallery.filter((p) => !group || groupKey(p) === group)
+    : banners.map((src) => galleryItem(src, "", ""));
+  const current = photos[photo] || photos[0];
   const content = (key: string) =>
     data[key]?.[lang] ||
     data[key]?.[0] ||
@@ -335,11 +357,38 @@ export default function Site({ slug }: { slug?: Slug }) {
                     <h1>{heading}</h1>
                     {index === 3 ? (
                       <>
+                        {groups.size > 1 && (
+                          <label className="titleFilter">
+                            {t("தலைப்பு", "Title")}
+                            <select
+                              value={group}
+                              onChange={(e) => {
+                                setGroup(e.target.value);
+                                setPhoto(0);
+                              }}
+                            >
+                              <option value="">
+                                {t("அனைத்துப் படங்களும்", "All photos")} (
+                                {gallery.length})
+                              </option>
+                              {[...groups].map(([key, text]) => (
+                                <option key={key} value={key}>
+                                  {text}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                         <img
                           className="largePhoto"
-                          src={photos[photo]}
-                          alt={title(3) + " " + (photo + 1)}
+                          src={current.src}
+                          alt={(label(current) || title(3)) + " " + (photo + 1)}
                         />
+                        {label(current) && (
+                          <strong className="galleryCaption" aria-live="polite">
+                            {label(current)}
+                          </strong>
+                        )}
                         {photos.length > 1 && (
                           <>
                             <div className="pager">
@@ -364,7 +413,7 @@ export default function Site({ slug }: { slug?: Slug }) {
                               </button>
                             </div>
                             <div className="thumbs">
-                              {photos.map((src, n) => (
+                              {photos.map(({ src }, n) => (
                                 <button
                                   key={n}
                                   aria-pressed={n === photo}
@@ -382,8 +431,15 @@ export default function Site({ slug }: { slug?: Slug }) {
                                         ? src.replace(".jpg", "-small.jpg")
                                         : src
                                     }
-                                    alt={title(3) + " " + (n + 1)}
+                                    alt={
+                                      (label(photos[n]) || title(3)) +
+                                      " " +
+                                      (n + 1)
+                                    }
                                   />
+                                  {label(photos[n]) && (
+                                    <span>{label(photos[n])}</span>
+                                  )}
                                 </button>
                               ))}
                             </div>

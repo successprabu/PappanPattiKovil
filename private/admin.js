@@ -27,17 +27,37 @@ function addEvent(item = { kind: "festival" }) {
   el("events").append(box);
 }
 el("newEvent").onclick = () => addEvent();
+function batchTitle() {
+  return { ta: el("titleTa").value.trim(), en: el("titleEn").value.trim() };
+}
+function editTitle(parent, title) {
+  const box = document.createElement("span");
+  box.className = "photoTitles";
+  for (const key of ["ta", "en"]) {
+    const field = document.createElement("input");
+    field.maxLength = 100;
+    field.placeholder = key === "ta" ? "தமிழ் தலைப்பு" : "English title";
+    field.setAttribute("aria-label", field.placeholder);
+    field.value = title[key];
+    field.oninput = () => {
+      title[key] = field.value.trim();
+    };
+    box.append(field);
+  }
+  parent.append(box);
+}
 function preview() {
   el("media").replaceChildren();
   for (const [group, list] of Object.entries(images)) {
     const heading = document.createElement("h4");
     heading.textContent = group + " (" + list.length + ")";
     el("media").append(heading);
-    list.forEach((src, i) => {
+    list.forEach((item, i) => {
       const row = document.createElement("div"),
         img = document.createElement("img");
-      img.src = src;
+      img.src = group === "gallery" ? item.src : item;
       row.append(img);
+      if (group === "gallery") editTitle(row, item);
       for (const [label, offset] of [
         ["Earlier", -1],
         ["Later", 1],
@@ -48,7 +68,7 @@ function preview() {
         button.disabled = !list[i + offset];
         button.onclick = () => {
           list.splice(i, 1);
-          if (offset) list.splice(i + offset, 0, src);
+          if (offset) list.splice(i + offset, 0, item);
           preview();
         };
         row.append(button);
@@ -59,6 +79,7 @@ function preview() {
 }
 for (const k of Object.keys(images))
   el(k).onchange = async () => {
+    const title = batchTitle();
     el("publish").disabled = true;
     try {
       for (const file of el(k).files) {
@@ -69,14 +90,13 @@ for (const k of Object.keys(images))
           alert("Use JPG, PNG, WebP or GIF up to 2 MB each");
           continue;
         }
-        images[k].push(
-          await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = reject;
-            r.readAsDataURL(file);
-          }),
-        );
+        const src = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        images[k].push(k === "gallery" ? { src, ...title } : src);
       }
     } finally {
       el(k).value = "";
@@ -107,9 +127,17 @@ function editor(data) {
     el("fields").append(group);
   }
   for (const k of Object.keys(images)) {
-    images[k] = (data[k] || []).filter((x) =>
-      /^data:image\/(jpeg|png|gif|webp);base64,/.test(x),
-    );
+    images[k] = data[k].flatMap((src, i) => {
+      if (!/^data:image\/(jpeg|png|gif|webp);base64,/.test(src)) return [];
+      if (k === "headers") return [src];
+      return [
+        {
+          src,
+          ta: String(data.galleryTa?.[i] || ""),
+          en: String(data.galleryEn?.[i] || ""),
+        },
+      ];
+    });
     el(k).value = "";
   }
   preview();
@@ -131,7 +159,10 @@ el("publish").onclick = async () => {
     if (!!pair[0].trim() !== !!pair[1].trim())
       return alert("Complete both languages for " + field);
   }
-  Object.assign(data, images);
+  data.headers = images.headers;
+  data.gallery = images.gallery.map((p) => p.src);
+  data.galleryTa = images.gallery.map((p) => p.ta);
+  data.galleryEn = images.gallery.map((p) => p.en);
   data.events = [];
   for (const box of el("events").children) {
     const event = {};

@@ -26,13 +26,16 @@ const assert = require("assert");
       }))
         await row.locator("[name=" + name + "]").fill(val);
     }
+    await p.fill("#titleEn", "Festival");
     await p.setInputFiles("#gallery", ["public/192.png", "public/512.png"]);
+    await p.locator("#media .photoTitles input").nth(1).fill("Temple");
     await p.getByText("Later", { exact: true }).first().click();
     const pending = p.waitForEvent("download");
     await p.click("#publish");
     const content = JSON.parse(
       require("fs").readFileSync(await (await pending).path(), "utf8"),
     );
+    assert.deepEqual(content.galleryEn, ["Festival", "Temple"]);
     assert(content.gallery[0].length > content.gallery[1].length);
     await p.fill("#password", "test-password-only");
     await p.click("#login button");
