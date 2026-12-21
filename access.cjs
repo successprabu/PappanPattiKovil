@@ -85,13 +85,14 @@ const assert = require("assert");
     }
     assert.deepEqual(errors, []);
     await p.click('[data-tool="help"]');
+    assert.equal(await p.innerText(".changes h3"), "Help");
     assert.equal(
       await p.locator(".changes details").count(),
       require("./app/changes.json").length,
     );
     await p.click(".language");
     await p.waitForSelector("html[lang=ta]");
-    assert.match(await p.innerText(".changes h3"), /உதவியும் மாற்றங்களும்/);
+    assert.match(await p.innerText(".changes h3"), /^உதவி$/);
     await p.click(".language");
     await p.waitForSelector("html[lang=en]");
     await p.emulateMedia({ media: "print" });

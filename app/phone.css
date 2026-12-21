@@ -1,7 +1,7 @@
 /* Android shell. Keep public web styles independent. */
 body:has(.phoneBar) {
   --header-height: 64px;
-  background: #fff9ef;
+  background:var(--panel, #fff9ef);
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
 }
@@ -9,7 +9,7 @@ body:has(.phoneBar) {
   padding: 0 max(12px, calc(50% - 380px));
   gap: 8px;
   border: 0;
-  background: #fff9ef;
+  background:var(--panel, #fff9ef);
   z-index: 5;
   white-space: normal;
 }
@@ -54,7 +54,7 @@ body:has(.phoneBar) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 6px max(3px, calc(50% - 380px))
     calc(6px + env(safe-area-inset-bottom));
-  background: #fffdf7;
+  background:var(--panel, #fffdf7);
   z-index: 6;
   box-shadow: 0 -2px 15px #59182b12;
   border-top: 1px solid #efdcc5;
@@ -65,7 +65,7 @@ body:has(.phoneBar) {
   gap: 4px;
   min-height: 56px;
   font-size: clamp(10px, 2.7vw, 13px);
-  color: #76504b;
+  color:var(--ink, #76504b);
 }
 .phoneTabs span {
   display: grid;
@@ -74,7 +74,7 @@ body:has(.phoneBar) {
   border-radius: 22px;
 }
 .phoneTabs a[aria-current] {
-  color: #84122c;
+  color:var(--accentText, #84122c);
 }
 .phoneTabs a[aria-current] span {
   background: #871831;
@@ -125,7 +125,7 @@ body:has(.phoneBar) {
   margin: 6svh auto auto;
   width: 91%;
   border: 1px solid #ecd2b5;
-  background: #fffef9;
+  background:var(--panel, #fffef9);
   border-radius: 22px;
   box-shadow: 0 10px 32px #5c132009;
 }
@@ -225,27 +225,27 @@ body:has(.phoneBar) {
   padding: 13px;
   display: grid;
   place-items: center;
-  background: #fce7d8;
-  color: #9e2833;
+  background:var(--tint, #fce7d8);
+  color:var(--accentText, #9e2833);
   border-radius: 18px;
 }
 .phoneQuick a:nth-child(2) span {
-  color: #aa5405;
-  background: #ffedc3;
+  color:var(--accentText, #aa5405);
+  background:var(--tint, #ffedc3);
 }
 .phoneQuick a:nth-child(3) span {
-  color: #973452;
-  background: #f8dfdf;
+  color:var(--accentText, #973452);
+  background:var(--tint, #f8dfdf);
 }
 .phoneQuick a:nth-child(4) span {
-  color: #2a6658;
-  background: #deeee5;
+  color:var(--ink, #2a6658);
+  background:var(--tint, #deeee5);
 }
 .phoneNotice,
 .phoneFestival {
   padding: 14px 12px;
   gap: 10px;
-  background: #fff0d1;
+  background:var(--tint, #fff0d1);
   border: 1px solid #efce95;
   border-radius: 18px;
   font-size: 14px;
@@ -254,7 +254,7 @@ body:has(.phoneBar) {
   font-size: 13px;
   font-weight: 400;
   line-height: 1.65;
-  color: #552d24;
+  color:var(--ink, #552d24);
   margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
@@ -266,7 +266,7 @@ body:has(.phoneBar) {
 }
 .phoneFestival {
   margin-top: 10px;
-  background: #fffcf4;
+  background:var(--panel, #fffcf4);
 }
 .phoneExplore {
   display: flex;
@@ -314,10 +314,10 @@ body:has(.phoneBar) {
   min-height: 55px;
   border-bottom: 1px solid #eedcc0;
   gap: 16px;
-  color: #631327;
+  color:var(--ink, #631327);
 }
 .phoneMenu svg {
-  color: #ac5811;
+  color:var(--accentText, #ac5811);
 }
 .menuMark {
   display: flex;
@@ -327,7 +327,7 @@ body:has(.phoneBar) {
     700 16px "Noto Serif Tamil",
     Georgia;
   padding: 12px;
-  background: #ffefce;
+  background:var(--tint, #ffefce);
   border-radius: 18px;
 }
 .phoneMenu .phoneCredit {
@@ -417,7 +417,7 @@ body:has(.phoneBar) {
   padding: 6px 16px 16px;
 }
 .phoneAccount {
-  color: #482421;
+  color:var(--ink, #482421);
   font-size: 15px;
 }
 .phoneAccount button {
@@ -476,8 +476,8 @@ body:has(.phoneBar) {
   border-radius: 50%;
   width: 53px;
   height: 53px;
-  background: #fff0d0;
-  color: #772035;
+  background:var(--tint, #fff0d0);
+  color:var(--ink, #772035);
 }
 .accountIdentity {
   display: grid;
@@ -511,7 +511,7 @@ body:has(.phoneBar) {
 .accountGroup h3 {
   font-size: 14px;
   font-weight: 600;
-  color: #821c33;
+  color:var(--accentText, #821c33);
   margin: 17px 4px 6px;
   letter-spacing: 0.01em;
 }
@@ -520,7 +520,7 @@ body:has(.phoneBar) {
 .accountActions {
   border-radius: 18px;
   border: 1px solid #f0ddc5;
-  background: #fffefb;
+  background:var(--panel, #fffefb);
   box-shadow: 0 3px 12px #73311a05;
 }
 .accountGroup button {
@@ -542,24 +542,24 @@ body:has(.phoneBar) {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  background: #f9e6e3;
-  color: #8c1b36;
+  background:var(--tint, #f9e6e3);
+  color:var(--accentText, #8c1b36);
 }
 .accountGroup button:nth-child(2) > span {
-  background: #ffefce;
-  color: #ab5e12;
+  background:var(--tint, #ffefce);
+  color:var(--accentText, #ab5e12);
 }
 .accountGroup button:nth-child(3) > span {
-  background: #e1f1e9;
-  color: #226655;
+  background:var(--panel, #e1f1e9);
+  color:var(--ink, #226655);
 }
 .accountGroup button:nth-child(4) > span {
-  background: #efebf7;
-  color: #624c8c;
+  background:var(--panel, #efebf7);
+  color:var(--ink, #624c8c);
 }
 .accountGroup button > svg {
   margin-left: auto;
-  color: #9e7662;
+  color:var(--accentText, #9e7662);
 }
 .accountActions {
   display: flex;
@@ -572,7 +572,7 @@ body:has(.phoneBar) {
   position: relative;
 }
 .accountActions .signOut {
-  color: #a51a2c;
+  color:var(--accentText, #a51a2c);
 }
 .accountActions .signOut:before {
   content: "";
@@ -592,11 +592,11 @@ body:has(.phoneBar) {
   padding: 12px 0;
   border-bottom: 1px solid #efdfcf;
   font-size: 14px;
-  color: #805345;
+  color:var(--accentText, #805345);
 }
 .editAccount b {
   margin-left: auto;
-  color: #482421;
+  color:var(--ink, #482421);
   text-align: right;
   font-weight: 600;
 }
@@ -605,26 +605,26 @@ body:has(.phoneBar) {
   font-weight: 600;
 }
 .editAccount input {
-  color: #482421;
-  background: #fffdfa;
+  color:var(--ink, #482421);
+  background:var(--panel, #fffdfa);
   font-weight: 400;
 }
 .editAccount small {
   font-size: 12px;
-  color: #795848;
+  color:var(--accentText, #795848);
 }
 .editAccount .primary:disabled {
-  background: #efdfd1;
-  color: #694333;
+  background:var(--tint, #efdfd1);
+  color:var(--ink, #694333);
 }
 .phoneAccount .signSheet {
   width: min(92vw, 410px);
   border: 0;
   border-radius: 24px;
   padding: 24px;
-  color: #71152f;
+  color:var(--ink, #71152f);
   text-align: center;
-  background: #fffaf3;
+  background:var(--panel, #fffaf3);
 }
 .signSheet::backdrop {
   background: #27041088;
@@ -636,7 +636,7 @@ body:has(.phoneBar) {
 .phoneMain .signSheet p {
   font-size: 14px;
   margin: 6px 0 20px;
-  color: #69463a;
+  color:var(--ink, #69463a);
 }
 .signSheet div {
   display: flex;
@@ -644,7 +644,7 @@ body:has(.phoneBar) {
 }
 .signSheet button {
   flex: 1;
-  background: #f6e5d7;
+  background:var(--tint, #f6e5d7);
   border-radius: 14px;
   font-size: 15px;
 }

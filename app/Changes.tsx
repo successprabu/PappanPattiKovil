@@ -7,11 +7,11 @@ export default function Changes({ lang }: { lang: number }) {
     <div className="changes">
       <div className="changesTitle">
         <BookOpen aria-hidden size={24} />
-        <h3>{lang ? "Help and changes" : "உதவியும் மாற்றங்களும்"}</h3>
+        <h3>{lang ? "Help" : "உதவி"}</h3>
       </div>
       <p>
         {lang
-          ? "Temple website and accounts guide"
+          ? "User guide for the temple website and accounts"
           : "கோயில் இணையதளம் மற்றும் கணக்குகள் கையேடு"}{" "}
       </p>
       {notes.map(([ta, en, bodyTa, bodyEn], i) => (

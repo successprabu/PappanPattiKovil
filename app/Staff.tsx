@@ -72,7 +72,7 @@ export default function Staff({
           "Manage individual staff logins here. Built-in accounts are separate.",
         )}
       </p>
-      <div className="staffActions">
+      <div className="staffActions" hidden={editing !== undefined}>
         <button
           className="primary"
           disabled={busy}
@@ -106,6 +106,11 @@ export default function Staff({
             });
           }}
         >
+          <h3>
+            {editing
+              ? t("பயனர் விவரங்களைத் திருத்து", "Edit user")
+              : t("பயனரைச் சேர்", "Add user")}
+          </h3>
           <label>
             {t("பெயர்", "Full name")}
             <input
@@ -139,13 +144,13 @@ export default function Staff({
               <option value="editor">{role("editor")}</option>
               <option value="treasurer">{role("treasurer")}</option>
             </select>
+            <small>
+              {t(
+                "பொருளாளர் பொதுக் கணக்கை மாற்றலாம். ஆசிரியர் தள வரைவைத் தயாரிக்கலாம்.",
+                "Treasurers can change shared accounts. Editors prepare website drafts.",
+              )}
+            </small>
           </label>
-          <small>
-            {t(
-              "பொருளாளர் பொதுக் கணக்கை மாற்றலாம். ஆசிரியர் தள வரைவைத் தயாரிக்கலாம்.",
-              "Treasurers can change shared accounts. Editors prepare website drafts.",
-            )}
-          </small>
           <label>
             {editing
               ? t(
@@ -173,60 +178,63 @@ export default function Staff({
           </div>
         </form>
       )}
-      {!busy && !visible.length && (
+      {editing === undefined && !busy && !visible.length && (
         <p>{t("பயனர்கள் இல்லை", "No matching staff logins")}</p>
       )}
-      {visible.map((i) => (
-        <div className="staffRow" key={i.user}>
-          <div>
-            <strong>{i.name}</strong> · @{i.user}
-            <br />
-            {role(i.role)} ·{" "}
-            {i.active ? t("செயலில்", "Active") : t("முடக்கப்பட்டது", "Inactive")}
-            <br />
-            <small>
-              {t("கடைசி உள்நுழைவு", "Last login")} ·{" "}
-              {i.lastLogin
-                ? new Date(i.lastLogin).toLocaleString(lang ? "en-IN" : "ta-IN")
-                : "—"}
-            </small>
-          </div>
-          <div className="staffActions">
-            <button
-              disabled={busy}
-              onClick={() => {
-                E(i);
-                M("");
-                document.querySelector(".staffPanel")?.scrollIntoView();
-              }}
-            >
-              {t("திருத்து", "Edit")}
-            </button>
-            <button
-              disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    i.user +
-                      " · " +
-                      (i.active
-                        ? t("முடக்கவா?", "Deactivate?")
-                        : t("செயல்படுத்தவா?", "Reactivate?")),
+      {editing === undefined &&
+        visible.map((i) => (
+          <div className="staffRow" key={i.user}>
+            <div>
+              <strong>{i.name}</strong> · @{i.user}
+              <br />
+              {role(i.role)} ·{" "}
+              {i.active ? t("செயலில்", "Active") : t("முடக்கப்பட்டது", "Inactive")}
+              <br />
+              <small>
+                {t("கடைசி உள்நுழைவு", "Last login")} ·{" "}
+                {i.lastLogin
+                  ? new Date(i.lastLogin).toLocaleString(
+                      lang ? "en-IN" : "ta-IN",
+                    )
+                  : "—"}
+              </small>
+            </div>
+            <div className="staffActions">
+              <button
+                disabled={busy}
+                onClick={() => {
+                  E(i);
+                  M("");
+                  document.querySelector(".staffPanel")?.scrollIntoView();
+                }}
+              >
+                {t("திருத்து", "Edit")}
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    confirm(
+                      i.user +
+                        " · " +
+                        (i.active
+                          ? t("முடக்கவா?", "Deactivate?")
+                          : t("செயல்படுத்தவா?", "Reactivate?")),
+                    )
                   )
-                )
-                  void request("toggle", {
-                    user: i.user,
-                    revision: i.revision,
-                  });
-              }}
-            >
-              {i.active
-                ? t("முடக்கு", "Deactivate")
-                : t("செயல்படுத்து", "Reactivate")}
-            </button>
+                    void request("toggle", {
+                      user: i.user,
+                      revision: i.revision,
+                    });
+                }}
+              >
+                {i.active
+                  ? t("முடக்கு", "Deactivate")
+                  : t("செயல்படுத்து", "Reactivate")}
+              </button>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   );
 }

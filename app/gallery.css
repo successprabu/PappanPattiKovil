@@ -39,8 +39,8 @@
 .titleFilter select {
   font: inherit;
   font-weight: 600;
-  color: #761329;
-  background: #fffdf8;
+  color:var(--ink, #761329);
+  background:var(--panel, #fffdf8);
   border: 1px solid #e5bb83;
   border-radius: 24px;
   padding: 10px 14px;

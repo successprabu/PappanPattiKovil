@@ -1,3 +1,4 @@
+import ThemeToggle from "./ThemeToggle";
 import {
   ArrowLeft,
   BookOpen,
@@ -70,6 +71,7 @@ export function PhoneBar({
             <strong>{t("ஓம் சக்தி", "Om Sakthi")}</strong>
           </>
         )}
+        <ThemeToggle t={t} />
         <button className="language" onClick={switchLanguage}>
           <Globe size={15} />
           {t("English", "தமிழ்")}

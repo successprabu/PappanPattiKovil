@@ -1,3 +1,4 @@
+import { workspaceStyles } from "./workspaceStyles";
 import WorkspaceNav from "./WorkspaceNav";
 import Staff from "./Staff";
 import Maintenance from "./Maintenance";
@@ -406,10 +407,15 @@ export default function Access({
                   }
                 }}
               >
-                <h2>{t("சுயவிவரம்", "Profile")}</h2>
-                <p>
-                  {session.user} · {role}
-                </p>
+                <div className="profileIdentity">
+                  <UserRound size={26} aria-hidden />
+                  <div>
+                    <h3>{t("சுயவிவரம்", "Profile")}</h3>
+                    <small>
+                      {session.user} · {role}
+                    </small>
+                  </div>
+                </div>
                 <label>
                   {t(
                     "இந்தச் சாதனத்தில் காட்டும் பெயர்",
@@ -425,12 +431,6 @@ export default function Access({
                 </label>
                 <button className="primary">{t("சேமி", "Save profile")}</button>
                 <p role="status">{message}</p>
-                <p>
-                  {t(
-                    "பட்டியலில் ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
-                    "Choose a tool from the menu. Open Help for step-by-step instructions.",
-                  )}
-                </p>
               </form>
             )}
           </>
@@ -572,6 +572,8 @@ export function Utility({
 
 function setupMic(win: Window, lang: number) {
   const doc = win.document;
+  doc.documentElement.dataset.theme =
+    document.documentElement.dataset.theme || "light";
   const style = doc.createElement("style");
   style.textContent = `
  @media screen {
@@ -602,6 +604,7 @@ function setupMic(win: Window, lang: number) {
  @keyframes appearEntry{from{opacity:0;transform:translateY(5px)}}
  #entry,#rows tr:last-child,#voicePreview{animation:appearEntry .28s ease-out}
  }`;
+  style.textContent += workspaceStyles;
   doc.head.append(style);
   doc
     .querySelectorAll<HTMLInputElement>("input[type=password]")

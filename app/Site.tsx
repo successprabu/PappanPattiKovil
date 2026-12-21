@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "./ThemeToggle";
 import { accountHost } from "./Passwords";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -510,6 +511,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
             <Globe size={17} />
             {t("English", "தமிழ்")}
           </button>
+          <ThemeToggle t={t} />
           <Utility signed={signed} lang={lang} loginUrl={url("login")} />
           <button
             className="mobile"
