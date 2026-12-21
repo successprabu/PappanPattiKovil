@@ -59,6 +59,19 @@ const accounts =
       read("entries.js") +
       "\nwindow.hasChanges=()=>dirty||!!pendingVoice;",
   );
+// Only the non-publishing editor and empty ledger UI are shared with staff.
+if (process.argv[2] === "--staff-tools") {
+  const packed = require("node:zlib")
+    .gzipSync(JSON.stringify({ editor, accounts }))
+    .toString("base64");
+  fs.writeFileSync(
+    "public/staff-tools.php",
+    "<?php\nreturn json_decode(gzdecode(base64_decode('" +
+      packed +
+      "')),true,8,JSON_THROW_ON_ERROR);\n",
+  );
+  process.exit(0);
+}
 // Account-only updates retain the deployed editor and publishing identity.
 const accountsOnly = process.argv.includes("--accounts-only");
 // Each release of the role files rotates the signing pair. Deploy admin.pem and admin.bin together.

@@ -32,7 +32,23 @@ let cloudCall,
   cloudReady = false,
   shared = false,
   conflict = false;
-window.connectBook = async (call) => {
+let newKey, backupKey;
+function backupAccess() {
+  if (!backupKey) return;
+  const show = node(
+    "button",
+    "View backup password • காப்புப் பிரதி கடவுச்சொல்",
+    el("entries"),
+  );
+  show.id = "backupAccess";
+  show.onclick = () =>
+    prompt(
+      "Store this password privately with your downloaded backup.",
+      backupKey,
+    );
+  el("save").after(show);
+}
+window.connectBook = async (call, auto = true) => {
   const message = el("sharing");
   message.hidden = false;
   message.textContent = "Checking for a shared book…";
@@ -51,9 +67,51 @@ window.connectBook = async (call) => {
       if (!el("backup").files.length) el("books").value = "shared";
       message.textContent =
         "Use the shared book password to open the latest entries.";
-    } else
+      if (state.accessKey) {
+        const open = () => {
+          el("backup").value = "";
+          el("books").value = "shared";
+          el("password").value = state.accessKey;
+          el("login").requestSubmit();
+        };
+        message.textContent = "";
+        const resume = node(
+          "button",
+          "Open shared entries • பதிவுகளைத் திற",
+          message,
+        );
+        resume.type = "button";
+        resume.onclick = open;
+        if (auto && !el("backup").files.length && !el("password").value) open();
+      }
+    } else {
       message.textContent =
         "Open your existing book first, then choose Share this book.";
+      if (state.canStart) {
+        const create = node(
+          "button",
+          "Start shared account book • பொதுக் கணக்கைத் தொடங்கு",
+          message,
+        );
+        create.type = "button";
+        create.onclick = () => {
+          if (
+            !confirm(
+              "Create an empty shared book? All signed-in administrators and treasurers can open it without a separate password. The server keeps its backup key. To use previous records, cancel and open your book first.",
+            )
+          )
+            return;
+          newKey = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+            b.toString(16).padStart(2, "0"),
+          ).join("");
+          el("backup").value = "";
+          el("books").value = "";
+          el("password").value = newKey;
+          create.disabled = true;
+          el("login").requestSubmit();
+        };
+      }
+    }
   } catch {
     message.textContent =
       "Shared book unavailable. Local books are still available.";
@@ -85,10 +143,12 @@ async function saveShared(book) {
     const result = await cloudCall({
       op: "save",
       revision: cloudRevision,
+      newKey,
       book,
     });
     if (result.revision !== cloudRevision + 1) throw Error();
     cloudRevision = result.revision;
+    newKey = undefined;
     status.textContent = "Saved to shared book • பகிரப்பட்ட கணக்கில் சேமிக்கப்பட்டது";
     return true;
   } catch (e) {
@@ -106,6 +166,7 @@ async function readDevice() {
     const result = await cloudCall({ op: "open" });
     if (!result.book) throw Error();
     cloudRevision = result.revision;
+    backupKey = result.accessKey;
     return {
       ...result.book,
       data: Uint8Array.from(atob(result.book.data), (c) => c.charCodeAt(0)),
@@ -121,7 +182,26 @@ async function readDevice() {
 }
 function beginBook(file) {
   storageKey = el("books").value;
-  shared = !file && storageKey === "shared";
+  shared = !!newKey || (!file && storageKey === "shared");
+  if (newKey) {
+    dirty = true;
+    backupKey = newKey;
+  }
+  if (shared) {
+    backupAccess();
+    const refresh = node("button", "Refresh • புதுப்பி", el("entries"));
+    refresh.onclick = () => {
+      if (
+        (editIndex !== null ||
+          el("entry").elements.amount.value ||
+          el("entry").elements.description.value) &&
+        !confirm("Discard the unfinished form?")
+      )
+        return;
+      window.parent.postMessage("refresh-book", "*");
+    };
+    el("lock").after(refresh);
+  }
   el("shareBook").hidden = !cloudReady || !!cloudRevision || shared;
   if (shared) {
     el("storageState").textContent =

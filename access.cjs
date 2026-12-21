@@ -36,6 +36,8 @@ const assert = require("assert");
         await p.locator('[data-tool="entry"]').count(),
         Number(user !== "editor"),
       );
+      if (user === "treasurer")
+        await p.click('.deskMenu button:has-text("Profile")');
       await p.fill(".profile input", "Test name");
       await p.click(".profile .primary");
       assert.equal(await p.innerText(".deskTop strong"), "Test name");

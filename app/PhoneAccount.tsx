@@ -33,14 +33,19 @@ const content = [
 const maintenance = [
   ["maintenance", ShieldCheck, "பராமரிப்பு", "Maintenance"],
 ] as const;
+const staff = [["staff", UsersRound, "பயனர்கள்", "Users"]] as const;
 const support = [
   ["profile", UserRound, "சுயவிவரம்", "Profile"],
   ["help", CircleHelp, "உதவி", "Help"],
 ] as const;
 export function accountTitle(id: string, lang: number) {
-  const item = [...maintenance, ...finance, ...content, ...support].find(
-    (row) => row[0] === id,
-  );
+  const item = [
+    ...staff,
+    ...maintenance,
+    ...finance,
+    ...content,
+    ...support,
+  ].find((row) => row[0] === id);
   return item?.[lang ? 3 : 2];
 }
 type Props = {
@@ -51,6 +56,7 @@ type Props = {
   tab: string;
   canEdit: boolean;
   canBook: boolean;
+  canManage?: boolean;
   choose: (id: string) => void;
   saveName: (name: string) => void;
   signOut: () => void;
@@ -64,6 +70,7 @@ export default function PhoneAccount({
   tab,
   canEdit,
   canBook,
+  canManage,
   choose,
   saveName,
   signOut,
@@ -77,6 +84,9 @@ export default function PhoneAccount({
   const profile = tab === "profile";
   const label = name === user ? role : name;
   const groups = [
+    ...(canManage
+      ? [{ heading: t("பணியாளர்கள்", "Staff logins"), rows: staff }]
+      : []),
     ...(user === "superadmin"
       ? [{ heading: t("முதன்மை நிர்வாகம்", "Super Admin"), rows: maintenance }]
       : []),

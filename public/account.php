@@ -11,6 +11,11 @@ if(($_SERVER['HTTP_ORIGIN']??'')==='https://localhost'){
 }
 function deny(int $status=403):never{http_response_code($status);exit('{}');}
 if($_SERVER['REQUEST_METHOD']==='OPTIONS')exit;
+if($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['staff']??'')==='check'){
+ header('Content-Type: text/plain; charset=utf-8');
+ if(!is_file(__DIR__.'/staff.php')||!is_file(__DIR__.'/staff-tools.php'))deny(503);
+ exit("Staff login service ready");
+}
 if($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['setup']??'')==='check'){
  header('Content-Type: text/plain; charset=utf-8');
  exit("Temple login service ready");
@@ -18,9 +23,12 @@ if($_SERVER['REQUEST_METHOD']==='GET' && ($_GET['setup']??'')==='check'){
 if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['CONTENT_TYPE']??'')!=='application/json'||($_SERVER['CONTENT_LENGTH']??0)>8192)deny();
 $d=json_decode(file_get_contents('php://input'),true);
 $user=$d['user']??'';
-if(!in_array($user,['superadmin','admin','editor','treasurer'],true))deny();
+if(!is_string($user)||!preg_match('/^[a-z][a-z0-9._-]{2,31}$/D',$user))deny();
 $dir=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__);
 if(!is_dir($dir)&&!mkdir($dir,0700)&&!is_dir($dir))deny(503);
+require_once __DIR__.'/staff.php';
+limitAttempts($dir);
+if(!in_array($user,['superadmin','admin','editor','treasurer'],true))staffLogin($dir,$user,$d);
 $owner=in_array($user,['admin','superadmin'],true)?ownerDirectory():null;
 $file=($owner??$dir)."/$user.json";
 $lock=fopen("$file.lock","c");
@@ -65,10 +73,12 @@ if($op==='enroll'){
 if($op==='login'||$op==='device'){
  if($user==='editor')exit($plain);
  $result=json_decode($plain,true);
+ $result['accounts']=(require __DIR__.'/staff-tools.php')['accounts'];
  $token=bin2hex(random_bytes(32));
  $stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',$bundle));
  foreach(glob("$dir/book-*")?:[] as $old)if(filemtime($old)<time()-3600)@unlink($old);
- if(file_put_contents("$dir/book-".hash('sha256',$token),json_encode(['role'=>$user,'stamp'=>$stamp]),LOCK_EX))$result['bookToken']=$token;
+ if(!file_put_contents("$dir/book-".hash('sha256',$token),json_encode(['role'=>$user,'stamp'=>$stamp]),LOCK_EX))deny(503);
+ $result['bookToken']=$token;
  exit(json_encode($result));
 }
 $new=$d['next']??'';

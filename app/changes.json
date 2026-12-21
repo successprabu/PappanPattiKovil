@@ -6,6 +6,18 @@
     "Use Account to return to your tools as you browse. After one hour without activity you’ll need to sign in again. Save changes before refreshing, closing the page or signing out."
   ],
   [
+    "பயனர்கள்",
+    "Staff logins",
+    "நிர்வாகிகள் பயனர்கள் பகுதியில் பணியாளர்களைச் சேர்க்கலாம், திருத்தலாம் அல்லது முடக்கலாம். கணக்குப் பணிக்கு பொருளாளரைத் தேர்வு செய்யவும்.",
+    "Administrators can add, edit or deactivate staff in Users. Choose Treasurer for accounts or Editor for website drafts."
+  ],
+  [
+    "பொதுக் கணக்கு",
+    "Shared entries",
+    "பழைய கணக்கைத் திறந்து பகிரவும். புதிய கணக்கிற்கு மட்டும் பொதுக் கணக்கைத் தொடங்கவும். சேமித்த பின்னர் பதிவுகளில் தேடலாம்.",
+    "For existing records open the latest book and select Share this book. For a new book only, an administrator can start a shared account book from Entries. It opens automatically for administrators and treasurers. Keep a separate backup and its password. Refresh before editing after someone else saves."
+  ],
+  [
     "விரைவு உள்நுழைவு",
     "Android quick sign-in",
     "கடவுச்சொல்லுடன் உள்நுழைந்த பிறகு சுயவிவரத்தில் திரைப் பூட்டு அல்லது ஆறு இலக்க PIN தேர்ந்தெடுக்கவும். ஐந்து தவறான முயற்சிகளுக்குப் பிறகு கடவுச்சொல்லுடன் மீண்டும் அமைக்கவும்.",

@@ -1,3 +1,4 @@
+import Staff from "./Staff";
 import Maintenance from "./Maintenance";
 import DeviceLogin from "./DeviceLogin";
 import Secret from "./Secret";
@@ -10,15 +11,15 @@ import { Capacitor } from "@capacitor/core";
 import NameMic, { speech, dictate } from "./NameMic";
 export type Session = {
   user: string;
+  name?: string;
   editor?: string;
   accounts?: string;
   bookToken?: string;
 };
 async function unlock(user: string, password: string): Promise<Session> {
-  if (!["superadmin", "admin", "editor", "treasurer"].includes(user))
-    throw Error();
+  if (!/^[a-z][a-z0-9._-]{2,31}$/.test(user)) throw Error();
   if (
-    user === "superadmin" ||
+    !["admin", "editor", "treasurer"].includes(user) ||
     !["localhost", "127.0.0.1"].includes(location.hostname) ||
     !location.port ||
     location.port === "4193"
@@ -110,13 +111,15 @@ export default function Access({
       }
       if (
         event.source === accounts.current?.contentWindow &&
-        event.data === "lock-book" &&
+        (event.data === "lock-book" || event.data === "refresh-book") &&
         (!bookDirty() ||
           confirm(
             t("சேமிக்காத பதிவுகளை நீக்கவா?", "Discard unsaved ledger changes?"),
           ))
       )
-        setLock((n) => n + 1);
+        setLock((n) =>
+          event.data === "refresh-book" ? -Math.abs(n) - 1 : Math.abs(n) + 1,
+        );
     }
     function restored(event: PageTransitionEvent) {
       if (event.persisted) location.reload();
@@ -129,6 +132,9 @@ export default function Access({
     };
   }, [lang, onGalleryChange]);
   const tools = [
+    ...(session?.bookToken && ["admin", "superadmin"].includes(session.user)
+      ? [["staff", t("பயனர்கள்", "Users")]]
+      : []),
     ...(session?.user === "superadmin"
       ? [["maintenance", t("பராமரிப்பு", "Maintenance")]]
       : []),
@@ -151,7 +157,10 @@ export default function Access({
   ];
   const editing = ["fields", "newEvent", "folder"].includes(tab);
   const ledger =
-    tab !== "maintenance" && tools.some(([id]) => id === tab) && !editing;
+    tab !== "staff" &&
+    tab !== "maintenance" &&
+    tools.some(([id]) => id === tab) &&
+    !editing;
   function focusTool() {
     if (!editing && !ledger) return;
     const doc = (editing ? editor : accounts).current?.contentDocument;
@@ -217,21 +226,29 @@ export default function Access({
             try {
               const s = await unlock(user, String(fields.get("password")));
               form.reset();
-              setName(localStorage.getItem("display." + user) || user);
-              setTab("profile");
+              setName(
+                localStorage.getItem("display." + user) || s.name || user,
+              );
+              setTab(s.accounts && !s.editor ? "entries" : "profile");
               setSession(s);
             } catch (error) {
               setMessage(
-                error instanceof TypeError ||
-                  (error instanceof Error && error.message === "unavailable")
+                error instanceof Error && error.message === "throttle"
                   ? t(
-                      "அணுக முடியவில்லை. மீண்டும் முயலவும்.",
-                      "Could not load tools. Check your connection and try again.",
+                      "ஐந்து நிமிடங்களுக்குப் பின் முயலவும்.",
+                      "Too many attempts. Try again in five minutes.",
                     )
-                  : t(
-                      "பயனர் பெயர் அல்லது கடவுச்சொல் தவறு.",
-                      "Incorrect username or password.",
-                    ),
+                  : error instanceof TypeError ||
+                      (error instanceof Error &&
+                        error.message === "unavailable")
+                    ? t(
+                        "அணுக முடியவில்லை. மீண்டும் முயலவும்.",
+                        "Could not load tools. Check your connection and try again.",
+                      )
+                    : t(
+                        "பயனர் பெயர் அல்லது கடவுச்சொல் தவறு.",
+                        "Incorrect username or password.",
+                      ),
               );
             } finally {
               setBusy(false);
@@ -273,8 +290,10 @@ export default function Access({
         <DeviceLogin
           lang={lang}
           login={(s) => {
-            setName(localStorage.getItem("display." + s.user) || s.user);
-            setTab("profile");
+            setName(
+              localStorage.getItem("display." + s.user) || s.name || s.user,
+            );
+            setTab(s.accounts && !s.editor ? "entries" : "profile");
             setSession(s);
           }}
         />
@@ -298,6 +317,7 @@ export default function Access({
   function signOut() {
     setMessage("");
     setName("");
+    setLock(0);
     setSession(null);
     window.scrollTo(0, 0);
   }
@@ -317,6 +337,10 @@ export default function Access({
           tab={tab}
           canEdit={!!session.editor}
           canBook={!!session.accounts}
+          canManage={
+            !!session.bookToken &&
+            ["admin", "superadmin"].includes(session.user)
+          }
           choose={choose}
           saveName={saveName}
           signOut={signOut}
@@ -427,6 +451,11 @@ export default function Access({
         <DeviceLogin lang={lang} user={session.user} />
       )}
       {tab === "profile" && <Passwords user={session.user} lang={lang} />}
+      {tab === "staff" &&
+        session.bookToken &&
+        ["admin", "superadmin"].includes(session.user) && (
+          <Staff token={session.bookToken} lang={lang} />
+        )}
       {tab === "maintenance" &&
         session.user === "superadmin" &&
         session.bookToken && (
@@ -455,8 +484,8 @@ export default function Access({
       {ledger && (
         <p>
           {t(
-            "சமீபத்திய கணக்குப் பதிவைத் திறக்கவும். புதிய கணக்கிற்கு மட்டும் கோப்பைத் தேர்வு செய்ய வேண்டாம். வெளியேறும் முன் சேமிக்கவும்.",
-            "Open your book with its password. Choose Entries to find, change or restore a transaction.",
+            "பதிவுகளில் தேடவும், திருத்தவும் அல்லது மீட்கவும். புதிய மாற்றங்களைக் காண புதுப்பிக்கவும்.",
+            "Choose Entries to search, edit or restore a transaction. Refresh to see changes from other users.",
           )}
         </p>
       )}
@@ -504,7 +533,7 @@ export default function Access({
                   });
                   if (!response.ok) throw Error(String(response.status));
                   return response.json();
-                });
+                }, lock <= 0);
               setupMic(frame, lang);
             }
             if (frame && Capacitor.getPlatform() === "android")

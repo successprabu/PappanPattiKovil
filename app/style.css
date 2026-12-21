@@ -1482,3 +1482,14 @@ header .language {
   margin: 0;
   font-size: 14px;
 }
+
+.staffPanel {max-width:960px;margin:18px auto;overflow-wrap:anywhere;scroll-margin-top:110px}
+.staffPanel form,.staffRow {padding:18px;border:1px solid #ecd4ae;border-radius:15px;background:white;margin:12px 0}
+.staffPanel form {display:grid;gap:14px;max-width:620px}
+.staffPanel label {display:grid;gap:6px;min-width:0}
+.staffPanel input,.staffPanel select {border-radius:9px;border:1px solid #d8b589;padding:11px;max-width:100%;min-width:0;font:inherit}
+.staffPanel .secret input {padding-right:48px}
+.staffRow,.staffActions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.staffRow {justify-content:space-between}
+.staffActions button {padding:10px 15px;min-height:44px;border-radius:10px}
+.staffActions button:not(.primary) {background:#fff0d2;color:#78152d;border:0}

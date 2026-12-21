@@ -19,7 +19,8 @@ export async function accountRequest(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ user, password, op, next }),
   });
-  if (!r.ok) throw Error();
+  if (r.status === 429) throw Error("throttle");
+  if (!r.ok) throw Error(r.status === 403 ? "credentials" : "unavailable");
   return r.json();
 }
 export default function Passwords({

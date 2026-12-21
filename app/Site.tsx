@@ -1,4 +1,5 @@
 "use client";
+import { accountHost } from "./Passwords";
 import { useEffect, useRef, useState } from "react";
 import {
   Globe,
@@ -64,6 +65,19 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
   const [slug, show] = useState<Slug | undefined>(initialSlug);
   const [session, setSession] = useState<Session | null>(null);
   const signed = !!session;
+  useEffect(() => {
+    const token = session?.bookToken;
+    if (!token) return;
+    return () => {
+      void fetch(accountHost() + "/books.php", {
+        method: "POST",
+        keepalive: true,
+        redirect: "error",
+        headers: { "Content-Type": "application/json", "X-Book-Token": token },
+        body: JSON.stringify({ op: "logout" }),
+      }).catch(() => {});
+    };
+  }, [session?.bookToken]);
   const [draftVersion, markDraft] = useState(0);
   const [draft, setDraft] = useState<{
     photos: GalleryItem[];

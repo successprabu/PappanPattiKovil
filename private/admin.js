@@ -565,6 +565,7 @@ el("rekey").onsubmit = async (e) => {
     await el("save").onclick();
     storeDevice();
     el("rekey").reset();
+    el("backupAccess")?.remove();
     el("keyStatus").textContent =
       "Keep the new backup. Earlier backups still use the old password.";
   } catch {
