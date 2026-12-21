@@ -3,6 +3,7 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__.'/owner.php';
 header('Cache-Control: no-store, max-age=0');
 header('X-Content-Type-Options: nosniff');
 if (($_SERVER['HTTP_ORIGIN'] ?? '') === 'https://localhost') {
@@ -65,7 +66,8 @@ if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $max) fail(413);
 $body = file_get_contents('php://input', false, null, 0, $max + 1);
 if (!$body || strlen($body)>$max) fail(413);
 $digest = hash('sha256', $body);
-$key = file_get_contents(__DIR__.'/roles/admin.pem');
+$owner = ownerDirectory();
+$key = file_get_contents(($owner ?? __DIR__.'/roles').'/admin.pem');
 if (!$key || openssl_verify("kovil-v1:$action:$base:$digest", $signature, $key, OPENSSL_ALGO_SHA256)!==1) fail(403);
 if (!is_dir($dir) && !mkdir($dir,0755) && !is_dir($dir)) fail(500);
 $lock = fopen("$dir/.lock","c");

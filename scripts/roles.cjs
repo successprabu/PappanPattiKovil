@@ -82,15 +82,22 @@ function encrypt(password, data) {
 }
 
 // Build a new signing identity offline. Only the hosting owner can deploy it.
-if (process.argv[2] === "--new-admins") {
+const oneFile = process.argv[2] === "--owner";
+if (oneFile || process.argv[2] === "--new-admins") {
   const path = require("node:path");
   const output = path.resolve(process.argv[3]);
   const parent = fs.realpathSync(path.dirname(output));
   const rel = path.relative(fs.realpathSync("."), parent);
   if (!path.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path.sep))
     throw Error("Choose a new folder outside the repository");
-  fs.mkdirSync(output, { mode: 0o700 });
+  const files = {};
+  if (!oneFile) fs.mkdirSync(output, { mode: 0o700 });
   function write(name, data) {
+    if (oneFile) {
+      files[name === "kovil-superadmin.bin" ? "superadmin.bin" : name] =
+        Buffer.from(data).toString("base64");
+      return;
+    }
     fs.writeFileSync(path.join(output, name), data, {
       mode: 0o600,
       flag: "wx",
@@ -110,6 +117,11 @@ if (process.argv[2] === "--new-admins") {
       JSON.stringify({ login: encrypt(temporary, secret).toString("base64") }),
     );
     credentials.push(user + "  " + temporary);
+  }
+  if (oneFile) {
+    const json = JSON.stringify(files);
+    const digest = crypto.createHash("sha256").update(json).digest("hex");
+    fs.writeFileSync(output, digest + "\n" + json, { mode: 0o600, flag: "wx" });
   }
   console.log(
     "Temporary passwords. Store privately and change after deployment.",

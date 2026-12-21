@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 ini_set('display_errors','0');
+require_once __DIR__.'/owner.php';
 header('Cache-Control: private, no-store');
 header('Content-Type: application/json');
 if(($_SERVER['HTTP_ORIGIN']??'')==='https://localhost'){
@@ -17,9 +18,11 @@ $dir=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__);
 $session="$dir/book-".hash('sha256',$token);
 $auth=json_decode(@file_get_contents($session)?:'{}',true);
 $user=$auth['role']??'';
-$bundle=$user==='superadmin'?dirname(__DIR__).'/kovil-superadmin.bin':__DIR__."/roles/$user.bin";
+$owner=in_array($user,['admin','superadmin'],true)?ownerDirectory():null;
+$file=($owner??$dir)."/$user.json";
+$bundle=$owner ? $owner."/$user.bin" : ($user==='superadmin'?dirname(__DIR__).'/kovil-superadmin.bin':__DIR__."/roles/$user.bin");
 if(!is_file($bundle)||!in_array($user,['superadmin','admin','treasurer'],true)||filemtime($session)<time()-3600||
- $auth['stamp']!==hash('sha256',(@file_get_contents("$dir/$user.json")?:'').hash_file('sha256',$bundle)))stopBook(403);
+ $auth['stamp']!==hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',$bundle)))stopBook(403);
 touch($session);
 // Keep a stable lock across renames. Only the first shared save creates a book.
 function replacePrivateFile(string $path, string $value): void {

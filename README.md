@@ -9,7 +9,7 @@ Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 wit
 ## Publishing
 
 1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user must be able to create and write public_html/published/. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
-2. For an existing installation, extract releases/Hostinger-upgrade-1.15.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
+2. For an existing installation, extract releases/Hostinger-upgrade-1.15.1.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
 3. Sign in as admin. Edit both languages in Website or schedule events in Announcements. Open Gallery and choose a page. Home supports replacement, reordering and multiple photos. Removing all Home photos restores the original artwork. Choose Gallery for titled public albums. Obtain permission and remove location metadata before uploading.
 4. Choose Save & publish once for all changes. Check for confirmation and open a private browser window. Active visitors refresh within 30 seconds while online. The updated Android app reads the same site. The editor role can prepare a copy for the admin. Download a copy is optional and references uploaded images. Back up the whole published/ folder to preserve them. Removing an image removes it from display but its previous URL can still work. Delete unused files separately if necessary.
 5. Signed submissions use an encrypted admin key and the deployed roles/admin.pem public key. The host rejects unsigned writes and stale revisions. If a save conflicts, reopen and reapply edits to the latest version. Keep passwords strong and rotate any test credentials before public launch. Anyone with the admin password can publish.
@@ -172,6 +172,28 @@ Install the PHP upgrade before the APK. Sign in with your password, open Profile
 Quick sign-in requires connectivity. Android Keystore protects the device token. Five incorrect PIN attempts erase local enrollment. Changing the account password invalidates outstanding device tokens. Re-enroll after 90 days, after credential rotation or if Android invalidates the key. The book password and one-hour idle timer remain separate. The APK is for testing.
 
 Use account-test.cjs and quick-login.cjs with ROLE_FILE and a disposable PHP site on port 4193. The UI test simulates the Android plugin. Verify screen lock approval and cancellation, PIN lockout, relaunch and recovery on a physical device before production distribution.
+
+## One-file owner setup on Hostinger
+
+For a first administrator replacement only. Back up the full hosting account including private data, close drafts and sign out. Deploy the current main branch through GitHub. Keep the PHP handlers and private storage together across releases. Confirm that /account.php?setup=check shows “Temple login service ready” over HTTPS before proceeding. This verifies the handler version only.
+
+From the checkout on your private computer run the following once. Store the two printed passwords in a password manager. The local file must be new and outside the checkout.
+
+```powershell
+Set-Location D:\Kovil
+git pull --ff-only origin main
+node .\scripts\roles.cjs --owner D:\kovil-owner.setup
+```
+
+Upload only kovil-owner.setup beside public_html, outside all web roots in the private parent of the active PHP application. If that location is unavailable, ask Hostinger to identify the persistent private directory directly above the PHP application. Never upload setup files to public_html, Git, chat or a public link. Keep permissions owner-only. Do not mix this method with the older five-file workflow.
+
+Sign in as superadmin then admin on the website. The first administrator request installs the files in kovil-owner and removes the setup upload. Change both passwords through Profile, save the recovery codes and re-enroll devices. Verify both accounts and publishing. Previous administrator passwords, recovery codes, publishing keys and administrator device tokens are superseded. Editor and Treasurer are unchanged. The account book still needs its separate password.
+
+Back up kovil-owner and .kovil-owner-state with the existing private data. Existing installations ignore additional setup files. Protect and remove any leftover temporary copies. If the new password fails, confirm the correct directory and handler deployment with the host. Never delete the active directory or marker to retry. Restore the current private files together if lost. Do not roll back to older PHP handlers because they ignore the new identity.
+
+### Legacy setup only
+
+The following procedures apply to older installations without an active kovil-owner directory.
 
 ## Super Admin 1.15
 
