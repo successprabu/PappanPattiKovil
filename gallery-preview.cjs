@@ -33,8 +33,21 @@ const { chromium } = require("playwright"),
       await frame.locator("#notice0").waitFor();
       await frame.locator("#titleTa").fill("கோயில்");
       await frame.locator("#titleEn").fill("Temple Exterior View");
-      await frame.locator("#gallery").setInputFiles("public/512.png");
-      await frame.locator("#galleryStatus").waitFor();
+      const upload = frame.locator("#gallery");
+      await upload.setInputFiles({
+        name: "broken.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("invalid"),
+      });
+      await frame.locator("#publish:enabled").waitFor();
+      assert.equal(
+        await frame.locator("#titleEn").inputValue(),
+        "Temple Exterior View",
+      );
+      await upload.setInputFiles("public/512.png");
+      await frame.locator("#media .photoTitles").first().waitFor();
+      assert.equal(await frame.locator("#titleTa").inputValue(), "");
+      assert.equal(await frame.locator("#titleEn").inputValue(), "");
       await frame.locator("#previewGallery").click();
       await p.waitForSelector(".draftBar");
       assert.equal(await p.innerText(".galleryCaption"), "கோயில்");

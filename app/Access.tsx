@@ -482,7 +482,10 @@ export default function Access({
             )}
             onLoad={() => {
               const win = editor.current?.contentWindow;
-              if (win) setupMic(win, lang);
+              if (win) {
+                setupMic(win, lang);
+                resetGalleryTitlesAfterAdd(win.document);
+              }
               if (editing) focusTool();
             }}
           />
@@ -754,4 +757,51 @@ function setupMic(win: Window, lang: number) {
     childList: true,
     subtree: true,
   });
+}
+
+// Apply to existing encrypted editors without replacing their role credentials.
+function resetGalleryTitlesAfterAdd(doc: Document) {
+  const ta = doc.querySelector<HTMLInputElement>("#titleTa");
+  const en = doc.querySelector<HTMLInputElement>("#titleEn");
+  if (!ta || !en) return;
+  const captureTitles = () => {
+    const tamil = ta.value,
+      english = en.value;
+    return () => {
+      // Preserve a new title typed while a large batch was being processed.
+      if (ta.value === tamil && en.value === english) {
+        ta.value = "";
+        en.value = "";
+      }
+    };
+  };
+  const count = () => doc.querySelectorAll("#media .photoTitles").length;
+  for (const id of ["gallery", "folder"]) {
+    const input = doc.querySelector<HTMLInputElement>("#" + id);
+    const add = input?.onchange;
+    if (!input || !add) continue;
+    input.onchange = async function (event) {
+      const clear = captureTitles();
+      const before = count();
+      const selected = input.files?.length ?? 0;
+      await add.call(this, event);
+      // Folder imports replace the preview, individual uploads append to it.
+      const added =
+        id === "folder"
+          ? doc.querySelectorAll("#albumPreview .photoTitles").length
+          : count() - before;
+      if (selected && added === selected) clear();
+    };
+  }
+  doc.getElementById("choices")?.addEventListener(
+    "click",
+    () => {
+      const before = count(),
+        clear = captureTitles();
+      queueMicrotask(() => {
+        if (count() > before) clear();
+      });
+    },
+    true,
+  );
 }
