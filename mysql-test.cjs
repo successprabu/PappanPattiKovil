@@ -1,4 +1,4 @@
-// Disposable empty test database only. Production credentials are never needed.
+// Use only a disposable empty PHP installation (JSON or MySQL).
 const { chromium } = require("playwright"),
   assert = require("node:assert/strict"),
   fs = require("node:fs");
@@ -9,7 +9,8 @@ const { chromium } = require("playwright"),
     args: ["--no-sandbox"],
   });
   try {
-    const url = "http://127.0.0.1:4195";
+    const port = process.env.TEST_PORT || "4195";
+    const url = "http://127.0.0.1:" + port;
     const denied = await fetch(url + "/books.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -24,7 +25,7 @@ const { chromium } = require("playwright"),
       await p.route("http://127.0.0.1:4193/**", async (r) =>
         r.fulfill({
           response: await r.fetch({
-            url: r.request().url().replace(":4193", ":4195"),
+            url: r.request().url().replace(":4193", ":" + port),
           }),
         }),
       );

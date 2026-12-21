@@ -55,7 +55,7 @@ if($op==='enroll'){
  exit(json_encode(['token'=>$deviceToken]));
 }
 if($op==='login'||$op==='device'){
- if($user==='editor'||!is_file(dirname(__DIR__).'/kovil-db.json'))exit($plain);
+ if($user==='editor')exit($plain);
  $result=json_decode($plain,true);
  $token=bin2hex(random_bytes(32));
  $stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',__DIR__."/roles/$user.bin"));
