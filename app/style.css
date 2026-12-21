@@ -1594,3 +1594,14 @@ header .themeToggle {display:flex;flex:none;width:40px;height:40px;justify-conte
  html[data-theme=dark] :is(.actions a:first-child,.utility a:hover,.topLink:hover,.idleWarning button,.chapters details[open] summary > svg) {color:#451327}
  html[data-theme=dark] :focus-visible {outline:2px solid #ffcb80;outline-offset:2px}
 }
+
+/* Keep the navigation steady during public page crossfades. */
+@media (prefers-reduced-motion: no-preference) {
+  header:not(.phoneBar) { view-transition-name: temple-header }
+  ::view-transition-group(root) { animation-duration: 200ms }
+  ::view-transition-group(temple-header),
+  ::view-transition-new(temple-header) { animation: none }
+  ::view-transition-old(temple-header) { display: none }
+  ::view-transition { pointer-events: none }
+  main[data-transitioned] :is(.pageArt img, .copy) { animation: none }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import ThemeToggle from "./ThemeToggle";
 import { accountHost } from "./Passwords";
 import { useEffect, useRef, useState } from "react";
@@ -165,9 +166,9 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
       .catch(() => setAlbum([]));
   }, [slug]);
   const [photo, setPhoto] = useState(0);
-  // Keep the authenticated workspace mounted while changing public pages in this tab.
+  // Keep the site shell and any signed-in workspace mounted across visits.
+  const visitId = useRef(0);
   useEffect(() => {
-    if (!native && !signed && initialSlug !== "login") return;
     function visit(path: string, search: string) {
       const openMore = native && search === "?more=1";
       const page = routes.find(
@@ -175,18 +176,45 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           path === "/" + route + "/" || path === "/" + route + "/index.html",
       );
       if (!page && path !== "/" && path !== "/index.html") return false;
-      setAccountTool("hub");
-      setMore(openMore);
-      show(page);
-      M(false);
-      setGroup("");
-      setPhoto(0);
-      window.scrollTo(0, 0);
+      const id = ++visitId.current;
+      const update = () => {
+        if (id !== visitId.current) return;
+        if (animate)
+          document.querySelector("main")?.setAttribute("data-transitioned", "");
+        flushSync(() => {
+          setAccountTool("hub");
+          setMore(openMore);
+          show(page);
+          M(false);
+          setGroup("");
+          setPhoto(0);
+        });
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      };
+      const animate =
+        !native &&
+        slug !== "login" &&
+        page !== "login" &&
+        page !== slug &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (animate && typeof document.startViewTransition === "function") {
+        // Close the mobile menu before the browser captures the outgoing page.
+        flushSync(() => M(false));
+        document.startViewTransition(update);
+      } else {
+        update();
+        if (animate)
+          document
+            .querySelector("main")
+            ?.animate?.([{ opacity: 0.82 }, { opacity: 1 }], {
+              duration: 160,
+              easing: "ease-out",
+            });
+      }
       return true;
     }
     function follow(event: MouseEvent) {
       if (
-        (!native && !signed && !expired) ||
         event.defaultPrevented ||
         event.button !== 0 ||
         event.metaKey ||
@@ -237,7 +265,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
       document.removeEventListener("click", follow);
       window.removeEventListener("popstate", back);
     };
-  }, [signed, initialSlug, expired, native, slug, accountTool]);
+  }, [signed, native, slug, accountTool]);
   const festivals = events.filter((e) => e.kind === "festival" && e.end >= day);
   const live = events
     .filter((e) => e.kind !== "festival" && e.start <= day && day <= e.end)
