@@ -12,6 +12,8 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShieldCheck,
   UserRound,
   UsersRound,
@@ -55,6 +57,19 @@ export default function WorkspaceNav({
   const t = (a: string, b: string) => (lang ? b : a);
   const [small, setSmall] = useState(native);
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem("kovil.compactNav") === "1");
+    } catch {
+      /* Storage is optional */
+    }
+  }, []);
+  const compact = collapsed && !small;
+  const toggleTitle = compact
+    ? t("பட்டியலை விரிக்கவும்", "Expand sidebar")
+    : t("பட்டியலைச் சுருக்கவும்", "Collapse sidebar");
+  const signOut = t("வெளியேறு", "Sign out");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const query = matchMedia("(max-width: 900px)");
@@ -83,7 +98,7 @@ export default function WorkspaceNav({
   const title = t("செயல்கள்", "Workspace");
   const close = () => dialog.current?.close();
   const links = (
-    <div className="toolRail">
+    <div className={compact ? "toolRail compact" : "toolRail"}>
       <div className="deskTop">
         <span className="railAvatar">
           <UserRound size={20} />
@@ -92,13 +107,42 @@ export default function WorkspaceNav({
           <strong>{name}</strong>
           <small>{role}</small>
         </div>
+        {!small && (
+          <button
+            className="compactToggle"
+            type="button"
+            title={toggleTitle}
+            aria-label={toggleTitle}
+            aria-controls="workspaceTools"
+            aria-expanded={!compact}
+            onClick={() => {
+              setCollapsed(!collapsed);
+              try {
+                localStorage.setItem("kovil.compactNav", collapsed ? "0" : "1");
+              } catch {
+                /* Keep this session's preference */
+              }
+            }}
+          >
+            {compact ? (
+              <PanelLeftOpen size={21} />
+            ) : (
+              <PanelLeftClose size={21} />
+            )}
+          </button>
+        )}
         {small && (
           <button aria-label={t("மூடு", "Close menu")} onClick={close}>
             <X />
           </button>
         )}
       </div>
-      <div className="deskMenu" role="navigation" aria-label={title}>
+      <div
+        id="workspaceTools"
+        className="deskMenu"
+        role="navigation"
+        aria-label={title}
+      >
         {groups.map(([heading, ids]) => {
           const allowed = ids.filter((id) => labels.has(id));
           return allowed.length ? (
@@ -110,6 +154,8 @@ export default function WorkspaceNav({
                   <button
                     key={id}
                     data-tool={id}
+                    aria-label={labels.get(id)}
+                    title={compact ? labels.get(id) : undefined}
                     aria-pressed={tab === id}
                     onClick={() => {
                       close();
@@ -118,7 +164,9 @@ export default function WorkspaceNav({
                   >
                     <Icon size={18} aria-hidden />
                     <span>{labels.get(id)}</span>
-                    {tab === id && <ChevronRight size={16} aria-hidden />}
+                    {!compact && tab === id && (
+                      <ChevronRight size={16} aria-hidden />
+                    )}
                   </button>
                 );
               })}
@@ -128,13 +176,15 @@ export default function WorkspaceNav({
       </div>
       <button
         className="exit"
+        aria-label={signOut}
+        title={compact ? signOut : undefined}
         onClick={() => {
           close();
           exit();
         }}
       >
         <LogOut size={18} />
-        {t("வெளியேறு", "Sign out")}
+        <span>{signOut}</span>
       </button>
     </div>
   );

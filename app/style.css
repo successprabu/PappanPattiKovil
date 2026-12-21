@@ -1512,3 +1512,32 @@ body:has(.railDrawer[open]) {overflow:hidden}
  .toolRail .railGroup button {padding-block:6px;min-height:35px}
  .toolRail .deskTop {padding-block:12px}
 }
+
+/* One continuous navigation surface, with a compact desktop mode. */
+@media screen {
+  .accountView:has(.workspace) .crumb {display:none}
+  .workspace .toolRail {border:none;box-shadow:none;background:transparent;border-radius:0}
+  .railDrawer .toolRail {background:#fffcf6}
+  .workspace .deskTop {background:none;border:0;color:#531529;padding:10px;gap:10px}
+  .deskTop small {color:#795d54}
+  .deskTop button {color:#731831;border-radius:10px;min-width:40px;min-height:40px;justify-content:center}
+  .deskTop button:hover {background:#f6e8da}
+  .railAvatar {background:#f5e6d5;border:0}
+  .railGroup {border:0}
+  .railGroup h3 {color:#806253}
+  .toolRail button:focus-visible {outline:2px solid #9e551c;outline-offset:-2px}
+  .workspace iframe {border:none;background:white;box-shadow:0 4px 24px #5424310a}
+  .workspaceContent .editorHint {margin:8px 0 16px;font-size:15px;color:#715957}
+  .workspace .compact .deskTop>:not(button), .compact .railGroup h3, .toolRail.compact button span {display:none}
+  .compact .deskTop button {margin:auto}
+  .compact .railGroup button,.workspace .compact .exit {justify-content:center;padding:10px 0;min-height:42px}
+  .workspace .compact .exit {width:calc(100% - 20px);margin:6px 10px}
+  .compact .railGroup button svg {width:20px;height:20px}
+}
+@media screen and (min-width:901px){
+  main:not(.phoneMain) .pageSpread .workspace:has(> .compact) {grid-template-columns:68px minmax(0,1fr)}
+  .workspace iframe {height:calc(100dvh - var(--header-height) - 104px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .workspace {transition:grid-template-columns .2s ease}
+}

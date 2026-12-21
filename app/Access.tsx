@@ -457,7 +457,7 @@ export default function Access({
           )}
         {tab === "help" && <Changes lang={lang} />}
         {editing && (
-          <p>
+          <p className="editorHint">
             {session.user === "admin" || session.user === "superadmin"
               ? t(
                   "பக்கத்தைத் தேர்ந்தெடுத்து மாற்றங்களைச் செய்து சேமித்து வெளியிடவும்.",
@@ -574,6 +574,23 @@ function setupMic(win: Window, lang: number) {
   const doc = win.document;
   const style = doc.createElement("style");
   style.textContent = `
+ @media screen {
+ body {margin:0 auto;padding:clamp(12px,2vw,32px);max-width:none;background:white;color:#483639;font:15px/1.6 system-ui;scrollbar-width:thin}
+ body>details,body>form {margin:0;border:none;padding:0}
+ body>details>summary,body>details>h3 {font-size:19px;color:#721c35}
+ body>details>p {color:#705f60;margin:6px 0 14px}
+ body :is(input,textarea,select){border:1px solid #ded8d4;background:#fdfbf9;border-radius:9px;color:#352328}
+ body :is(input,textarea,select,button):focus-visible{outline:2px solid #982445;outline-offset:1px}
+ body button{border:none;border-radius:9px}
+ body fieldset {border:0;background:#faf7f3;padding:14px}
+ #fields>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr) auto);align-items:center;gap:8px;margin-bottom:22px}
+ #fields strong{grid-column:1/-1;font-weight:600}
+ #fields textarea{width:100%;max-width:none;box-sizing:border-box;min-height:86px;margin:0;resize:vertical}
+ #fields button.fieldMic:not(:disabled){background:transparent;border:0;margin:0}
+ #fields button.fieldMic:hover{background:#fff0df}
+ #saveBar{border:0;background:white;box-shadow:0 -8px 16px #45132208}
+ @media(max-width:700px){#fields>div{grid-template-columns:minmax(0,1fr) auto}}
+ }
  button.fieldMic{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;background:#fff3d9;color:#74162d;border:1px solid #dcb580;margin:3px;vertical-align:middle}
  .transactionFields label:has(.fieldMic){position:relative;padding-right:43px}
  .transactionFields .fieldMic{position:absolute;right:0;bottom:4px}
@@ -619,6 +636,22 @@ function setupMic(win: Window, lang: number) {
       field.after(toggle);
     });
   function attach() {
+    // Older role bundles render labels as bare text and rebuild fields on import.
+    doc.querySelectorAll("#fields > div").forEach((group) => {
+      const text = group.firstChild;
+      if (text?.nodeType !== Node.TEXT_NODE) return;
+      const label = doc.createElement("strong");
+      label.textContent = text.textContent;
+      text.replaceWith(label);
+      group
+        .querySelectorAll("textarea")
+        .forEach((field) =>
+          field.setAttribute(
+            "aria-label",
+            label.textContent + " · " + field.placeholder,
+          ),
+        );
+    });
     doc
       .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
         "input,textarea",

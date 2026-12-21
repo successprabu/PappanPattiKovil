@@ -24,6 +24,29 @@ const { chromium } = require("playwright"),
       await p.click(".access .primary");
       if (native) await p.click('[data-tool="entries"]');
       else {
+        await p.click('[data-tool="fields"]');
+        const title = p
+          .frameLocator("iframe[data-editor]")
+          .locator("#homeTitle0");
+        await title.fill("கோயில்");
+        const toggle = p.locator(".compactToggle");
+        await toggle.click();
+        await p.waitForTimeout(300);
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+        assert((await p.locator(".toolRail").boundingBox()).width < 80);
+        for (const button of await p.locator(".toolRail button").all()) {
+          assert(await button.getAttribute("title"));
+          assert(await button.locator("svg").isVisible());
+          assert(!(await button.locator("span").isVisible()));
+        }
+        if (process.env.SHOTS)
+          await p.screenshot({ path: process.env.SHOTS + "/compact.png" });
+        await toggle.press("Enter");
+        assert.equal(await title.inputValue(), "கோயில்");
+        await p.waitForTimeout(300);
+        if (process.env.SHOTS)
+          await p.screenshot({ path: process.env.SHOTS + "/expanded.png" });
+        await toggle.click();
         await p.click('[data-tool="folder"]');
         await p
           .frameLocator('iframe[title="Website editor"]')
