@@ -9,3 +9,6 @@ out/
 next-env.d.ts
 tsconfig.tsbuildinfo
 /**/kovil-db.json
+
+kovil-superadmin.bin
+private-roles.json

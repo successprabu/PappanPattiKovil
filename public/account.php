@@ -13,7 +13,7 @@ if($_SERVER['REQUEST_METHOD']==='OPTIONS')exit;
 if($_SERVER['REQUEST_METHOD']!=='POST'||($_SERVER['CONTENT_TYPE']??'')!=='application/json'||($_SERVER['CONTENT_LENGTH']??0)>8192)deny();
 $d=json_decode(file_get_contents('php://input'),true);
 $user=$d['user']??'';
-if(!in_array($user,['admin','editor','treasurer'],true))deny();
+if(!in_array($user,['superadmin','admin','editor','treasurer'],true))deny();
 $dir=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__);
 if(!is_dir($dir)&&!mkdir($dir,0700)&&!is_dir($dir))deny(503);
 $file="$dir/$user.json";
@@ -34,7 +34,9 @@ function unwrap($data,$secret){
 $secret=$d['password']??'';
 $op=$d['op']??'login';
 if(!is_string($secret)||!$secret)deny();
-$stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',__DIR__."/roles/$user.bin"));
+$bundle=$user==='superadmin'?dirname(__DIR__).'/kovil-superadmin.bin':__DIR__."/roles/$user.bin";
+if(!is_file($bundle))deny();
+$stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',$bundle));
 if($op==='device'){
  if(!preg_match('/^[a-f0-9]{64}$/D',$secret))deny();
  $device=json_decode(@file_get_contents("$dir/device-".hash('sha256',$secret))?:'{}',true);
@@ -47,7 +49,7 @@ if($op==='device'){
  if($op==='reset')deny();
  $original=$secret;
 }
-$plain=unwrap(file_get_contents(__DIR__."/roles/$user.bin"),$original);
+$plain=unwrap(file_get_contents($bundle),$original);
 if($op==='enroll'){
  $deviceToken=bin2hex(random_bytes(32));
  $info=['user'=>$user,'stamp'=>$stamp,'expires'=>time()+90*86400,'wrapped'=>wrap($original,$deviceToken)];
@@ -58,7 +60,7 @@ if($op==='login'||$op==='device'){
  if($user==='editor')exit($plain);
  $result=json_decode($plain,true);
  $token=bin2hex(random_bytes(32));
- $stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',__DIR__."/roles/$user.bin"));
+ $stamp=hash('sha256',(@file_get_contents($file)?:'').hash_file('sha256',$bundle));
  foreach(glob("$dir/book-*")?:[] as $old)if(filemtime($old)<time()-3600)@unlink($old);
  if(file_put_contents("$dir/book-".hash('sha256',$token),json_encode(['role'=>$user,'stamp'=>$stamp]),LOCK_EX))$result['bookToken']=$token;
  exit(json_encode($result));

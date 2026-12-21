@@ -1,3 +1,4 @@
+import Maintenance from "./Maintenance";
 import DeviceLogin from "./DeviceLogin";
 import Secret from "./Secret";
 import Passwords, { accountRequest, accountHost } from "./Passwords";
@@ -14,8 +15,10 @@ export type Session = {
   bookToken?: string;
 };
 async function unlock(user: string, password: string): Promise<Session> {
-  if (!["admin", "editor", "treasurer"].includes(user)) throw Error();
+  if (!["superadmin", "admin", "editor", "treasurer"].includes(user))
+    throw Error();
   if (
+    user === "superadmin" ||
     !["localhost", "127.0.0.1"].includes(location.hostname) ||
     !location.port ||
     location.port === "4193"
@@ -126,6 +129,9 @@ export default function Access({
     };
   }, [lang, onGalleryChange]);
   const tools = [
+    ...(session?.user === "superadmin"
+      ? [["maintenance", t("பராமரிப்பு", "Maintenance")]]
+      : []),
     ...(session?.editor
       ? [
           ["fields", t("தளத் தகவல்", "Website")],
@@ -144,7 +150,8 @@ export default function Access({
       : []),
   ];
   const editing = ["fields", "newEvent", "folder"].includes(tab);
-  const ledger = tools.some(([id]) => id === tab) && !editing;
+  const ledger =
+    tab !== "maintenance" && tools.some(([id]) => id === tab) && !editing;
   function focusTool() {
     if (!editing && !ledger) return;
     const doc = (editing ? editor : accounts).current?.contentDocument;
@@ -275,11 +282,13 @@ export default function Access({
       </article>
     );
   const role =
-    session.user === "admin"
-      ? t("நிர்வாகி", "Administrator")
-      : session.editor
-        ? t("தள ஆசிரியர்", "Editor")
-        : t("பொருளாளர்", "Treasurer");
+    session.user === "superadmin"
+      ? t("முதன்மை நிர்வாகி", "Super Admin")
+      : session.user === "admin"
+        ? t("நிர்வாகி", "Administrator")
+        : session.editor
+          ? t("தள ஆசிரியர்", "Editor")
+          : t("பொருளாளர்", "Treasurer");
   function choose(id: string) {
     setMessage("");
     if (mobileTab) openTool(id);
@@ -418,10 +427,21 @@ export default function Access({
         <DeviceLogin lang={lang} user={session.user} />
       )}
       {tab === "profile" && <Passwords user={session.user} lang={lang} />}
+      {tab === "maintenance" &&
+        session.user === "superadmin" &&
+        session.bookToken && (
+          <Maintenance
+            token={session.bookToken}
+            lang={lang}
+            choose={choose}
+            dirty={bookDirty}
+            exit={signOut}
+          />
+        )}
       {tab === "help" && <Changes lang={lang} />}
       {editing && (
         <p>
-          {session.user === "admin"
+          {session.user === "admin" || session.user === "superadmin"
             ? t(
                 "பக்கத்தைத் தேர்ந்தெடுத்து மாற்றங்களைச் செய்து சேமித்து வெளியிடவும்.",
                 "Select a page for photos. Choose Save & publish to share all changes with visitors.",

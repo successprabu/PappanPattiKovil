@@ -30,12 +30,15 @@ const content = [
   ["newEvent", Megaphone, "அறிவிப்புகள்", "Announcements"],
   ["folder", Images, "படத்தொகுப்பு", "Gallery"],
 ] as const;
+const maintenance = [
+  ["maintenance", ShieldCheck, "பராமரிப்பு", "Maintenance"],
+] as const;
 const support = [
   ["profile", UserRound, "சுயவிவரம்", "Profile"],
   ["help", CircleHelp, "உதவி", "Help"],
 ] as const;
 export function accountTitle(id: string, lang: number) {
-  const item = [...finance, ...content, ...support].find(
+  const item = [...maintenance, ...finance, ...content, ...support].find(
     (row) => row[0] === id,
   );
   return item?.[lang ? 3 : 2];
@@ -74,6 +77,9 @@ export default function PhoneAccount({
   const profile = tab === "profile";
   const label = name === user ? role : name;
   const groups = [
+    ...(user === "superadmin"
+      ? [{ heading: t("முதன்மை நிர்வாகம்", "Super Admin"), rows: maintenance }]
+      : []),
     ...(canBook
       ? [{ heading: t("கோயில் கணக்குகள்", "Temple accounts"), rows: finance }]
       : []),
