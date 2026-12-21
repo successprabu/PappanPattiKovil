@@ -72,43 +72,87 @@ const publisher = script(
 const adminEditor =
   editor.replace("<script>", () => publisher + "<script>") +
   script(read("publish.js"));
-const passwords = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-for (const [user, tools] of Object.entries({
-  admin: { editor: adminEditor, accounts },
-  editor: { editor },
-  treasurer: { accounts },
-})) {
-  const password = passwords[user];
-  if (typeof password !== "string" || password.length < 16)
-    throw Error("Use a strong password for " + user);
-  if (accountsOnly) {
-    if (user === "editor") continue;
-    const old = fs.readFileSync("public/roles/" + user + ".bin");
-    const decipher = crypto.createDecipheriv(
-      "aes-256-gcm",
-      crypto.pbkdf2Sync(password, old.subarray(0, 16), 600000, 32, "sha256"),
-      old.subarray(16, 28),
-    );
-    decipher.setAuthTag(old.subarray(-16));
-    const existing = JSON.parse(
-      Buffer.concat([decipher.update(old.subarray(28, -16)), decipher.final()]),
-    );
-    if (existing.user !== user || !existing.accounts)
-      throw Error("Unexpected role");
-    if (user === "admin") {
-      if (!existing.editor) throw Error("Missing editor");
-      tools.editor = existing.editor;
-    }
-  }
+function encrypt(password, data) {
   const salt = crypto.randomBytes(16),
     iv = crypto.randomBytes(12);
   const key = crypto.pbkdf2Sync(password, salt, 600000, 32, "sha256");
   const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const body = cipher.update(JSON.stringify({ user, ...tools }));
-  fs.writeFileSync(
-    "public/roles/" + user + ".bin",
-    Buffer.concat([salt, iv, body, cipher.final(), cipher.getAuthTag()]),
-  );
+  const body = cipher.update(data);
+  return Buffer.concat([salt, iv, body, cipher.final(), cipher.getAuthTag()]);
 }
 
-if (!accountsOnly) fs.writeFileSync("public/roles/admin.pem", pem);
+// Build a new signing identity offline. Only the hosting owner can deploy it.
+if (process.argv[2] === "--new-admins") {
+  const path = require("node:path");
+  const output = path.resolve(process.argv[3]);
+  const parent = fs.realpathSync(path.dirname(output));
+  const rel = path.relative(fs.realpathSync("."), parent);
+  if (!path.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path.sep))
+    throw Error("Choose a new folder outside the repository");
+  fs.mkdirSync(output, { mode: 0o700 });
+  function write(name, data) {
+    fs.writeFileSync(path.join(output, name), data, {
+      mode: 0o600,
+      flag: "wx",
+    });
+  }
+  write("admin.pem", pem);
+  const credentials = [];
+  for (const user of ["admin", "superadmin"]) {
+    const secret = crypto.randomBytes(32).toString("hex");
+    const temporary = crypto.randomBytes(24).toString("base64url");
+    write(
+      user === "admin" ? "admin.bin" : "kovil-superadmin.bin",
+      encrypt(secret, JSON.stringify({ user, editor: adminEditor, accounts })),
+    );
+    write(
+      user + ".json",
+      JSON.stringify({ login: encrypt(temporary, secret).toString("base64") }),
+    );
+    credentials.push(user + "  " + temporary);
+  }
+  console.log(
+    "Temporary passwords. Store privately and change after deployment.",
+  );
+  console.log(credentials.join("\n"));
+  process.exitCode = 0;
+} else {
+  const passwords = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+  for (const [user, tools] of Object.entries({
+    admin: { editor: adminEditor, accounts },
+    editor: { editor },
+    treasurer: { accounts },
+  })) {
+    const password = passwords[user];
+    if (typeof password !== "string" || password.length < 16)
+      throw Error("Use a strong password for " + user);
+    if (accountsOnly) {
+      if (user === "editor") continue;
+      const old = fs.readFileSync("public/roles/" + user + ".bin");
+      const decipher = crypto.createDecipheriv(
+        "aes-256-gcm",
+        crypto.pbkdf2Sync(password, old.subarray(0, 16), 600000, 32, "sha256"),
+        old.subarray(16, 28),
+      );
+      decipher.setAuthTag(old.subarray(-16));
+      const existing = JSON.parse(
+        Buffer.concat([
+          decipher.update(old.subarray(28, -16)),
+          decipher.final(),
+        ]),
+      );
+      if (existing.user !== user || !existing.accounts)
+        throw Error("Unexpected role");
+      if (user === "admin") {
+        if (!existing.editor) throw Error("Missing editor");
+        tools.editor = existing.editor;
+      }
+    }
+    fs.writeFileSync(
+      "public/roles/" + user + ".bin",
+      encrypt(password, JSON.stringify({ user, ...tools })),
+    );
+  }
+
+  if (!accountsOnly) fs.writeFileSync("public/roles/admin.pem", pem);
+}

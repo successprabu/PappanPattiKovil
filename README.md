@@ -184,3 +184,19 @@ The username is `superadmin`. There is no default password. Only a hosting owner
 5. To roll back the whole shared book, have all users save and close it. Refresh Maintenance and confirm the dated revision. The server copies the current book before replacement and records the restore. Sign in again and verify totals. Other devices must reopen the book. Only the latest ten encrypted server snapshots are retained. They do not cover local books, media, website files or passwords. Keep independent hosting and downloaded book backups.
 
 Test only with disposable data. Run `TEST_PORT=4196 ROLE_FILE=../test-super.json node super-test.cjs` with provisioned test roles and an existing shared test book. The test deliberately replaces the book and restores it.
+
+## Replace both administrator logins if the original key is unavailable
+
+For the hosting owner on v1.15 or later. Back up the hosting files including hidden folders first. Save drafts and sign out. From the repository root run `node scripts/roles.cjs --new-admins D:\Kovil-Owner-Setup` with a new private output folder outside the repository. No previous password or JSON input is required. Store both generated passwords in a password manager. The script creates a fresh publishing key and five files. It does not change the running site.
+
+Deploy all five together during maintenance, replacing only the named files.
+
+| Files | Hostinger destination |
+|---|---|
+| admin.bin and admin.pem | public_html/roles/ |
+| kovil-superadmin.bin | Parent of public_html |
+| admin.json and superadmin.json | Existing hidden .kovil-… folder in that parent for this site |
+
+If the private folder is missing, enable hidden files and visit the site's PHP login form and attempt a login to initialize it. If multiple folders exist, verify the correct one before replacing files. Never upload the entire setup folder to public_html. Change both passwords through Profile and store the new recovery codes. Re-enroll device logins. The old publishing key, administrator recovery codes and remembered admin devices no longer work. The ledger password remains unchanged.
+
+Preserve the deployed admin.bin and admin.pem during future upgrades. Keep a secure backup of the current five files together after password changes. To roll back restore the complete previous set, including removing any newly added administrator files that were absent before.
