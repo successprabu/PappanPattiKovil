@@ -20,7 +20,7 @@ import {
 
 const finance = [
   ["entries", BookOpen, "பதிவுகள்", "Entries"],
-  ["entry", BookOpen, "புதிய பதிவு", "New transaction"],
+  ["entry", BookOpen, "புதிய பதிவு", "New entry"],
   ["directory", UsersRound, "நன்கொடையாளர்கள் மற்றும் ரசீதுகள்", "Donors & receipts"],
   ["period", ChartColumn, "நிதி அறிக்கைகள்", "Financial reports"],
   ["csv", FileInput, "பழைய கணக்குகள் இறக்குமதி", "Import past entries"],

@@ -25,7 +25,10 @@ const { chromium } = require("playwright"),
       await p.route("http://127.0.0.1:4193/**", async (r) =>
         r.fulfill({
           response: await r.fetch({
-            url: r.request().url().replace(":4193", ":" + port),
+            url: r
+              .request()
+              .url()
+              .replace(":4193", ":" + port),
           }),
         }),
       );
@@ -37,19 +40,39 @@ const { chromium } = require("playwright"),
       await p.click(".access .primary");
       await p.click('[data-tool="entries"]');
       const f = p.frameLocator('iframe[title="Ledger"]');
-      await f
-        .getByText(
-          first
-            ? /Open your existing book first/
-            : /Use the shared book password/,
-        )
-        .waitFor();
+      if (first) {
+        await p.click('[data-tool="csv"]');
+        await f.getByText(/Earlier records •/).click();
+        const crypto = require("node:crypto"),
+          salt = crypto.randomBytes(16),
+          iv = crypto.randomBytes(12);
+        const cipher = crypto.createCipheriv(
+          "aes-256-gcm",
+          crypto.pbkdf2Sync("temporary-book-1234", salt, 600000, 32, "sha256"),
+          iv,
+        );
+        const data = Buffer.concat([
+          cipher.update("[]"),
+          cipher.final(),
+          cipher.getAuthTag(),
+        ]);
+        await f
+          .locator("#backup")
+          .setInputFiles({
+            name: "previous.vault",
+            mimeType: "application/json",
+            buffer: Buffer.from(
+              JSON.stringify({ salt: [...salt], iv: [...iv], data: [...data] }),
+            ),
+          });
+      } else await f.getByText(/Protected entries/).waitFor();
       await f.locator("#password").fill("temporary-book-1234");
       await f.locator("#login button:not([type=button])").click();
       await f.locator("#entries").waitFor();
-      return f;
+      return { f, p };
     }
-    async function add(f, amount) {
+    async function add({ f }, amount) {
+      await f.locator("#startEntry").click();
       for (const [key, value] of Object.entries({
         category: "Flowers",
         description: "Sample purchase",
@@ -60,17 +83,19 @@ const { chromium } = require("playwright"),
     }
     const a = await open("admin", true);
     await add(a, "100");
-    await a.locator("#shareBook").click();
-    await a.getByText(/Saved to shared book/).waitFor();
+    await a.p.click('[data-tool="csv"]');
+    await a.f.locator("#shareBook").click();
+    await a.f.getByText(/✓ Saved •/).waitFor();
     const b = await open("treasurer");
-    assert.equal(await b.locator(".entryCard").count(), 1);
+    assert.equal(await b.f.locator(".entryCard").count(), 1);
     await add(b, "200");
-    await b.getByText(/Saved to shared book/).waitFor();
+    await b.f.getByText(/✓ Saved •/).waitFor();
+    await a.p.click('[data-tool="entries"]');
     await add(a, "300");
-    await a.getByText(/Another copy was saved first/).waitFor();
+    await a.f.getByText(/Another copy was saved first/).waitFor();
     const c = await open("admin");
-    assert.equal(await c.locator(".entryCard").count(), 2);
-    assert.match(await c.locator(".entryCard").first().innerText(), /200/);
+    assert.equal(await c.f.locator(".entryCard").count(), 2);
+    assert.match(await c.f.locator(".entryCard").first().innerText(), /200/);
     console.log(
       "Encrypted first import, cross-role access, conflict rejection, clean reopen and unauthenticated denial passed",
     );

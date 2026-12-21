@@ -685,3 +685,7 @@ body:has(.phoneBar) {
   color: white;
   z-index: 2;
 }
+
+.phoneMain .workspace iframe[title="Ledger"] {
+  height: calc(100dvh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}

@@ -48,77 +48,221 @@ function backupAccess() {
     );
   el("save").after(show);
 }
+let view = "entries",
+  simple = false,
+  previous = false;
+function navigateLedger(id) {
+  if (!simple) return;
+  window.showLedger(id);
+  window.parent.postMessage("ledger:" + id, "*");
+}
+const progress = node("p", "", document.body);
+progress.id = "loadProgress";
+progress.setAttribute("role", "status");
+progress.hidden = true;
+const tools = node("div", "", el("book"));
+tools.id = "recordTools";
+function configureViews() {
+  simple = true;
+  document.body.classList.add("simpleLedger");
+  el("entry").previousElementSibling.hidden = true;
+  el("startEntry").textContent = "+ New entry • புதிய பதிவு";
+  el("entry").querySelector("h3").textContent = "New entry • புதிய பதிவு";
+  el("entry")
+    .querySelector("h3")
+    .after(el("entry").querySelector(".transactionFields"));
+  const voice = node("details", "", el("entry"));
+  node("summary", "Voice input • குரல் பதிவு", voice);
+  el("voicePanel").before(voice);
+  voice.append(el("voicePanel"));
+  el("login").hidden = true;
+  el("entry").hidden = true;
+  el("entry").before(progress);
+  progress.textContent = "Loading entries… • பதிவுகள் ஏற்றப்படுகின்றன";
+  progress.hidden = false;
+  const old = node("button", "Earlier records • பழைய பதிவுகள்", tools);
+  old.onclick = () => window.parent.postMessage("lock-book", "*");
+  const current = node(
+    "button",
+    "Return to shared entries • பொதுப் பதிவுகள்",
+    tools,
+  );
+  current.onclick = () => window.parent.postMessage("refresh-book", "*");
+  current.id = "currentList";
+  tools.append(el("save"), el("rekey").closest("details"));
+  el("lock").hidden = true;
+  tools.append(el("shareBook"));
+  el("storageState").hidden = true;
+  const back = node("button", "← Entries • பதிவுகள்", el("entry"));
+  back.type = "button";
+  back.onclick = () => {
+    if (
+      (pendingVoice ||
+        el("entry").elements.amount.value ||
+        el("entry").elements.description.value) &&
+      !confirm("Discard changes? • மாற்றங்களை நீக்கவா?")
+    )
+      return;
+    finishEdit();
+    navigateLedger("entries");
+  };
+  el("cancelEdit").before(back);
+  el("cancelEdit").classList.add("legacyCancel");
+  const welcome = node("p", "", el("entries"));
+  welcome.id = "previousHint";
+  welcome.hidden = true;
+  el("entryCount").after(welcome);
+  const illustration = node("div", "", el("entries"));
+  illustration.id = "entryGuide";
+  illustration.setAttribute("aria-hidden", "true");
+  illustration.innerHTML =
+    '<svg viewBox="0 0 100 84" width="104" height="86" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="42" r="40" fill="#fff0cb"/><rect x="22" y="11" width="52" height="63" rx="7" fill="#fff" stroke="#7c1730"/><path stroke="#deb26c" d="M34 28h28M34 40h18M34 52h12"/><circle cx="73" cy="58" r="17" fill="#156041"/><path class="drawTick" stroke="#fff" d="m65 58 5 5 11-12"/></svg>';
+  el("entryCount").before(illustration);
+  const note = node("p", "", el("entry"));
+  note.id = "destination";
+  el("postEntry").before(note);
+  const status = node("div", "", el("book"));
+  status.id = "saveFeedback";
+  el("book").prepend(status);
+  status.append(el("syncState"), el("retryBook"));
+  window.showLedger = (id) => {
+    view = id;
+    document.body.dataset.view = id;
+    const ready = !el("book").hidden;
+    el("entry").hidden = !ready || id !== "entry";
+    const csv = el("csv").closest("details");
+    for (const item of el("book").children) {
+      if (item === status || item === el("review")) continue;
+      const section =
+        item === tools || item === csv
+          ? "csv"
+          : item === el("entries")
+            ? "entries"
+            : item === el("directory")
+              ? "directory"
+              : "period";
+      item.hidden = section !== id;
+    }
+    if (id === "csv") csv.open = true;
+    if (id === "directory") el("directory").open = true;
+    if (id === "entry")
+      el("destination").textContent = shared
+        ? "Shared with temple accounts staff • பொதுக் கணக்கு"
+        : "Saved on this device • இந்தச் சாதனத்தில் மட்டும்";
+    if (!ready) return;
+    progress.hidden = true;
+    el("currentList").hidden = shared;
+    if (!shared || (!cloudRevision && el("books").options.length > 1)) {
+      welcome.hidden = false;
+      welcome.textContent = shared
+        ? "Older records on this device? Use Import → Earlier records before adding entries."
+        : "Viewing earlier records on this device • பழைய பதிவுகள்";
+    } else welcome.hidden = true;
+    if (el("backupAccess")) tools.append(el("backupAccess"));
+    window.scrollTo(0, 0);
+  };
+  window.showLedger(view);
+}
+function promptUnlock(local) {
+  progress.hidden = true;
+  el("login").hidden = false;
+  el("login").querySelector("h3").textContent = local
+    ? "Earlier records • பழைய பதிவுகள்"
+    : "Protected entries • பாதுகாக்கப்பட்ட பதிவுகள்";
+  el("books").closest("label").hidden = !local;
+  el("restoreBook").hidden = !local;
+  el("login").querySelector("button:not([type])").textContent = "Unlock • திற";
+  el("password").placeholder = "Password • கடவுச்சொல்";
+  el("sharing").hidden = true;
+  if (local) {
+    for (const option of el("books").options)
+      if (!option.value || option.value === "shared") option.hidden = true;
+    el("books").value =
+      Array.from(el("books").options).find((o) => !o.hidden)?.value || "";
+    el("restoreBook").open = !el("books").value;
+    el("books").closest("label").hidden = !el("books").value;
+    const cancel = node(
+      "button",
+      "← Shared entries • பொதுப் பதிவுகள்",
+      el("login"),
+    );
+    cancel.type = "button";
+    cancel.onclick = () => window.parent.postMessage("refresh-book", "*");
+  }
+}
 window.connectBook = async (call, auto = true) => {
-  const message = el("sharing");
-  message.hidden = false;
-  message.textContent = "Checking for a shared book…";
-  const button = el("login").querySelector("button");
-  button.disabled = true;
+  configureViews();
+  previous = !auto;
   try {
     const state = await call({ op: "status" });
     cloudCall = call;
     cloudReady = true;
     cloudRevision = state.revision;
     if (cloudRevision) {
-      el("books").add(
-        new Option("Shared temple book • பொதுக் கணக்கு", "shared"),
-        0,
-      );
-      if (!el("backup").files.length) el("books").value = "shared";
-      message.textContent =
-        "Use the shared book password to open the latest entries.";
-      if (state.accessKey) {
-        const open = () => {
-          el("backup").value = "";
-          el("books").value = "shared";
-          el("password").value = state.accessKey;
-          el("login").requestSubmit();
-        };
-        message.textContent = "";
-        const resume = node(
-          "button",
-          "Open shared entries • பதிவுகளைத் திற",
-          message,
-        );
-        resume.type = "button";
-        resume.onclick = open;
-        if (auto && !el("backup").files.length && !el("password").value) open();
-      }
-    } else {
-      message.textContent =
-        "Open your existing book first, then choose Share this book.";
-      if (state.canStart) {
-        const create = node(
-          "button",
-          "Start shared account book • பொதுக் கணக்கைத் தொடங்கு",
-          message,
-        );
-        create.type = "button";
-        create.onclick = () => {
-          if (
-            !confirm(
-              "Create an empty shared book? All signed-in administrators and treasurers can open it without a separate password. The server keeps its backup key. To use previous records, cancel and open your book first.",
-            )
-          )
-            return;
-          newKey = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
-            b.toString(16).padStart(2, "0"),
-          ).join("");
-          el("backup").value = "";
-          el("books").value = "";
-          el("password").value = newKey;
-          create.disabled = true;
-          el("login").requestSubmit();
-        };
-      }
+      el("books").add(new Option("Shared", "shared"), 0);
+      el("books").value = "shared";
     }
+    if (previous) return promptUnlock(true);
+    if (cloudRevision && !state.accessKey) return promptUnlock(false);
+    if (!cloudRevision) {
+      // Stage a blank list in memory. Only an actual edit creates a shared record.
+      el("books").value = "";
+      newKey = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+    }
+    el("password").value = state.accessKey || newKey;
+    el("login").requestSubmit();
   } catch {
-    message.textContent =
-      "Shared book unavailable. Local books are still available.";
-  } finally {
-    button.disabled = false;
+    progress.textContent =
+      "Could not load entries. • பதிவுகளை ஏற்ற முடியவில்லை. ";
+    const retry = node("button", "Retry • மீண்டும் முயலவும்", progress);
+    retry.onclick = () => window.parent.postMessage("refresh-book", "*");
   }
 };
+function detailsFor(i) {
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-label", "Entry details • பதிவு விவரம்");
+  dialog.className = "entryDetails";
+  document.body.append(dialog);
+  node("h3", "Entry #" + (i + 1) + " • பதிவு", dialog);
+  const fields = node("dl", "", dialog);
+  const labels = [
+    "Date • தேதி",
+    "Account • கணக்கு",
+    "Category • பிரிவு",
+    "Description • விவரம்",
+    "Type • வகை",
+    "Amount • தொகை",
+  ];
+  ledger[i].forEach((v, j) => {
+    node("dt", labels[j], fields);
+    node("dd", j === 5 ? rupees(cents(ledger[i])) : v, fields);
+  });
+  const receipt = receipts.find((r) => r.index === i);
+  if (receipt) node("p", receipt.name + " · " + receipt.ref, dialog);
+  if (voiceNotes[i]) addVoicePlayer(dialog, voiceNotes[i]);
+  if (!deleted[i] && !(i in offsets) && !Object.values(offsets).includes(i))
+    action(dialog, "Edit • திருத்து", () => {
+      dialog.close();
+      startEdit(i);
+    });
+  if (
+    simple &&
+    !deleted[i] &&
+    !(i in offsets) &&
+    !Object.values(offsets).includes(i)
+  ) {
+    action(dialog, "Delete • நீக்கு", () => {
+      dialog.close();
+      toggleEntry(i);
+    });
+    dialog.lastElementChild.classList.add("removeRecord");
+  }
+  action(dialog, "Close • மூடு", () => dialog.close());
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+}
 el("shareBook").onclick = () => {
   if (!ledger.length)
     return alert("Add an entry or open your existing book before sharing.");
@@ -137,6 +281,8 @@ el("retryBook").onclick = () => storeDevice();
 async function saveShared(book) {
   const status = el("syncState");
   status.hidden = false;
+  status.className = "";
+  status.textContent = "Saving… • சேமிக்கிறது";
   el("retryBook").hidden = true;
   try {
     if (conflict) throw Error("409");
@@ -149,7 +295,12 @@ async function saveShared(book) {
     if (result.revision !== cloudRevision + 1) throw Error();
     cloudRevision = result.revision;
     newKey = undefined;
-    status.textContent = "Saved to shared book • பகிரப்பட்ட கணக்கில் சேமிக்கப்பட்டது";
+    status.textContent = "✓ Saved • சேமிக்கப்பட்டது";
+    status.className = "done";
+    if (simple) {
+      el("previousHint").hidden = true;
+      el("currentList").hidden = true;
+    }
     return true;
   } catch (e) {
     conflict = e.message === "409";
@@ -184,12 +335,12 @@ function beginBook(file) {
   storageKey = el("books").value;
   shared = !!newKey || (!file && storageKey === "shared");
   if (newKey) {
-    dirty = true;
     backupKey = newKey;
   }
   if (shared) {
     backupAccess();
     const refresh = node("button", "Refresh • புதுப்பி", el("entries"));
+    refresh.className = "refreshEntries";
     refresh.onclick = () => {
       if (
         (editIndex !== null ||
@@ -200,7 +351,7 @@ function beginBook(file) {
         return;
       window.parent.postMessage("refresh-book", "*");
     };
-    el("lock").after(refresh);
+    el("startEntry").after(refresh);
   }
   el("shareBook").hidden = !cloudReady || !!cloudRevision || shared;
   if (shared) {
@@ -261,10 +412,20 @@ function storeDevice() {
       else write();
       if (state !== serializeBook() || secret !== key) return;
       dirty = false;
+      if (simple) {
+        el("syncState").hidden = false;
+        el("syncState").textContent =
+          "✓ Saved on this device • சாதனத்தில் சேமிக்கப்பட்டது";
+      }
       status.textContent =
         "Saved on this device • சேமிக்கப்பட்டது. Download a backup for safekeeping.";
     })
     .catch(() => {
+      if (simple) {
+        el("syncState").hidden = false;
+        el("syncState").textContent = "Save failed • சேமிக்கவில்லை";
+        el("retryBook").hidden = false;
+      }
       status.textContent =
         "Device save failed. Download a backup before leaving. Check for a newer copy in another tab.";
       dirty = true;
@@ -278,6 +439,7 @@ function showList() {
   el("entryFilter").value = "";
   limit = 30;
   listEntries();
+  navigateLedger("entries");
   el("entries").scrollIntoView();
 }
 function finishEdit() {
@@ -286,7 +448,7 @@ function finishEdit() {
   clearVoice();
   todayForEntry();
   el("donor").disabled = false;
-  el("entry").querySelector("h3").textContent = "New transaction • வரவு செலவு";
+  el("entry").querySelector("h3").textContent = "New entry • புதிய பதிவு";
   el("postEntry").textContent = "Save entry • சேமி";
   el("cancelEdit").hidden = true;
 }
@@ -308,6 +470,7 @@ function startEdit(i) {
     "Edit entry #" + (i + 1) + " • திருத்து";
   el("cancelEdit").hidden = false;
   el("postEntry").textContent = "Save changes • சேமி";
+  navigateLedger("entry");
   form.scrollIntoView();
 }
 function updateEntry(row) {
@@ -382,18 +545,23 @@ function listEntries() {
       row[4];
     node("b", "#" + (i + 1) + " · " + row[0] + " · " + row[1], card);
     node("div", row[2] + " — " + row[3], card);
+    action(card, "Details • விவரம்", () => detailsFor(i));
     if (receipt) node("small", receipt.ref + " · " + receipt.name, card);
-    if (voiceNotes[i]) addVoicePlayer(card, voiceNotes[i]);
+    if (!simple && voiceNotes[i]) addVoicePlayer(card, voiceNotes[i]);
     if (i in offsets || blocked.has(i)) node("small", "Reversal history", card);
     else if (removed) action(card, "Restore • மீட்டெடு", () => toggleEntry(i));
     else {
       action(card, "Edit • திருத்து", () => startEdit(i));
-      action(card, "Delete • நீக்கு", () => toggleEntry(i));
+      if (!simple) action(card, "Delete • நீக்கு", () => toggleEntry(i));
     }
   }
   el("entryCount").textContent = count
-    ? count + " entries"
+    ? count + (count === 1 ? " entry" : " entries")
     : "No entries found • பதிவுகள் இல்லை";
+  if (!count && !q && !filter && simple)
+    el("entryCount").textContent =
+      "No entries yet. Choose + New entry to begin. • புதிய பதிவைச் சேர்க்கவும்.";
+  if (simple) el("entryGuide").hidden = !!(count || q || filter);
   el("moreEntries").hidden = count <= limit;
 }
 el("cancelEdit").onclick = () => {
@@ -405,6 +573,7 @@ el("startEntry").onclick = () => {
     if (!confirm("Cancel this edit?")) return;
     finishEdit();
   }
+  navigateLedger("entry");
   el("entry").scrollIntoView();
 };
 el("entryFilter").onchange = el("searchEntry").oninput = () => {

@@ -357,3 +357,187 @@ dialog::backdrop {
     display: none;
   }
 }
+
+.simpleLedger {
+  margin: 0 auto;
+  padding: clamp(6px, 2vw, 22px);
+  background: #fffaf2;
+}
+.simpleLedger #review,
+.simpleLedger .legacyCancel {
+  display: none;
+}
+.simpleLedger[data-view="csv"] #review:not([hidden]) {
+  display: block;
+}
+.simpleLedger #entries {
+  background: transparent;
+  padding: 0;
+}
+.simpleLedger #entries h3 {
+  font-size: 1.35rem;
+  margin: 0 0 8px;
+}
+.simpleLedger #startEntry,
+.simpleLedger #postEntry {
+  font-weight: 700;
+  border-color: #7c1a34;
+  box-shadow: 0 3px 8px #81112b17;
+}
+.simpleLedger button {
+  min-height: 42px;
+  border-radius: 10px;
+  transition:
+    transform 0.16s,
+    background-color 0.16s;
+}
+.simpleLedger button:active {
+  transform: scale(0.97);
+}
+.simpleLedger #searchEntry {
+  width: min(490px, 94%);
+  box-sizing: border-box;
+}
+.simpleLedger #entryCount,
+.simpleLedger #previousHint,
+.simpleLedger #destination {
+  font-size: 0.9rem;
+  color: #694939;
+  margin: 8px;
+}
+.simpleLedger #entryList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+  gap: 12px;
+}
+.simpleLedger .entryCard {
+  margin: 0;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #6f3a1109;
+  padding: 16px;
+  min-width: 0;
+}
+.simpleLedger .entryCard strong {
+  font-size: 1.15rem;
+  margin-bottom: 5px;
+}
+.simpleLedger .entryCard b {
+  color: #75492b;
+}
+.simpleLedger .entryCard button {
+  margin: 12px 6px 0 0;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+.simpleLedger .entryCard button:first-of-type {
+  background: #ffebc7;
+  color: #701730;
+}
+.simpleLedger .entryCard button:last-child {
+  background: white;
+  border-color: #eed8c3;
+}
+.simpleLedger #entry {
+  margin: 0 auto;
+  max-width: 880px;
+}
+.simpleLedger #entry > button:first-child {
+  color: #78172e;
+  background: white;
+  margin: 0 0 14px;
+}
+.simpleLedger #syncState {
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff0cf;
+}
+.simpleLedger #syncState.done {
+  color: #0d573d;
+  background: #dcf6e9;
+}
+.entryDetails {
+  color: #591627;
+  background: #fffcf5;
+  max-width: min(460px, 80vw);
+  width: 100%;
+  border: 1px solid #efca90;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.entryDetails::backdrop {
+  background: #32061680;
+}
+.entryDetails h3 {
+  margin: 4px 0 12px;
+}
+.entryDetails dt {
+  font-size: 0.85rem;
+  color: #775438;
+}
+.entryDetails dd {
+  font-weight: bold;
+  margin: 2px 0 12px;
+}
+.entryDetails audio {
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes slideRecord {
+    from {
+      opacity: 0.2;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes savedRecord {
+    from {
+      transform: translateY(-5px);
+      opacity: 0;
+    }
+    65% {
+      transform: translateY(2px);
+    }
+  }
+  @keyframes entryHint {
+    50% {
+      box-shadow: 0 0 0 6px #b87a1c32;
+    }
+  }
+  .simpleLedger .entryCard,
+  .entryDetails[open] {
+    animation: slideRecord 0.22s ease-out;
+  }
+  .simpleLedger #syncState.done {
+    animation: savedRecord 0.33s ease-out;
+  }
+  .simpleLedger #entries:has(#entryList:empty) #startEntry {
+    animation: entryHint 1.25s 2;
+  }
+}
+#entryGuide {
+  text-align: center;
+  margin: 28px 0 0;
+}
+#entryGuide:not([hidden]) + #entryCount {
+  text-align: center;
+}
+.simpleLedger button.refreshEntries,
+.entryDetails button.removeRecord {
+  background: white;
+  color: #78172e;
+  border-color: #e9c69e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes drawTick {
+    from {
+      stroke-dashoffset: 26;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  #entryGuide .drawTick {
+    stroke-dasharray: 26;
+    animation: drawTick 0.65s ease-out both;
+  }
+}

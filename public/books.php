@@ -93,7 +93,7 @@ function bookStatus(string $dir, string $user, int $revision, ?array $book): arr
 }
 function provisionKey(string $dir,string $user,array $request): void {
     if (!isset($request['newKey'])) return;
-    if (!in_array($user,['admin','superadmin'],true) || $request['revision']!==0) stopBook(403);
+    if (!in_array($user,['admin','superadmin','treasurer'],true) || $request['revision']!==0) stopBook(403);
     $value=$request['newKey'];
     if(!is_string($value)||!preg_match('/^[a-f0-9]{64}$/D',$value))stopBook(422);
     replacePrivateFile($dir.'/access-'.hash('sha256',json_encode($request['book']['salt'])),$value);

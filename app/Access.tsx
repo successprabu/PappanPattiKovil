@@ -110,6 +110,16 @@ export default function Access({
         return;
       }
       if (
+        accounts.current &&
+        event.source === accounts.current.contentWindow &&
+        event.origin === location.origin &&
+        (event.data === "ledger:entry" || event.data === "ledger:entries")
+      ) {
+        const next = event.data.slice(7);
+        if (tab !== next) choose(next);
+        return;
+      }
+      if (
         event.source === accounts.current?.contentWindow &&
         (event.data === "lock-book" || event.data === "refresh-book") &&
         (!bookDirty() ||
@@ -130,7 +140,7 @@ export default function Access({
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pageshow", restored);
     };
-  }, [lang, onGalleryChange]);
+  }, [lang, onGalleryChange, tab]);
   const tools = [
     ...(session?.bookToken && ["admin", "superadmin"].includes(session.user)
       ? [["staff", t("பயனர்கள்", "Users")]]
@@ -148,7 +158,7 @@ export default function Access({
     ...(session?.accounts
       ? [
           ["entries", t("பதிவுகள்", "Entries")],
-          ["entry", t("புதிய பதிவு", "New transaction")],
+          ["entry", t("புதிய பதிவு", "New entry")],
           ["directory", t("நன்கொடையாளர்கள்", "Donors & receipts")],
           ["csv", t("பழைய பதிவுகள்", "Import")],
           ["period", t("அறிக்கைகள்", "Reports")],
@@ -165,6 +175,12 @@ export default function Access({
     if (!editing && !ledger) return;
     const doc = (editing ? editor : accounts).current?.contentDocument;
     if (!doc) return;
+    const active = doc.defaultView as
+      (Window & { showLedger?: (tab: string) => void }) | null;
+    if (ledger && active?.showLedger) {
+      active.showLedger(tab);
+      return;
+    }
     const target = doc.getElementById(tab);
     if (!target) return;
     const details = target.closest("details");
@@ -479,14 +495,6 @@ export default function Access({
                 "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
                 "Save your changes and give them to the website manager for publication.",
               )}
-        </p>
-      )}
-      {ledger && (
-        <p>
-          {t(
-            "பதிவுகளில் தேடவும், திருத்தவும் அல்லது மீட்கவும். புதிய மாற்றங்களைக் காண புதுப்பிக்கவும்.",
-            "Choose Entries to search, edit or restore a transaction. Refresh to see changes from other users.",
-          )}
         </p>
       )}
       {session.editor && (

@@ -14,8 +14,8 @@
   [
     "பொதுக் கணக்கு",
     "Shared entries",
-    "பழைய கணக்கைத் திறந்து பகிரவும். புதிய கணக்கிற்கு மட்டும் பொதுக் கணக்கைத் தொடங்கவும். சேமித்த பின்னர் பதிவுகளில் தேடலாம்.",
-    "For existing records open the latest book and select Share this book. For a new book only, an administrator can start a shared account book from Entries. It opens automatically for administrators and treasurers. Keep a separate backup and its password. Refresh before editing after someone else saves."
+    "பொதுப் பதிவுகள் தானாகத் திறக்கும். சாதனத்தில் உள்ள பழைய பதிவுகளைப் பார்க்க இறக்குமதி → பழைய பதிவுகள் என்பதைத் தேர்ந்தெடுக்கவும்.",
+    "Shared entries open after sign-in. To open older records from this device or a backup, choose Import → Earlier records. Existing protected records still need their password."
   ],
   [
     "விரைவு உள்நுழைவு",
@@ -26,8 +26,8 @@
   [
     "பதிவுகள்",
     "Entries",
-    "பதிவுகள் பகுதியில் புத்தகத்தைத் தேர்ந்தெடுத்து கடவுச்சொல்லை உள்ளிடவும். வரவு செலவுகளைத் தேடலாம், திருத்தலாம், நீக்கலாம். நீக்கிய பதிவுகளை மீட்டெடுக்கலாம். சாதனத்தை மாற்றும் முன் காப்புப் பிரதியைப் பதிவிறக்கவும்.",
-    "Choose Entries and unlock your book. Search or filter by income or expense. Edit a row and save changes. Delete removes it from totals. Select Deleted to restore it. Wait for Saved on this device and download a backup before changing browsers or devices."
+    "புதிய பதிவு என்பதைத் தேர்ந்தெடுத்து விவரங்களை நிரப்பிச் சேமிக்கவும். பதிவுகளில் விவரம் அல்லது திருத்து என்பதைத் தேர்ந்தெடுக்கவும்.",
+    "Choose New entry and Save. The list shows the saved transaction. Select Details to review it, Edit to make changes, or Deleted to restore a removed entry."
   ],
   [
     "கடவுச்சொல் பாதுகாப்பு",
@@ -62,14 +62,14 @@
   [
     "கோயில் கணக்குகள்",
     "Private accounts and receipts",
-    "கணக்குகளில் சமீபத்திய கணக்குப் புத்தகத்தைத் திறக்கவும். வரவு செலவுகளைப் பதிவு செய்து ரசீதுகளை அச்சிடலாம். ஒவ்வொரு மாற்றத்திற்கும் பின் நகலைச் சேமித்து பாதுகாப்பாக வைக்கவும்.",
-    "Choose New transaction and open your latest book with its own password. Record income and expenses, manage donors and print receipts. Save a backup after every change and keep two copies in private places."
+    "புதிய பதிவில் நன்கொடையாளரைத் தேர்ந்தெடுத்து ரசீது உருவாக்கவும். இறக்குமதி பகுதியில் காப்புப் பிரதியைச் சேமிக்கலாம்.",
+    "Select a donor when entering income to create a receipt. Use Import to download a backup and keep its password separately."
   ],
   [
     "குரல் மூலம் வரவு செலவு",
     "Voice entry and messages",
-    "கணக்குப் புத்தகத்தைத் திறந்து புதிய பதிவில் மொழியைத் தேர்ந்தெடுக்கவும். ‘செலவு 500 ரூபாய் ரொக்கம் பூக்கள்’ என்று சொல்லவும். தொகை, வகை, தேதி, விவரங்களைச் சரிபார்த்து பதிவைச் சேர்க்கவும். குரல் செய்தியைத் தனியாகப் பதிவு செய்து கேட்கலாம். பதிவைச் சேர்த்த பிறகு காப்புப் பிரதியைச் சேமிக்கவும்.",
-    "Select New transaction. Choose a language and dictate a draft. Open your book before adding it. Tap Dictate and say “Expense 500 rupees cash flowers”. Check the type, amount, account, date and details before choosing Add entry. To keep audio, use Record message separately. Listen or remove it before adding the entry, then save the encrypted backup."
+    "புதிய பதிவில் குரல் பதிவு என்பதைத் திறந்து மொழியைத் தேர்ந்தெடுக்கவும். பேசிய விவரங்களைச் சரிபார்த்துச் சேமிக்கவும்.",
+    "Open Voice input in New entry. Choose your language and dictate a draft or record a voice note. Check the fields before saving."
   ],
   [
     "பதிவுத் திருத்தமும் அறிக்கைகளும்",

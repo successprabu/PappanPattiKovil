@@ -62,7 +62,15 @@ const accounts =
 // Only the non-publishing editor and empty ledger UI are shared with staff.
 if (process.argv[2] === "--staff-tools") {
   const packed = require("node:zlib")
-    .gzipSync(JSON.stringify({ editor, accounts }))
+    .gzipSync(
+      JSON.stringify({
+        editor,
+        accounts: accounts.replace(
+          "<h2>Private ledger",
+          "<style>body:not(.simpleLedger)>h2,body:not(.simpleLedger)>#entry,body:not(.simpleLedger)>#login{display:none}</style><h2>Private ledger",
+        ),
+      }),
+    )
     .toString("base64");
   fs.writeFileSync(
     "public/staff-tools.php",

@@ -63,6 +63,7 @@ function listPeople() {
     action(td, "Donate", () => {
       el("donor").value = d.id;
       el("donor").onchange();
+      navigateLedger("entry");
       el("entry").elements.date.focus();
     });
   }

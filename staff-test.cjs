@@ -49,8 +49,9 @@ const password = require("node:crypto").randomBytes(24).toString("hex");
     const frame = (p) => p.frameLocator('iframe[title="Ledger"]');
     await a.click("[data-tool=entries]");
     const f = frame(a);
-    await f.getByText(/Start shared account/).click();
-    await f.getByText(/Saved to shared/).waitFor();
+    await f.locator("#startEntry").waitFor();
+    assert(await f.locator("#login").isHidden());
+    assert(await f.locator("#entry").isHidden());
     await f.locator("#startEntry").click();
     for (const [k, v] of Object.entries({
       category: "Flowers",
@@ -60,28 +61,34 @@ const password = require("node:crypto").randomBytes(24).toString("hex");
       await f.locator("#entry [name=" + k + "]").fill(v);
     await f.locator("#postEntry").click();
     await f.locator(".entryCard").waitFor();
-    await f.getByText(/Saved to shared/).waitFor();
+    await f.getByText(/✓ Saved/).waitFor();
     console.log("Shared save passed");
     const m = await login("finance01", true);
     assert.equal(await m.locator("[data-tool=staff]").count(), 0);
     await m.click("[data-tool=entries]");
     const mf = frame(m);
     await mf.locator(".entryCard").waitFor();
-    await mf.getByText(/Edit •/).click();
+    await mf.getByText(/Details •/).click();
+    await mf.locator("dialog[open]").getByText("First record").waitFor();
+    await mf
+      .locator("dialog[open]")
+      .getByText(/Edit •/)
+      .click();
     await mf.locator("#entry [name=amount]").fill("170");
     await mf.locator("#postEntry").click();
-    await mf.getByText(/Saved to shared/).waitFor();
+    await mf.getByText(/✓ Saved/).waitFor();
     const x = await login("finance01");
     const xf = frame(x);
     await xf.locator(".entryCard").waitFor();
     assert.match(await xf.locator(".entryCard").innerText(), /170/);
+    await xf.getByText(/Details •/).click();
     await xf.getByText(/Delete •/).click();
-    await xf.getByText(/Saved to shared/).waitFor();
+    await xf.getByText(/✓ Saved/).waitFor();
     await xf.locator("#entryFilter").selectOption("Deleted");
     await xf.getByText(/Restore •/).click();
-    await xf.getByText(/Saved to shared/).waitFor();
+    await xf.getByText(/✓ Saved/).waitFor();
     await f.getByText(/Refresh •/).click();
-    await f.locator(".entryCard").filter({hasText:"170"}).waitFor();
+    await f.locator(".entryCard").filter({ hasText: "170" }).waitFor();
     console.log("Mobile reopen, edit, delete and restore passed");
     const post = async (path, data, status, token = "") => {
       const r = await fetch(host + "/" + path + ".php", {

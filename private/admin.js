@@ -347,6 +347,8 @@ const bytes = (a) => new Uint8Array(a);
 el("login").onsubmit = async (e) => {
   e.preventDefault();
   try {
+    if (previous && !el("books").value && !el("backup").files.length)
+      return alert("Select a saved backup first.");
     const file = el("backup").files[0],
       saved = file ? JSON.parse(await file.text()) : await readDevice();
     salt = saved ? bytes(saved.salt) : random(16);
@@ -395,6 +397,10 @@ el("login").onsubmit = async (e) => {
     render();
     el("login").hidden = true;
     el("book").hidden = false;
+    if (simple) {
+      if (previous) navigateLedger("entries");
+      else window.showLedger(view);
+    }
     el("postEntry").textContent = "Save entry • சேமி";
     if (waiting) {
       waiting = false;
@@ -402,6 +408,11 @@ el("login").onsubmit = async (e) => {
       requestAnimationFrame(() => el("entries").scrollIntoView());
     }
   } catch {
+    if (simple && el("login").hidden) {
+      progress.textContent =
+        "Could not open entries. Please sign in again. • மீண்டும் உள்நுழையவும்.";
+      return;
+    }
     alert("Unable to open the account book. Check the book and password.");
   } finally {
     el("password").value = "";
