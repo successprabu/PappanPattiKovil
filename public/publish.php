@@ -16,44 +16,99 @@ function fail(int $status): never {
     echo '{"ok":false}';
     exit;
 }
-$dir = __DIR__ . '/published';
-$file = "$dir/content.json";
-// The upgrade package excludes live data. Keep an additional copy outside public_html.
-$archive=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__).'/gallery';
-if(!is_dir($archive)) @mkdir($archive,0700,true);
-function preserveMedia(string $text):void{
- global $archive,$dir;
- if(!is_dir($archive))return;
- preg_match_all('~/published/([a-f0-9]{64}\.(?:jpg|png|webp|gif))~',str_replace('\\/','/',$text),$matches);
- foreach(array_unique($matches[1]) as $name){
-  $live="$dir/$name";$copy="$archive/$name";
-  if(is_file($live)&&!is_file($copy))storeFile($copy,file_get_contents($live));
-  elseif(!is_file($live)&&is_file($copy))storeFile($live,file_get_contents($copy));
- }
+// Keep original bytes and the published manifest together, outside release trees.
+// Hostinger may resolve "current" to a different numbered build on every request.
+function mediaDirectory(): ?string {
+    $base = getenv('KOVIL_DATA_DIR');
+    if (!$base) {
+        if (preg_match('~^(.+?/domains/[^/]+)/(?:hbuilds|public_html|nodejs)(?:/|$)~',__DIR__,$m)
+            || preg_match('~^(.+?)/(?:hbuilds|public_html)(?:/|$)~',__DIR__,$m)) {
+            $base=$m[1].'/kovil-data';
+        } else {
+            $base=dirname(__DIR__).'/kovil-data';
+        }
+    }
+    if (!str_starts_with($base,'/') || preg_match('~/(?:hbuilds|public_html|\.\.)(?:/|$)~',$base)) return null;
+    $path=rtrim($base,'/').'/media';
+    if (!is_dir($path) && !@mkdir($path,0700,true) && !is_dir($path)) return null;
+    $path=realpath($path);
+    $root=realpath($_SERVER['DOCUMENT_ROOT']??__DIR__);
+    if (!$root || !$path || str_starts_with($path.'/',rtrim($root,'/').'/')
+        || str_starts_with($path.'/',__DIR__.'/') || preg_match('~/(?:hbuilds|public_html)(?:/|$)~',$path)) return null;
+    return $path;
+}
+function photoNames(string $json): array {
+    preg_match_all('~/published/([a-f0-9]{64}\.(?:jpg|png|webp|gif))~',str_replace('\\/','/',$json),$matches);
+    return array_unique($matches[1]);
+}
+function importPublished(string $target,array $sources): void {
+    if (is_file("$target/content.json")) return;
+    foreach ($sources as $source) {
+        if (!is_file("$source/content.json")) continue;
+        $json=file_get_contents("$source/content.json");
+        if (!$json || !is_array(json_decode($json,true))) fail(503);
+        foreach (photoNames($json) as $name) {
+            foreach (array_merge([$target],$sources) as $from) {
+                if (!is_file("$from/$name") || hash_file('sha256',"$from/$name")!==substr($name,0,64)) continue;
+                if ($from!==$target) storeFile("$target/$name",file_get_contents("$from/$name"));
+                continue 2;
+            }
+            // Don't promote an incomplete copy over a recoverable earlier publication.
+            fail(503);
+        }
+        storeFile("$target/content.json",$json);
+        break;
+    }
 }
 function currentContent(): string {
-    global $file,$archive,$dir;
-    if(!is_file($file)&&is_file("$archive/content.json")){
-      if(!is_dir($dir))@mkdir($dir,0755);
-      $restore=file_get_contents("$archive/content.json");
-      preserveMedia($restore);
-      if(!is_file($file))storeFile($file,$restore);
-    }
-    $text = file_get_contents(is_file($file) ? $file : __DIR__.'/content.json');
-    if ($text === false) fail(500);
-    if(is_file($file)&&is_dir($archive)&&!isset($_GET['since'])){
-      preserveMedia($text);
-      if(!is_file("$archive/content.json")) storeFile("$archive/content.json",$text);
-    }
+    global $file;
+    $text=file_get_contents(is_file($file)?$file:__DIR__.'/content.json');
+    if (!$text || !is_array(json_decode($text,true))) fail(503);
     return $text;
 }
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method === 'OPTIONS') { http_response_code(204); exit; }
-if ($method === 'GET') {
-    $text = currentContent();
-    $revision = hash('sha256', $text);
-    if (($_GET['since'] ?? '') === $revision) { http_response_code(204); exit; }
-    echo '{"revision":"'.$revision.'","content":'.$text.'}';
+// Older apps still request /published/ paths. This mirror is expendable.
+function mirrorPublished(string $json): void {
+    global $dir,$mirror;
+    if ($dir===$mirror || (!is_dir($mirror) && !@mkdir($mirror,0755) && !is_dir($mirror))) return;
+    foreach(photoNames($json) as $name) {
+        if(!is_file("$mirror/$name") && is_file("$dir/$name")) @copy("$dir/$name","$mirror/$name");
+    }
+    if (!is_file("$mirror/content.json") || hash_file('sha256',"$mirror/content.json")!==hash('sha256',$json)) {
+        $tmp="$mirror/.content-".bin2hex(random_bytes(8));
+        if (@file_put_contents($tmp,$json)===strlen($json)) @rename($tmp,"$mirror/content.json");
+        if (is_file($tmp)) @unlink($tmp);
+    }
+}
+$method=$_SERVER['REQUEST_METHOD'];
+if ($method==='OPTIONS') {http_response_code(204);exit;}
+$mirror=__DIR__.'/published';
+$legacy=dirname(__DIR__).'/.kovil-'.hash('sha256',__DIR__).'/gallery';
+$dir=mediaDirectory();
+$durable=$dir!==null && is_writable($dir);
+if (!$durable && $method==='POST') fail(503);
+$dir??=is_file("$legacy/content.json")?$legacy:$mirror;
+$file="$dir/content.json";
+if ($durable && (!is_file($file) || $method==='POST' || (!isset($_GET['photo']) && !isset($_GET['since'])))) {
+    $lock=fopen("$dir/.lock",'c');
+    if (!$lock || !flock($lock,LOCK_EX))fail(503);
+    clearstatcache();
+    importPublished($dir,[$legacy,$mirror]);
+}
+if ($method==='GET' && isset($_GET['photo'])) {
+    $name=$_GET['photo'];
+    if (!is_string($name)||!preg_match('~^[a-f0-9]{64}\.(jpg|png|webp|gif)$~D',$name,$m)
+        || !is_file("$dir/$name") || !in_array($name,photoNames(currentContent()),true))fail(404);
+    header('Content-Type: image/'.($m[1]==='jpg'?'jpeg':$m[1]));
+    header('Cache-Control: public, max-age=86400, immutable');
+    readfile("$dir/$name");
+    exit;
+}
+if ($method==='GET') {
+    $text=currentContent();
+    $revision=hash('sha256',$text);
+    if (($_GET['since']??'')===$revision) {http_response_code(204);exit;}
+    mirrorPublished($text);
+    echo '{"revision":"'.$revision.'","persistent":'.($durable?'true':'false').',"content":'.$text.'}';
     exit;
 }
 if ($method !== 'POST') fail(405);
@@ -69,10 +124,6 @@ $digest = hash('sha256', $body);
 $owner = ownerDirectory();
 $key = file_get_contents(($owner ?? __DIR__.'/roles').'/admin.pem');
 if (!$key || openssl_verify("kovil-v1:$action:$base:$digest", $signature, $key, OPENSSL_ALGO_SHA256)!==1) fail(403);
-if (!is_dir($dir) && !mkdir($dir,0755) && !is_dir($dir)) fail(500);
-$lock = fopen("$dir/.lock","c");
-if (!$lock || !flock($lock, LOCK_EX)) fail(500);
-clearstatcache();
 if (!hash_equals(hash('sha256',currentContent()),$base)) fail(409);
 function storeFile(string $path,string $bytes): void {
     $tmp = tempnam(dirname($path),'.save-');
@@ -95,9 +146,10 @@ function strings($list,int $max=50000): void {
     foreach ($list as $v) if (!is_string($v)||strlen($v)>$max) fail(422);
 }
 function pictures($list): void {
+    global $dir;
     strings($list,100);
     foreach($list as $path) {
-        if (!preg_match('~^/published/[a-f0-9]{64}\.(jpg|webp|png|gif)$~D',$path) || !is_file(__DIR__.$path)) fail(422);
+        if (!preg_match('~^/published/[a-f0-9]{64}\.(jpg|webp|png|gif)$~D',$path) || !is_file("$dir/".basename($path))) fail(422);
     }
 }
 $d=json_decode($body,true,12);
@@ -139,10 +191,7 @@ foreach($d['events'] as $e){
 // A fresh generation prevents replay even after restoring previous text.
 $out['generation']=bin2hex(random_bytes(16));
 $json=json_encode($out,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
-if(is_dir($archive)){
- preserveMedia($json);
- storeFile("$archive/previous.json",currentContent());
- storeFile("$archive/content.json",$json);
-}
+storeFile("$dir/previous.json",currentContent());
 storeFile($file,$json);
+mirrorPublished($json);
 echo json_encode(['ok'=>true,'revision'=>hash('sha256',$json)]);

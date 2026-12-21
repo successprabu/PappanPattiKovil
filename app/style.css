@@ -1184,7 +1184,8 @@ header .language {
       #home,
       .crumb,
       .pageArt,
-      .access > :not(.changes),
+      .access > :not(.workspaceContent),
+      .workspaceContent > :not(.changes),
       .changes details,
       .printGuide
     ) {
@@ -1263,38 +1264,63 @@ header .language {
   padding: clamp(14px, 3vw, 46px);
   text-align: left;
 }
-.deskTop,
-.deskMenu,
-.deskTop button,
-.deskMenu button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+/* Signed-in workspace */
+.workspaceContent {min-width:0}
+.toolRail {
+  align-self:start;
+  position:sticky;
+  top:calc(var(--header-height) + 12px);
+  max-height:calc(100dvh - var(--header-height) - 26px);
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#e4be8c transparent;
+  border:1px solid #ebd2af;
+  border-radius:18px;
+  background:#fffcf6;
+  box-shadow:0 6px 22px #70300c09;
 }
 .deskTop {
-  justify-content: space-between;
-  padding-bottom: 16px;
+  display:flex;align-items:center;gap:12px;color:#fff8e7;
+  background:linear-gradient(115deg,#681328,#921d3c);
+  padding:16px;border-bottom:3px solid #e7b65d;
+  overflow-wrap:anywhere;
 }
-.deskTop .exit {
-  margin: 0;
-  font-size: 15px;
+.deskTop strong {display:block;font-size:16px}
+.deskTop small {display:block;color:#ffe2ac;font-size:12px;margin-top:4px}
+.deskTop button {margin-left:auto;padding:6px;color:white}
+.railAvatar {display:grid;place-items:center;width:38px;height:38px;border:1px solid #e6bc80;background:#fff0c921;border-radius:50%;flex:none}
+.railGroup {padding:8px 10px;border-bottom:1px solid #eedfc8}
+.railGroup h3 {font-weight:700;line-height:1.6;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#855224;margin:4px 10px 6px}
+.railGroup button,.workspace .toolRail .exit {
+  border-radius:10px;background:transparent;color:#552a2c;
+  font-size:14px;line-height:1.55;min-height:40px;
+  width:100%;margin:1px 0;padding:9px 11px;text-align:left;
+  justify-content:flex-start;
 }
-.deskMenu {
-  border-block: 1px solid #efd5a8;
-  padding: 14px 0;
-  margin-bottom: 20px;
+.railGroup button svg {flex:none;color:#a24527}
+.railGroup button span {flex:1;overflow-wrap:anywhere}
+.workspace .toolRail .exit {color:#821630;padding:14px 20px;margin:0}
+.railGroup button:hover,.toolRail .exit:hover {background:#fff1d9}
+.railGroup button[aria-pressed=true] {color:white;background:#7d1932;box-shadow:inset 3px 0 #efbb59}
+.railGroup button[aria-pressed=true] svg {color:#ffe0a3}
+.railToggle {background:#fff2d8;color:#75152a;border:1px solid #ebc48e;width:100%;padding:11px;border-radius:12px;font-size:14px;margin-bottom:12px;text-align:left}
+.railDrawer {background:transparent;border:none;padding:0;margin:0;height:100dvh;max-height:none;width:min(86vw,340px);max-width:none;color:inherit}
+.railDrawer::backdrop {background:#28030e75}
+.railDrawer .toolRail {top:0;min-height:100%;max-height:100%;border-radius:0 18px 18px 0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+.railDrawer .railGroup button {min-height:46px}
+body:has(.railDrawer[open]) {overflow:hidden}
+@media screen and (min-width:901px){
+  main:not(.phoneMain) .pageSpread .workspace {
+    display:grid;grid-template-columns:clamp(242px,20vw,305px) minmax(0,1fr);
+    gap:clamp(18px,2vw,38px);padding:20px clamp(16px,2.5vw,50px);
+  }
 }
-.deskMenu button {
-  padding: 11px 15px;
-  background: #fff0d4;
-  border-radius: 8px;
-  font-size: 14px;
-}
-.deskMenu button[aria-pressed="true"],
-.deskMenu button:hover {
-  background: #73172e;
-  color: #fff7de;
+@media(prefers-reduced-motion:no-preference){
+  .railGroup button {transition:background .16s,color .16s}
+  .railGroup button svg:first-child {transition:transform .18s}
+  .railGroup button:hover svg:first-child {transform:translateX(2px)}
+  @keyframes railIn {from {transform:translateX(-100%)}}
+  .railDrawer[open] {animation:railIn .2s ease-out}
 }
 .workspace iframe {
   width: 100%;
@@ -1310,19 +1336,6 @@ header .language {
   padding: clamp(16px, 3vw, 40px);
   border-radius: 14px;
   margin: 24px auto;
-}
-@media (max-width: 600px) {
-  .deskMenu {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .deskMenu button {
-    font-size: 12px;
-    padding: 10px;
-    min-height: 44px;
-    justify-content: center;
-  }
 }
 .idleWarning {
   position: fixed;
@@ -1493,3 +1506,9 @@ header .language {
 .staffRow {justify-content:space-between}
 .staffActions button {padding:10px 15px;min-height:44px;border-radius:10px}
 .staffActions button:not(.primary) {background:#fff0d2;color:#78152d;border:0}
+
+@media screen and (min-width:901px) and (max-height:900px) {
+ .toolRail .railGroup {padding-block:5px}
+ .toolRail .railGroup button {padding-block:6px;min-height:35px}
+ .toolRail .deskTop {padding-block:12px}
+}

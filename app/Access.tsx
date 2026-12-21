@@ -1,3 +1,4 @@
+import WorkspaceNav from "./WorkspaceNav";
 import Staff from "./Staff";
 import Maintenance from "./Maintenance";
 import DeviceLogin from "./DeviceLogin";
@@ -5,7 +6,7 @@ import Secret from "./Secret";
 import Passwords, { accountRequest, accountHost } from "./Passwords";
 import PhoneAccount from "./PhoneAccount";
 import Changes from "./Changes";
-import { Download, LogIn, LogOut, UserRound, CircleHelp } from "lucide-react";
+import { Download, LogIn, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import NameMic, { speech, dictate } from "./NameMic";
@@ -344,213 +345,189 @@ export default function Access({
   }
   return (
     <article className="access workspace">
-      {mobileTab ? (
-        <PhoneAccount
-          lang={lang}
-          user={session.user}
-          role={role}
-          name={name}
-          tab={tab}
-          canEdit={!!session.editor}
-          canBook={!!session.accounts}
-          canManage={
-            !!session.bookToken &&
-            ["admin", "superadmin"].includes(session.user)
-          }
-          choose={choose}
-          saveName={saveName}
-          signOut={signOut}
-          dirty={bookDirty}
-        />
-      ) : (
-        <>
-          <div className="deskTop">
-            <div>
-              <strong>{name}</strong> · {role}
-            </div>
-            <button
-              className="exit"
-              onClick={() => {
-                if (
-                  !confirm(
-                    bookDirty()
-                      ? t(
-                          "சேமிக்காத பதிவுகளை இழந்து வெளியேறவா?",
-                          "Discard unsaved ledger changes and sign out?",
-                        )
-                      : t(
-                          "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
-                          "Have you saved your changes? Sign out now?",
-                        ),
+      <WorkspaceNav
+        tab={tab}
+        native={!!mobileTab}
+        name={name}
+        role={role}
+        tools={tools}
+        lang={lang}
+        choose={choose}
+        exit={() => {
+          if (
+            !confirm(
+              bookDirty()
+                ? t(
+                    "சேமிக்காத பதிவுகளை இழந்து வெளியேறவா?",
+                    "Discard unsaved ledger changes and sign out?",
                   )
-                )
-                  return;
-                signOut();
-              }}
-            >
-              <LogOut size={18} />
-              {t("வெளியேறு", "Sign out")}
-            </button>
-          </div>
-          <div
-            className="deskMenu"
-            role="group"
-            aria-label={t("செயல்கள்", "Tools")}
-          >
-            {tools.map(([id, label]) => (
-              <button
-                key={id}
-                data-tool={id}
-                aria-pressed={tab === id}
-                onClick={() => choose(id)}
-              >
-                {label}
-              </button>
-            ))}
-            <button
-              aria-pressed={tab === "profile"}
-              onClick={() => choose("profile")}
-            >
-              <UserRound size={17} />
-              {t("சுயவிவரம்", "Profile")}
-            </button>
-            <button
-              data-tool="help"
-              aria-pressed={tab === "help"}
-              onClick={() => choose("help")}
-            >
-              <CircleHelp size={17} />
-              {t("உதவி", "Help")}
-            </button>
-          </div>
-          {tab === "profile" && (
-            <form
-              className="profile"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const value = String(
-                  new FormData(e.currentTarget).get("name"),
-                ).trim();
-                if (value) {
-                  saveName(value);
-                  setMessage(t("சேமிக்கப்பட்டது", "Profile saved"));
-                }
-              }}
-            >
-              <h2>{t("சுயவிவரம்", "Profile")}</h2>
-              <p>
-                {session.user} · {role}
-              </p>
-              <label>
-                {t("இந்தச் சாதனத்தில் காட்டும் பெயர்", "Display name on this device")}
-                <input
-                  name="name"
-                  maxLength={48}
-                  required
-                  defaultValue={name}
-                />
-                <NameMic />
-              </label>
-              <button className="primary">{t("சேமி", "Save profile")}</button>
-              <p role="status">{message}</p>
-              <p>
-                {t(
-                  "மேலே ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
-                  "Select a tool above. Open Help for step-by-step instructions.",
-                )}
-              </p>
-            </form>
-          )}
-        </>
-      )}
-      {mobileTab && tab === "profile" && (
-        <DeviceLogin lang={lang} user={session.user} />
-      )}
-      {tab === "profile" && <Passwords user={session.user} lang={lang} />}
-      {tab === "staff" &&
-        session.bookToken &&
-        ["admin", "superadmin"].includes(session.user) && (
-          <Staff token={session.bookToken} lang={lang} />
-        )}
-      {tab === "maintenance" &&
-        session.user === "superadmin" &&
-        session.bookToken && (
-          <Maintenance
-            token={session.bookToken}
+                : t(
+                    "மாற்றங்களைச் சேமித்தீர்களா? வெளியேறவா?",
+                    "Have you saved your changes? Sign out now?",
+                  ),
+            )
+          )
+            return;
+          signOut();
+        }}
+      />
+      <div className="workspaceContent">
+        {mobileTab ? (
+          <PhoneAccount
             lang={lang}
+            user={session.user}
+            role={role}
+            name={name}
+            tab={tab}
+            canEdit={!!session.editor}
+            canBook={!!session.accounts}
+            canManage={
+              !!session.bookToken &&
+              ["admin", "superadmin"].includes(session.user)
+            }
             choose={choose}
+            saveName={saveName}
+            signOut={signOut}
             dirty={bookDirty}
-            exit={signOut}
+          />
+        ) : (
+          <>
+            {tab === "profile" && (
+              <form
+                className="profile"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = String(
+                    new FormData(e.currentTarget).get("name"),
+                  ).trim();
+                  if (value) {
+                    saveName(value);
+                    setMessage(t("சேமிக்கப்பட்டது", "Profile saved"));
+                  }
+                }}
+              >
+                <h2>{t("சுயவிவரம்", "Profile")}</h2>
+                <p>
+                  {session.user} · {role}
+                </p>
+                <label>
+                  {t(
+                    "இந்தச் சாதனத்தில் காட்டும் பெயர்",
+                    "Display name on this device",
+                  )}
+                  <input
+                    name="name"
+                    maxLength={48}
+                    required
+                    defaultValue={name}
+                  />
+                  <NameMic />
+                </label>
+                <button className="primary">{t("சேமி", "Save profile")}</button>
+                <p role="status">{message}</p>
+                <p>
+                  {t(
+                    "பட்டியலில் ஒரு சேவையைத் தேர்ந்தெடுக்கவும். வழிமுறைகளுக்கு உதவியைப் பார்க்கவும்.",
+                    "Choose a tool from the menu. Open Help for step-by-step instructions.",
+                  )}
+                </p>
+              </form>
+            )}
+          </>
+        )}
+        {mobileTab && tab === "profile" && (
+          <DeviceLogin lang={lang} user={session.user} />
+        )}
+        {tab === "profile" && <Passwords user={session.user} lang={lang} />}
+        {tab === "staff" &&
+          session.bookToken &&
+          ["admin", "superadmin"].includes(session.user) && (
+            <Staff token={session.bookToken} lang={lang} />
+          )}
+        {tab === "maintenance" &&
+          session.user === "superadmin" &&
+          session.bookToken && (
+            <Maintenance
+              token={session.bookToken}
+              lang={lang}
+              choose={choose}
+              dirty={bookDirty}
+              exit={signOut}
+            />
+          )}
+        {tab === "help" && <Changes lang={lang} />}
+        {editing && (
+          <p>
+            {session.user === "admin" || session.user === "superadmin"
+              ? t(
+                  "பக்கத்தைத் தேர்ந்தெடுத்து மாற்றங்களைச் செய்து சேமித்து வெளியிடவும்.",
+                  "Select a page for photos. Choose Save & publish to share all changes with visitors.",
+                )
+              : t(
+                  "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
+                  "Save your changes and give them to the website manager for publication.",
+                )}
+          </p>
+        )}
+        {session.editor && (
+          <iframe
+            data-editor="true"
+            title="Website editor"
+            hidden={!editing}
+            ref={editor}
+            // Existing encrypted role bundles still use the old release-relative photo URL.
+            srcDoc={session.editor.replace(
+              "host + src : src",
+              'host + "/publish.php?photo=" + src.slice("/published/".length) : src',
+            )}
+            onLoad={() => {
+              const win = editor.current?.contentWindow;
+              if (win) setupMic(win, lang);
+              if (editing) focusTool();
+            }}
           />
         )}
-      {tab === "help" && <Changes lang={lang} />}
-      {editing && (
-        <p>
-          {session.user === "admin" || session.user === "superadmin"
-            ? t(
-                "பக்கத்தைத் தேர்ந்தெடுத்து மாற்றங்களைச் செய்து சேமித்து வெளியிடவும்.",
-                "Select a page for photos. Choose Save & publish to share all changes with visitors.",
-              )
-            : t(
-                "மாற்றங்களைச் சேமித்து வெளியிட இணையதளப் பொறுப்பாளரிடம் கொடுக்கவும்.",
-                "Save your changes and give them to the website manager for publication.",
-              )}
-        </p>
-      )}
-      {session.editor && (
-        <iframe
-          data-editor="true"
-          title="Website editor"
-          hidden={!editing}
-          ref={editor}
-          srcDoc={session.editor}
-          onLoad={() => {
-            const win = editor.current?.contentWindow;
-            if (win) setupMic(win, lang);
-            if (editing) focusTool();
-          }}
-        />
-      )}
-      {session.accounts && (
-        <iframe
-          key={lock}
-          title="Ledger"
-          hidden={!ledger}
-          ref={accounts}
-          srcDoc={session.accounts}
-          allow="microphone 'self'"
-          onLoad={() => {
-            const frame = accounts.current?.contentWindow as
-              | (Window & {
-                  ledgerDictation?: (language: string) => Promise<string>;
-                })
-              | null;
-            if (frame) {
-              const token = session.bookToken;
-              if (token)
-                (frame as any).connectBook?.(async (body: unknown) => {
-                  const response = await fetch(accountHost() + "/books.php", {
-                    method: "POST",
-                    redirect: "error",
-                    cache: "no-store",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "X-Book-Token": token,
-                    },
-                    body: JSON.stringify(body),
-                  });
-                  if (!response.ok) throw Error(String(response.status));
-                  return response.json();
-                }, lock <= 0);
-              setupMic(frame, lang);
-            }
-            if (frame && Capacitor.getPlatform() === "android")
-              frame.ledgerDictation = async (language) =>
-                (await speech.listen({ language })).text;
-            if (ledger) focusTool();
-          }}
-        />
-      )}
+        {session.accounts && (
+          <iframe
+            key={lock}
+            title="Ledger"
+            hidden={!ledger}
+            ref={accounts}
+            srcDoc={session.accounts}
+            allow="microphone 'self'"
+            onLoad={() => {
+              const frame = accounts.current?.contentWindow as
+                | (Window & {
+                    ledgerDictation?: (language: string) => Promise<string>;
+                  })
+                | null;
+              if (frame) {
+                const token = session.bookToken;
+                if (token)
+                  (frame as any).connectBook?.(async (body: unknown) => {
+                    const response = await fetch(accountHost() + "/books.php", {
+                      method: "POST",
+                      redirect: "error",
+                      cache: "no-store",
+                      headers: {
+                        "Content-Type": "application/json",
+                        "X-Book-Token": token,
+                      },
+                      body: JSON.stringify(body),
+                    });
+                    if (!response.ok) throw Error(String(response.status));
+                    return response.json();
+                  }, lock <= 0);
+                setupMic(frame, lang);
+              }
+              if (frame && Capacitor.getPlatform() === "android")
+                frame.ledgerDictation = async (language) =>
+                  (await speech.listen({ language })).text;
+              if (ledger) focusTool();
+            }}
+          />
+        )}
+      </div>
     </article>
   );
 }

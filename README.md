@@ -6,10 +6,22 @@ Next.js website, Android app and local bookkeeping. Admin publishing uses PHP an
 
 Extract the source into D:\MySuccess\Pappanpattikovil. Use Node 22 LTS or 24 with npm. Run `npm ci` in that directory. Use `npm run dev` for the public site, `npm run build` for the static out folder and `npm run admin` to serve the separate private utilities at http://127.0.0.1:4174. Keep this server on loopback. Stop it with Ctrl+C when done.
 
+## Release 1.18 — Uploaded images and navigation
+
+The signed-in workspace groups the tools available to each role in a left sidebar. On smaller screens and in Android, Menu opens a drawer from the left.
+
+Published website text, photo captions, order, gallery photos, headers and page images live together in kovil-data/media. On Hostinger the default is alongside public_html and hbuilds under the domain. For other hosts set KOVIL_DATA_DIR in the PHP environment to an absolute persistent directory outside the release and all document roots. Its media subdirectory must be writable by PHP. Keep the same directory across releases. Back it up independently, including content.json, previous.json and all images. Do not add this folder to Git.
+
+Before the first upgrade, back up published/ and the private .kovil-*/gallery archive. If the new store is empty, the first visit to /publish.php copies an available legacy archive or published/ folder, checking the photo hashes before committing the manifest. When recovering from a previous host backup, restore the matching files together before the first publish. Never overwrite newer content with a stale backup. Photos already missing from all copies require the original files.
+
+Check /publish.php after deployment. The persistent flag should be true. If false, publishing is blocked until the private folder is writable. Image links use /publish.php?photo= followed by the content filename. Keep the legacy published/ cache for old apps. GitHub deployments need no manual ZIP extraction.
+
+For regression tests run publish.cjs on a disposable site at port 4193. Serve a second fresh release on 4188 with the same private store and run node media-release-test.cjs. Run workspace-test.cjs on 4193 with ROLE_FILE pointing to private test credentials.
+
 ## Publishing
 
-1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user must be able to create and write public_html/published/. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
-2. For an existing installation, extract releases/Hostinger-upgrade-1.17.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
+1. Back up the live site. Use HTTPS and PHP 8.1+ with OpenSSL. The PHP user needs write access to private kovil-data/media. The published/ folder is a compatibility cache. Disable directory listing and bypass caching for /publish.php. Keep the private tools, passwords and ledger backups off the host.
+2. For an existing installation, extract releases/Hostinger-upgrade-1.18.zip directly into public_html, overwriting matching application files. The archive omits content.json, album.json, album/ and published/ to preserve existing data. Keep all four across upgrades. For a new site use the complete out/ export instead. Check /publish.php returns JSON. Purge site caches and reload.
 3. Sign in as admin. Edit both languages in Website or schedule events in Announcements. Open Gallery and choose a page. Home supports replacement, reordering and multiple photos. Removing all Home photos restores the original artwork. Choose Gallery for titled public albums. Obtain permission and remove location metadata before uploading.
 4. Choose Save & publish once for all changes. Check for confirmation and open a private browser window. Active visitors refresh within 30 seconds while online. The updated Android app reads the same site. The editor role can prepare a copy for the admin. Download a copy is optional and references uploaded images. Back up the whole published/ folder to preserve them. Removing an image removes it from display but its previous URL can still work. Delete unused files separately if necessary.
 5. Signed submissions use an encrypted admin key and the deployed roles/admin.pem public key. The host rejects unsigned writes and stale revisions. If a save conflicts, reopen and reapply edits to the latest version. Keep passwords strong and rotate any test credentials before public launch. Anyone with the admin password can publish.
@@ -225,7 +237,7 @@ Preserve the deployed admin.bin and admin.pem during future upgrades. Keep a sec
 
 ## Staff and accounts 1.17
 
-Deploy the website and PHP handlers together. Use /account.php?staff=check to verify the PHP service version. Install the 1.17 test APK for the mobile menu. Existing administrators can open Users immediately. Creating ordinary staff does not require owner setup. Only the hosting owner can provision Super Admin separately.
+Deploy the website and PHP handlers together. Use /account.php?staff=check to verify the PHP service version. Install the 1.18 test APK for the mobile menu. Existing administrators can open Users immediately. Creating ordinary staff does not require owner setup. Only the hosting owner can provision Super Admin separately.
 
 - In Users, add personal usernames for Editors (drafts only) and Treasurers (financial records). Use a unique 16–72 byte password, delivered privately. Search or edit their details, replace passwords or deactivate accounts. Changes invalidate staff book sessions and device enrolments. Deactivation preserves historical records. Built-in accounts remain separate.
 - For older local records, use Import → Earlier records on the original browser or device before adding transactions. Open the saved records or select a backup and enter the existing password. If there is no shared book, use Import → Share this book to share these records. Local records do not merge automatically.

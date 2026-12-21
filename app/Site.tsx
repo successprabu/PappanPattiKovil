@@ -274,10 +274,16 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
       disposed = false,
       request = 0,
       loaded = false;
+    let photoService = false;
     function media(list: string[] = []) {
       return list.flatMap((src) =>
         /^\/published\/[a-f0-9]{64}\.(png|jpg|gif|webp)$/.test(src)
-          ? [host + src]
+          ? [
+              host +
+                (photoService
+                  ? "/publish.php?photo=" + src.slice("/published/".length)
+                  : src),
+            ]
           : /^data:image\/(jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(src)
             ? [src]
             : [],
@@ -313,6 +319,7 @@ export default function Site({ slug: initialSlug }: { slug?: Slug }) {
           };
         }
         if (disposed || id !== request) return;
+        photoService = typeof result.persistent === "boolean";
         const {
           events = [],
           pageImages = {},

@@ -61,7 +61,15 @@ const base = "http://127.0.0.1:4193",
     await f("saveLive").click();
     const signed = await request;
     await e.getByText(/Published\. Visitors/).waitFor();
-    const { content, revision } = await get();
+    const { content, revision, persistent } = await get();
+    assert.equal(persistent, true);
+    for (const list of [
+      content.headers,
+      content.gallery,
+      content.pageImages.history,
+    ])
+      for (const [i, src] of list.entries())
+        list[i] = src.replace("/published/", "/publish.php?photo=");
     assert.equal(content.headers.length, 2);
     assert.equal(content.galleryEn[0], "Test gallery");
     assert.equal(
@@ -122,7 +130,12 @@ const base = "http://127.0.0.1:4193",
     await e.getByText("Remove", { exact: true }).first().click();
     await f("saveLive").click();
     await e.getByText(/Published\. Visitors/).waitFor();
-    assert.deepEqual((await get()).content.headers, content.headers.slice(1));
+    assert.deepEqual(
+      (await get()).content.headers,
+      content.headers
+        .slice(1)
+        .map((src) => src.replace("/publish.php?photo=", "/published/")),
+    );
     await mobile.reload({ waitUntil: "networkidle" });
     await mobile
       .locator('.phoneHero img[src="' + content.headers[1] + '"]')

@@ -687,5 +687,5 @@ body:has(.phoneBar) {
 }
 
 .phoneMain .workspace iframe[title="Ledger"] {
-  height: calc(100dvh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
